@@ -88,6 +88,7 @@ ApplicationWindow {
 
     Component.onCompleted: {
         help.pageTopic = pageTopic
+        Theme.compact = Qt.binding(function() { return window.width < 1280 })
         Theme.dark = Qt.binding(function() { return app.darkTheme })
         // placeholderText solo existe en el palette de Qt 6; en Qt 5 Fusion lo deriva del color del texto.
         if (palette.placeholderText !== undefined)
@@ -122,7 +123,7 @@ ApplicationWindow {
 
         Rectangle {
             Layout.fillHeight: true
-            Layout.preferredWidth: 210
+            Layout.preferredWidth: Theme.compact ? 162 : 210
             color: Theme.sidebar
 
             ColumnLayout {

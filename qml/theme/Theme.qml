@@ -24,4 +24,9 @@ QtObject {
     readonly property int rowHeight: 40
     readonly property int spacing: 12
     readonly property int radius: 6
+
+    // Ventana estrecha (monitores de 1024 a 1279 px): menu y columnas mas angostos para que nada quede cortado.
+    // main.qml la enlaza al ancho de la ventana.
+    property bool compact: false
+    function col(w) { return compact ? Math.floor(w * 0.85) : w }
 }

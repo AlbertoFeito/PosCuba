@@ -27,6 +27,7 @@ ItemDelegate {
             elide: Text.ElideRight
         }
         Label {
+            visible: !Theme.compact
             text: control.shortcutText
             font.pixelSize: Theme.fontSmall
             color: Theme.textMuted

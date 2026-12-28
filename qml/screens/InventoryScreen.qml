@@ -145,16 +145,16 @@ Item {
                             anchors.fill: parent
                             anchors.leftMargin: 12
                             anchors.rightMargin: 12
-                            Label { width: 80; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Código"); font.bold: true; color: Theme.textMuted }
+                            Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Código"); font.bold: true; color: Theme.textMuted }
                             Label { width: list.nameWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Nombre"); font.bold: true; color: Theme.textMuted }
-                            Label { width: 100; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Stock"); font.bold: true; color: Theme.textMuted }
-                            Label { width: 80; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Mínimo"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Stock mínimo del producto (se define en Productos). — significa sin alerta.") } }
+                            Label { width: Theme.col(100); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Stock"); font.bold: true; color: Theme.textMuted }
+                            Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Mínimo"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Stock mínimo del producto (se define en Productos). — significa sin alerta.") } }
                         }
                     }
 
                     ListView {
                         id: list
-                        readonly property int nameWidth: Math.max(120, width - 24 - 80 - 100 - 80)
+                        readonly property int nameWidth: Math.max(Theme.compact ? 70 : 120, width - 24 - Theme.col(80) - Theme.col(100) - Theme.col(80))
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
@@ -184,16 +184,16 @@ Item {
                                 anchors.fill: parent
                                 anchors.leftMargin: 12
                                 anchors.rightMargin: 12
-                                Label { width: 80; height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.code; elide: Text.ElideRight }
+                                Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.code; elide: Text.ElideRight }
                                 Label { width: list.nameWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.name; elide: Text.ElideRight }
                                 Label {
-                                    width: 100; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
+                                    width: Theme.col(100); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
                                     text: model.stockText + " " + model.unit
                                     color: model.lowStock ? Theme.danger : Theme.text
                                     font.bold: true
                                 }
                                 Label {
-                                    width: 80; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
+                                    width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
                                     text: model.minStockText === "0" ? "—" : model.minStockText
                                     color: Theme.textMuted
                                 }
@@ -250,8 +250,10 @@ Item {
                     spacing: 8
 
                     Label {
+                        Layout.fillWidth: true
                         visible: !root.hasSelection
-                        text: qsTr("Selecciona un producto para ver su stock y movimientos.")
+                        elide: Text.ElideRight
+                        text: qsTr("Elige un producto para ver sus movimientos.")
                         color: Theme.textMuted
                     }
 
@@ -348,17 +350,17 @@ Item {
                             anchors.leftMargin: 12
                             anchors.rightMargin: 12
                             spacing: 8
-                            Label { width: 130; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Fecha"); font.bold: true; color: Theme.textMuted }
-                            Label { width: 80; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Tipo"); font.bold: true; color: Theme.textMuted }
-                            Label { width: 80; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Cantidad"); font.bold: true; color: Theme.textMuted }
-                            Label { width: 80; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Saldo"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Stock que quedó después de cada movimiento.") } }
+                            Label { width: Theme.col(130); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Fecha"); font.bold: true; color: Theme.textMuted }
+                            Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Tipo"); font.bold: true; color: Theme.textMuted }
+                            Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Cantidad"); font.bold: true; color: Theme.textMuted }
+                            Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Saldo"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Stock que quedó después de cada movimiento.") } }
                             Label { width: movList.detailWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Detalle"); font.bold: true; color: Theme.textMuted }
                         }
                     }
 
                     ListView {
                         id: movList
-                        readonly property int detailWidth: Math.max(120, width - 24 - 130 - 80 - 80 - 80 - 32)
+                        readonly property int detailWidth: Math.max(Theme.compact ? 70 : 120, width - 24 - Theme.col(130) - Theme.col(80) - Theme.col(80) - Theme.col(80) - 32)
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
@@ -375,15 +377,15 @@ Item {
                                 anchors.leftMargin: 12
                                 anchors.rightMargin: 12
                                 spacing: 8
-                                Label { width: 130; height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.dateText; font.pixelSize: Theme.fontSmall }
-                                Label { width: 80; height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.typeText }
+                                Label { width: Theme.col(130); height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.dateText; font.pixelSize: Theme.fontSmall }
+                                Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.typeText }
                                 Label {
-                                    width: 80; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
+                                    width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
                                     text: model.qtyText
                                     color: model.isIncrease ? Theme.success : Theme.danger
                                     font.bold: true
                                 }
-                                Label { width: 80; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.stockAfterText }
+                                Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.stockAfterText }
                                 Column {
                                     width: movList.detailWidth
                                     anchors.verticalCenter: parent.verticalCenter

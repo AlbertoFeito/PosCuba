@@ -268,15 +268,15 @@ Item {
                             anchors.rightMargin: 12
                             Label { width: 36; height: parent.height; verticalAlignment: Text.AlignVCenter; text: "#"; font.bold: true; color: Theme.textMuted }
                             Label { width: cartList.nameWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Producto"); font.bold: true; color: Theme.textMuted }
-                            Label { width: 120; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Cantidad"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Cantidad y unidad de cada línea. Doble clic en una línea para cambiarla.") } }
-                            Label { width: 110; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Precio"); font.bold: true; color: Theme.textMuted }
-                            Label { width: 130; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Importe"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Cantidad × precio de la línea, antes del descuento general.") } }
+                            Label { width: Theme.col(120); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Cantidad"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Cantidad y unidad de cada línea. Doble clic en una línea para cambiarla.") } }
+                            Label { width: Theme.col(110); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Precio"); font.bold: true; color: Theme.textMuted }
+                            Label { width: Theme.col(130); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Importe"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Cantidad × precio de la línea, antes del descuento general.") } }
                         }
                     }
 
                     ListView {
                         id: cartList
-                        readonly property int nameWidth: Math.max(140, width - 24 - 36 - 120 - 110 - 130)
+                        readonly property int nameWidth: Math.max(Theme.compact ? 110 : 140, width - 24 - 36 - Theme.col(120) - Theme.col(110) - Theme.col(130))
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
@@ -309,9 +309,9 @@ Item {
                                         font.pixelSize: Theme.fontSmall - 1
                                     }
                                 }
-                                Label { width: 120; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.qtyText + " " + model.unit; font.pixelSize: Theme.fontSize + 1 }
-                                Label { width: 110; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.priceText; color: Theme.textMuted }
-                                Label { width: 130; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.totalText; font.bold: true; font.pixelSize: Theme.fontSize + 1 }
+                                Label { width: Theme.col(120); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.qtyText + " " + model.unit; font.pixelSize: Theme.fontSize + 1 }
+                                Label { width: Theme.col(110); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.priceText; color: Theme.textMuted }
+                                Label { width: Theme.col(130); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.totalText; font.bold: true; font.pixelSize: Theme.fontSize + 1 }
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -355,7 +355,7 @@ Item {
         // ---------------- Totales ----------------
         Rectangle {
             Layout.fillHeight: true
-            Layout.preferredWidth: 340
+            Layout.preferredWidth: Theme.col(340)
             color: Theme.surface
             border.color: Theme.border
             radius: Theme.radius

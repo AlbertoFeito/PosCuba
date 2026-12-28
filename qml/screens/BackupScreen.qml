@@ -70,7 +70,7 @@ Item {
             // GridLayout (no Flow): un Flow dentro de un ColumnLayout reordena en bucle en Qt 5.
             GridLayout {
                 Layout.fillWidth: true
-                columns: 3
+                columns: Theme.compact ? 2 : 3
                 rowSpacing: 6
                 columnSpacing: 8
                 Button {
@@ -84,6 +84,8 @@ Item {
                     model: backupCtrl.drives
                     delegate: Button {
                         visible: !modelData.system
+                        Layout.fillWidth: true
+                        Layout.maximumWidth: implicitWidth
                         text: modelData.label + "  ·  " + modelData.freeText
                         highlighted: backupCtrl.folder === modelData.folder || backupCtrl.folder.replace(/\\/g, "/") === modelData.folder.replace(/\\/g, "/")
                         focusPolicy: Qt.NoFocus
@@ -150,9 +152,9 @@ Item {
                             anchors.fill: parent
                             anchors.leftMargin: 12
                             anchors.rightMargin: 12
-                            Label { width: 170; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Fecha"); font.bold: true; color: Theme.textMuted }
-                            Label { width: 170; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Tipo"); font.bold: true; color: Theme.textMuted }
-                            Label { width: 100; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Tamaño"); font.bold: true; color: Theme.textMuted }
+                            Label { width: Theme.col(170); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Fecha"); font.bold: true; color: Theme.textMuted }
+                            Label { width: Theme.col(170); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Tipo"); font.bold: true; color: Theme.textMuted }
+                            Label { width: Theme.col(100); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Tamaño"); font.bold: true; color: Theme.textMuted }
                         }
                     }
                     ListView {
@@ -174,13 +176,13 @@ Item {
                                 anchors.fill: parent
                                 anchors.leftMargin: 12
                                 anchors.rightMargin: 12
-                                Label { width: 170; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.dateText }
+                                Label { width: Theme.col(170); height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.dateText }
                                 Label {
-                                    width: 170; height: parent.height; verticalAlignment: Text.AlignVCenter
+                                    width: Theme.col(170); height: parent.height; verticalAlignment: Text.AlignVCenter
                                     text: modelData.kindText
                                     color: modelData.kind === "manual" ? Theme.text : Theme.textMuted
                                 }
-                                Label { width: 100; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: modelData.sizeText; color: Theme.textMuted }
+                                Label { width: Theme.col(100); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: modelData.sizeText; color: Theme.textMuted }
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -200,14 +202,15 @@ Item {
         }
 
         // ---------------- Panel derecho ----------------
-        ColumnLayout {
-            Layout.preferredWidth: 360
+        // Column (no ColumnLayout): si el ancho cambia con la pantalla oculta, Qt 6 deja las tarjetas encogidas.
+        Column {
+            Layout.preferredWidth: 320
             Layout.fillHeight: true
             spacing: Theme.spacing
 
             Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: detailCol.implicitHeight + 32
+                width: parent.width
+                height: detailCol.implicitHeight + 32
                 color: Theme.surface
                 border.color: Theme.border
                 radius: Theme.radius
@@ -241,7 +244,7 @@ Item {
                         Label { text: root.details.sizeText || "" }
                     }
                     Label {
-                        Layout.preferredWidth: 320
+                        Layout.preferredWidth: 280
                         visible: root.selectedPath !== "" && root.details.valid !== true
                         text: root.details.error || ""
                         color: Theme.danger
@@ -260,8 +263,8 @@ Item {
             }
 
             Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: autoCol.implicitHeight + 32
+                width: parent.width
+                height: autoCol.implicitHeight + 32
                 color: Theme.surface
                 border.color: Theme.border
                 radius: Theme.radius
@@ -283,7 +286,7 @@ Item {
                         SpinBox { id: keepSpin; from: 1; to: 365; value: backupCtrl.keepCount; editable: true; HelpTip { text: qsTr("Cuántos respaldos automáticos se guardan; los más viejos se borran. Los manuales nunca se borran.") } }
                     }
                     Label {
-                        Layout.preferredWidth: 320
+                        Layout.preferredWidth: 280
                         wrapMode: Text.Wrap
                         text: qsTr("Se guardan en la carpeta de respaldos. Último: %1").arg(backupCtrl.lastAutoText)
                         color: Theme.textMuted
@@ -301,13 +304,12 @@ Item {
             }
 
             Label {
-                Layout.preferredWidth: 360
+                width: parent.width
                 wrapMode: Text.Wrap
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall
                 text: qsTr("Consejo: guarda un respaldo en una memoria USB al menos una vez por semana y guárdala fuera del negocio.")
             }
-            Item { Layout.fillHeight: true }
         }
     }
 

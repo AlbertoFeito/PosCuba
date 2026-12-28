@@ -131,7 +131,9 @@ Item {
                                 rowSpacing: 10
 
                                 Label { text: qsTr("Salida del ticket") }
-                                RowLayout {
+                                GridLayout {
+                                    columns: Theme.compact ? 1 : 2
+                                    rowSpacing: 2
                                     RadioButton { id: outputPdf; text: qsTr("PDF diario (una venta por hoja)"); checked: true; onToggled: root.dirty = true; HelpTip { text: qsTr("Sin impresora: todos los tickets del día van a un PDF en Documentos\\PosCuba\\Tickets, una venta por hoja.") } }
                                     RadioButton { id: outputPrinter; text: qsTr("Impresora"); onToggled: root.dirty = true; HelpTip { text: qsTr("Imprime cada ticket en la impresora de tickets elegida abajo.") } }
                                 }
@@ -160,7 +162,9 @@ Item {
                                 }
 
                                 Label { text: qsTr("Ancho del papel") }
-                                RowLayout {
+                                GridLayout {
+                                    columns: Theme.compact ? 1 : 2
+                                    rowSpacing: 2
                                     RadioButton { id: paper58; text: qsTr("58 mm (32 caracteres)"); checked: true; onToggled: root.dirty = true; HelpTip { text: qsTr("Rollo de 58 mm: 32 caracteres por línea.") } }
                                     RadioButton { id: paper80; text: qsTr("80 mm (48 caracteres)"); onToggled: root.dirty = true; HelpTip { text: qsTr("Rollo de 80 mm: 48 caracteres por línea.") } }
                                 }
@@ -168,6 +172,7 @@ Item {
                                 Label { text: qsTr("Al cobrar") }
                                 CheckBox {
                                     id: autoPrint
+                                    Layout.fillWidth: true
                                     text: outputPrinter.checked ? qsTr("Imprimir el ticket automáticamente")
                                                                 : qsTr("Agregar cada venta al PDF del día automáticamente")
                                     onToggled: root.dirty = true

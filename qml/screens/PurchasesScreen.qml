@@ -160,7 +160,7 @@ Item {
             TabBar {
                 id: tabs
                 Layout.leftMargin: 16
-                Layout.preferredWidth: 280
+                Layout.preferredWidth: Theme.col(280)
                 // Despues de que el StackLayout cambie de pagina: si no, el foco (y Supr) queda en la lista oculta.
                 onCurrentIndexChanged: if (root.visible) Qt.callLater(root.focusSearch)
                 TabButton { text: qsTr("Compras"); focusPolicy: Qt.NoFocus }
@@ -226,7 +226,7 @@ Item {
                         }
                         ComboBox {
                             id: supplierFilter
-                            Layout.preferredWidth: 220
+                            Layout.preferredWidth: Theme.col(220)
                             model: root.filterSuppliers
                             textRole: "name"
                             onActivated: purchaseCtrl.purchaseSupplierId = root.filterSuppliers[currentIndex].id
@@ -255,16 +255,16 @@ Item {
                                     anchors.leftMargin: 10
                                     anchors.rightMargin: 10
                                     spacing: 8
-                                    Label { width: 55; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("N.º"); font.bold: true; color: Theme.textMuted }
-                                    Label { width: 95; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Fecha"); font.bold: true; color: Theme.textMuted }
+                                    Label { width: Theme.col(55); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("N.º"); font.bold: true; color: Theme.textMuted }
+                                    Label { width: Theme.col(95); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Fecha"); font.bold: true; color: Theme.textMuted }
                                     Label { width: purchaseList.nameWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Proveedor"); font.bold: true; color: Theme.textMuted }
-                                    Label { width: 100; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Factura"); font.bold: true; color: Theme.textMuted }
-                                    Label { width: 110; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Total"); font.bold: true; color: Theme.textMuted }
+                                    Label { width: Theme.col(100); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Factura"); font.bold: true; color: Theme.textMuted }
+                                    Label { width: Theme.col(110); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Total"); font.bold: true; color: Theme.textMuted }
                                 }
                             }
                             ListView {
                                 id: purchaseList
-                                readonly property int nameWidth: Math.max(120, width - 20 - 55 - 95 - 100 - 110 - 32)
+                                readonly property int nameWidth: Math.max(Theme.compact ? 95 : 120, width - 20 - Theme.col(55) - Theme.col(95) - Theme.col(100) - Theme.col(110) - 32)
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 clip: true
@@ -291,15 +291,15 @@ Item {
                                         anchors.rightMargin: 10
                                         spacing: 8
                                         opacity: modelData.voided ? 0.5 : 1.0
-                                        Label { width: 55; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.number }
-                                        Label { width: 95; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.dateText }
+                                        Label { width: Theme.col(55); height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.number }
+                                        Label { width: Theme.col(95); height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.dateText }
                                         Label {
                                             width: purchaseList.nameWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
                                             text: modelData.voided ? qsTr("ANULADA · %1").arg(modelData.supplierName) : modelData.supplierName
                                         }
-                                        Label { width: 100; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.invoice; elide: Text.ElideRight; color: Theme.textMuted }
+                                        Label { width: Theme.col(100); height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.invoice; elide: Text.ElideRight; color: Theme.textMuted }
                                         Label {
-                                            width: 110; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
+                                            width: Theme.col(110); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
                                             text: modelData.totalText
                                             font.bold: true
                                             font.strikeout: modelData.voided
@@ -428,8 +428,12 @@ Item {
                                 onClicked: root.askVoid()
                                 HelpTip { text: qsTr("Deshace la compra: saca la mercancía del inventario y quita la deuda.") }
                             }
-                            Item { Layout.fillWidth: true }
                             Label {
+                                Layout.fillWidth: true
+                                Layout.leftMargin: 8
+                                horizontalAlignment: Text.AlignRight
+                                fontSizeMode: Text.HorizontalFit
+                                minimumPixelSize: 13
                                 text: root.hasDetail ? qsTr("Total: %1 %2").arg(root.detail.totalText).arg(saleCtrl.baseCurrency) : ""
                                 font.pixelSize: Theme.fontLarge
                                 font.bold: true
@@ -439,6 +443,9 @@ Item {
 
                     Label {
                         anchors.centerIn: parent
+                        width: parent.width - 28
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
                         visible: !root.hasDetail
                         text: qsTr("Elige una compra para ver sus productos.")
                         color: Theme.textMuted
@@ -504,9 +511,9 @@ Item {
                                     anchors.leftMargin: 10
                                     anchors.rightMargin: 10
                                     Label { width: supplierList.nameWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Proveedor"); font.bold: true; color: Theme.textMuted }
-                                    Label { width: 130; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Teléfono"); font.bold: true; color: Theme.textMuted }
+                                    Label { width: Theme.col(130); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Teléfono"); font.bold: true; color: Theme.textMuted }
                                     Label {
-                                        width: 120; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
+                                        width: Theme.col(120); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
                                         text: qsTr("Le debemos"); font.bold: true; color: Theme.textMuted
                                         HelpTip { text: qsTr("Lo que se le debe hoy. En verde si el saldo está a nuestro favor.") }
                                     }
@@ -514,7 +521,7 @@ Item {
                             }
                             ListView {
                                 id: supplierList
-                                readonly property int nameWidth: Math.max(140, width - 20 - 130 - 120)
+                                readonly property int nameWidth: Math.max(Theme.compact ? 95 : 140, width - 20 - Theme.col(130) - Theme.col(120))
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 clip: true
@@ -543,9 +550,9 @@ Item {
                                         anchors.leftMargin: 10
                                         anchors.rightMargin: 10
                                         Label { width: supplierList.nameWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.name; elide: Text.ElideRight; font.bold: modelData.balance > 0 }
-                                        Label { width: 130; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.phone; elide: Text.ElideRight; color: Theme.textMuted }
+                                        Label { width: Theme.col(130); height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.phone; elide: Text.ElideRight; color: Theme.textMuted }
                                         Label {
-                                            width: 120; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
+                                            width: Theme.col(120); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
                                             text: modelData.balance === 0 ? "—" : modelData.balance < 0 ? qsTr("a favor %1").arg(modelData.balanceText) : modelData.balanceText
                                             font.bold: true
                                             color: modelData.balance < 0 ? Theme.success : modelData.balance > 0 ? Theme.warning : Theme.textMuted
