@@ -21,6 +21,7 @@ ApplicationWindow {
     readonly property int pageStatus: 8
     readonly property int pageCustomers: 9
     readonly property int pageExpenses: 10
+    readonly property int pagePurchases: 11
     property int currentPage: app.dbReady ? pageSale : pageStatus
 
     readonly property bool working: app.dbReady && app.loggedIn
@@ -36,7 +37,7 @@ ApplicationWindow {
                                         : !app.loggedIn ? (app.needsSetup ? "inicio" : "sesion")
                                         : [ "venta", "productos", "inventario", "caja", "reportes",
                                             settingsScreen.helpTopic, "usuarios", "respaldos", "problemas",
-                                            "clientes", "gastos" ][shownPage]
+                                            "clientes", "gastos", "compras" ][shownPage]
     onPageTopicChanged: help.pageTopic = pageTopic
 
     function openHelp(topic) {
@@ -112,6 +113,7 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+9"; enabled: window.admin || !app.dbReady; onActivated: window.go(window.pageStatus) }
     Shortcut { sequence: "Ctrl+Shift+C"; enabled: window.working; onActivated: window.go(window.pageCustomers) }
     Shortcut { sequence: "Ctrl+Shift+G"; enabled: window.admin; onActivated: window.go(window.pageExpenses) }
+    Shortcut { sequence: "Ctrl+Shift+P"; enabled: window.admin; onActivated: window.go(window.pagePurchases) }
     Shortcut { sequence: "Ctrl+L"; enabled: window.working; onActivated: window.logout() }
 
     RowLayout {
@@ -165,6 +167,15 @@ ApplicationWindow {
                     shortcutText: "Ctrl+3"
                     selected: window.currentPage === window.pageInventory
                     onClicked: window.go(window.pageInventory)
+                }
+                SidebarButton {
+                    Layout.fillWidth: true
+                    visible: window.admin
+                    text: purchaseCtrl.creditorsCount > 0 ? qsTr("Compras (%1)").arg(purchaseCtrl.creditorsCount) : qsTr("Compras")
+                    tip: qsTr("Compras a proveedores y lo que se les debe. El número es a cuántos proveedores se les debe.")
+                    shortcutText: "Ctrl+⇧+P"
+                    selected: window.currentPage === window.pagePurchases
+                    onClicked: window.go(window.pagePurchases)
                 }
                 SidebarButton {
                     Layout.fillWidth: true
@@ -322,6 +333,7 @@ ApplicationWindow {
             StatusScreen { }
             CustomersScreen { }
             ExpensesScreen { }
+            PurchasesScreen { }
         }
         }
     }

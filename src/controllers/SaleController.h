@@ -68,6 +68,8 @@ public:
 
 public slots:
     void refreshSession();
+    // Relee la busqueda en curso (cambiaron stock o costos fuera de la venta).
+    void refreshResults();
     void refreshCurrencies();
 
 signals:

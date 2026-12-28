@@ -18,6 +18,7 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 | Ctrl+9 | Estado |
 | Ctrl+Shift+C | Clientes |
 | Ctrl+Shift+G | Gastos |
+| Ctrl+Shift+P | Compras |
 | Ctrl+L | Cerrar sesión |
 | Ctrl+Q | Salir del programa |
 
@@ -93,6 +94,20 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 | Ctrl+N | Nuevo cliente |
 | Enter o F3 | Editar el elegido |
 | F5 | Registrar un abono |
+
+## Compras
+
+| Tecla | Acción |
+|---|---|
+| Ctrl+N | Nueva compra o nuevo proveedor, según la pestaña |
+| Ctrl+Tab | Cambiar entre Compras y Proveedores |
+| F2 | Buscar |
+| Supr | Anular la compra, desactivar o reactivar el proveedor, o borrar el pago elegido |
+| F5 | Pagar al proveedor elegido |
+| Enter o F3 | Editar el proveedor elegido |
+| Enter (en una compra nueva) | Agregar el producto; pasar de cantidad a costo y al buscador |
+| Ctrl+D | Quitar la línea elegida |
+| Ctrl+S | Guardar (en la ventana) |
 
 ## Gastos
 

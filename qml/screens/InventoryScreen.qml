@@ -8,6 +8,7 @@ Item {
     id: root
 
     readonly property bool interactive: visible && !purchaseDialog.visible && !adjustDialog.visible
+                                        && !priceHistoryDialog.visible
     readonly property bool hasSelection: inventoryCtrl.selectedProduct.id !== undefined
 
     function notify(message, isError) {
@@ -303,6 +304,7 @@ Item {
                         spacing: 8
                         PrimaryButton { text: qsTr("Entrada (F5)"); focusPolicy: Qt.NoFocus; onClicked: root.openPurchase(); HelpTip { text: qsTr("Registra mercancía que llega: suma al stock y puede actualizar el costo.") } }
                         Button { text: qsTr("Ajuste (F6)"); focusPolicy: Qt.NoFocus; onClicked: root.openAdjust(); HelpTip { text: qsTr("Corrige el stock con la cantidad real contada (merma, rotura, conteo físico…).") } }
+                        Button { text: qsTr("Precios de compra"); focusPolicy: Qt.NoFocus; onClicked: priceHistoryDialog.openFor(inventoryCtrl.selectedProduct.id, inventoryCtrl.selectedProduct.name); HelpTip { text: qsTr("A cómo se ha comprado este producto, a quién y cuánto cambió el costo.") } }
                     }
                 }
             }
@@ -428,6 +430,11 @@ Item {
             root.restoreSelection(purchaseDialog.product.id)
             root.notify(qsTr("Entrada registrada."), false)
         }
+        onClosed: list.forceActiveFocus()
+    }
+
+    PriceHistoryDialog {
+        id: priceHistoryDialog
         onClosed: list.forceActiveFocus()
     }
 

@@ -36,7 +36,7 @@ Debajo, **Efectivo esperado en la gaveta**, uno por moneda:
 
 Para mover efectivo que no es una venta:
 
-- **Retiro**: pago a un proveedor, depósito en el banco, dinero que se lleva el dueño.
+- **Retiro**: depósito en el banco, dinero que se lleva el dueño. Los pagos a proveedores hechos en [Compras](ayuda:compras) con *Efectivo de la caja* crean su retiro solos: no los anotes otra vez.
 - **Ingreso**: cambio adicional que se agrega a la gaveta.
 
 Escribe el **importe** y el **motivo** (obligatorio). Son siempre en la moneda base. No se puede retirar más efectivo del que hay.

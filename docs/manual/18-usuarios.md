@@ -6,7 +6,7 @@ La pantalla **Usuarios** (Ctrl+7, solo administrador) gestiona quién puede entr
 
 | Rol | Puede |
 |---|---|
-| **Administrador** | Todo: productos, inventario, reportes, configuración, usuarios y respaldos, además de vender y manejar la caja |
+| **Administrador** | Todo: productos, inventario, compras, reportes, configuración, usuarios y respaldos, además de vender y manejar la caja |
 | **Cajero** | Solo **Venta** y **Caja**: vender, reimprimir, abrir y cerrar caja, ingresos y retiros |
 
 Los permisos se comprueban también por dentro del programa, no solo ocultando botones.

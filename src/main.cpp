@@ -19,6 +19,7 @@
 #include "controllers/HelpController.h"
 #include "controllers/InventoryController.h"
 #include "controllers/ProductController.h"
+#include "controllers/PurchaseController.h"
 #include "controllers/RefundController.h"
 #include "controllers/ReportController.h"
 #include "controllers/SaleController.h"
@@ -79,6 +80,16 @@ int main(int argc, char *argv[])
     QObject::connect(&saleController, &SaleController::creditSale, &customerController, &CustomerController::reload);
     QObject::connect(&expenseController, &ExpenseController::cashChanged, &cashController, &CashController::refresh);
     QObject::connect(&expenseController, &ExpenseController::expensesChanged, &reportController, &ReportController::refresh);
+    PurchaseController purchaseController(Database::connection(), controller.session());
+    QObject::connect(&controller, &AppController::sessionChanged, &purchaseController, &PurchaseController::reload);
+    QObject::connect(&backupController, &BackupController::dataRestored, &purchaseController, &PurchaseController::reload);
+    QObject::connect(&purchaseController, &PurchaseController::cashChanged, &cashController, &CashController::refresh);
+    QObject::connect(&purchaseController, &PurchaseController::stockChanged, &app, [&]() {
+        inventoryController.reload();
+        productController.reload();
+        saleController.refreshResults();
+        reportController.refresh();
+    });
     RefundController refundController(Database::connection(), controller.session(), controller.userService());
     QObject::connect(&refundController, &RefundController::refunded, &app, [&]() {
         cashController.refresh();
@@ -150,6 +161,7 @@ int main(int argc, char *argv[])
     ctx->setContextProperty(QStringLiteral("catalogCtrl"), &catalogController);
     ctx->setContextProperty(QStringLiteral("customerCtrl"), &customerController);
     ctx->setContextProperty(QStringLiteral("expenseCtrl"), &expenseController);
+    ctx->setContextProperty(QStringLiteral("purchaseCtrl"), &purchaseController);
     engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
     if (engine.rootObjects().isEmpty())
         return -1;

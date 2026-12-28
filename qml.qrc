@@ -27,9 +27,12 @@
         <file>qml/screens/ImportDialog.qml</file>
         <file>qml/screens/InventoryScreen.qml</file>
         <file>qml/screens/LoginScreen.qml</file>
+        <file>qml/screens/NewPurchaseDialog.qml</file>
         <file>qml/screens/OpenCashDialog.qml</file>
         <file>qml/screens/PaymentDialog.qml</file>
+        <file>qml/screens/PriceHistoryDialog.qml</file>
         <file>qml/screens/PurchaseDialog.qml</file>
+        <file>qml/screens/PurchasesScreen.qml</file>
         <file>qml/screens/QuantityDialog.qml</file>
         <file>qml/screens/RecentSalesDialog.qml</file>
         <file>qml/screens/RecurringDialog.qml</file>
@@ -41,6 +44,8 @@
         <file>qml/screens/ProductDialog.qml</file>
         <file>qml/screens/ProductsScreen.qml</file>
         <file>qml/screens/StatusScreen.qml</file>
+        <file>qml/screens/SupplierDialog.qml</file>
+        <file>qml/screens/SupplierPaymentDialog.qml</file>
         <file>qml/screens/UserDialog.qml</file>
         <file>qml/screens/UsersScreen.qml</file>
     </qresource>
