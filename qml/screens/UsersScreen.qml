@@ -34,11 +34,13 @@ Item {
         anchors.margins: 20
         spacing: Theme.spacing
 
-        RowLayout {
+        ScreenHeader {
             Layout.fillWidth: true
-            Label { text: qsTr("Usuarios"); font.pixelSize: Theme.fontLarge; font.bold: true; Layout.fillWidth: true }
+            section: "usuarios"
+            title: qsTr("Usuarios")
+            subtitle: qsTr("Cajeros y administradores")
             HelpButton { topic: "usuarios" }
-            PrimaryButton { text: qsTr("Nuevo usuario (Ctrl+N)"); focusPolicy: Qt.NoFocus; onClicked: userDialog.openCreate(); HelpTip { text: qsTr("Crea un cajero o administrador con su PIN.") } }
+            PrimaryButton { tone: Theme.section("usuarios"); iconName: "add"; text: qsTr("Nuevo usuario (Ctrl+N)"); focusPolicy: Qt.NoFocus; onClicked: userDialog.openCreate(); HelpTip { text: qsTr("Crea un cajero o administrador con su PIN.") } }
         }
 
         Label {
@@ -60,10 +62,10 @@ Item {
                 anchors.fill: parent
                 anchors.margins: 1
                 spacing: 0
-                Rectangle {
+                TableHeader {
+                    section: "usuarios"
                     Layout.fillWidth: true
                     height: 34
-                    color: Theme.surfaceAlt
                     Row {
                         anchors.fill: parent
                         anchors.leftMargin: 12
@@ -128,21 +130,26 @@ Item {
                 font.pixelSize: Theme.fontSmall
                 Layout.fillWidth: true
             }
-            Button {
+            AppButton {
+                tone: Theme.section("usuarios")
+                iconName: "edit"
                 text: qsTr("Editar")
                 enabled: root.current() !== null
                 focusPolicy: Qt.NoFocus
                 onClicked: userDialog.openEdit(root.current())
                 HelpTip { text: qsTr("Cambia el nombre o el rol (también Enter o doble clic).") }
             }
-            Button {
+            AppButton {
+                tone: Theme.section("usuarios")
+                iconName: "key"
                 text: qsTr("Asignar PIN")
                 enabled: root.current() !== null
                 focusPolicy: Qt.NoFocus
                 onClicked: userDialog.openPin(root.current())
                 HelpTip { text: qsTr("Pone un PIN nuevo sin conocer el anterior: para quien lo olvidó.") }
             }
-            Button {
+            AppButton {
+                tone: Theme.section("usuarios")
                 text: root.current() && !root.current().active ? qsTr("Reactivar") : qsTr("Desactivar")
                 enabled: root.current() !== null
                 focusPolicy: Qt.NoFocus

@@ -88,28 +88,31 @@ Item {
         anchors.margins: 20
         spacing: Theme.spacing
 
-        RowLayout {
+        ScreenHeader {
             Layout.fillWidth: true
-            Label {
-                text: qsTr("Productos")
-                font.pixelSize: Theme.fontLarge
-                font.bold: true
-                Layout.fillWidth: true
-            }
+            section: "productos"
+            title: qsTr("Productos")
+            subtitle: qsTr("Catálogo, precios y costos")
             HelpButton { topic: "productos" }
-            Button {
+            AppButton {
+                tone: Theme.section("productos")
+                iconName: "price"
                 text: qsTr("Cambiar precios…")
                 focusPolicy: Qt.NoFocus
                 onClicked: priceDialog.openNew()
                 HelpTip { text: qsTr("Sube o baja precios en lote (todos o una categoría) con un porcentaje y redondeo. Muestra la lista antes de aplicar. Atajo: Ctrl+P.") }
             }
-            Button {
+            AppButton {
+                tone: Theme.section("productos")
+                iconName: "upload"
                 text: qsTr("Importar / exportar…")
                 focusPolicy: Qt.NoFocus
                 onClicked: importDialog.openNew()
                 HelpTip { text: qsTr("Carga productos desde un archivo de Excel (CSV) o guarda el catálogo completo en uno. Atajo: Ctrl+I.") }
             }
             PrimaryButton {
+                tone: Theme.section("productos")
+                iconName: "add"
                 text: qsTr("Nuevo producto (Ctrl+N)")
                 focusPolicy: Qt.NoFocus
                 onClicked: productDialog.openNew()
@@ -121,7 +124,8 @@ Item {
             Layout.fillWidth: true
             spacing: Theme.spacing
 
-            TextField {
+            AppTextField {
+                tone: Theme.section("productos")
                 id: searchField
                 Layout.fillWidth: true
                 placeholderText: qsTr("Buscar por nombre, código o código de barras (F2)")
@@ -149,7 +153,8 @@ Item {
                 HelpTip { text: qsTr("Filtra mientras escribes. Con el lector de barras, escanea: si hay un solo resultado se abre para editar. ↓ baja a la lista, Esc borra.") }
             }
 
-            ComboBox {
+            AppComboBox {
+                tone: Theme.section("productos")
                 id: categoryFilter
                 Layout.preferredWidth: 230
                 model: productCtrl.categoryFilterModel
@@ -159,7 +164,8 @@ Item {
                 HelpTip { text: qsTr("Muestra solo los productos de una categoría.") }
             }
 
-            CheckBox {
+            AppCheckBox {
+                tone: Theme.section("productos")
                 text: qsTr("Mostrar inactivos")
                 focusPolicy: Qt.NoFocus
                 checked: productCtrl.showInactive
@@ -182,10 +188,10 @@ Item {
                 anchors.margins: 1
                 spacing: 0
 
-                Rectangle {
+                TableHeader {
+                    section: "productos"
                     Layout.fillWidth: true
                     height: 36
-                    color: Theme.surfaceAlt
 
                     Row {
                         anchors.fill: parent
@@ -271,12 +277,13 @@ Item {
                         }
                     }
 
-                    Label {
+                    EmptyState {
+                        parent: list
+                        iconName: Theme.sectionIcon("productos")
                         anchors.centerIn: parent
                         visible: list.count === 0
-                        text: productCtrl.searchText !== "" ? qsTr("Sin resultados para «%1».").arg(productCtrl.searchText)
+                        hint: productCtrl.searchText !== "" ? qsTr("Sin resultados para «%1».").arg(productCtrl.searchText)
                                                             : qsTr("No hay productos. Crea el primero con Ctrl+N.")
-                        color: Theme.textMuted
                     }
                 }
             }
@@ -292,14 +299,17 @@ Item {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
-            Button {
+            AppButton {
+                tone: Theme.section("productos")
+                iconName: "edit"
                 text: qsTr("Editar")
                 enabled: list.currentIndex >= 0 && list.count > 0
                 focusPolicy: Qt.NoFocus
                 onClicked: root.editCurrent()
                 HelpTip { text: qsTr("Edita el producto elegido (también Enter, F3 o doble clic).") }
             }
-            Button {
+            AppButton {
+                tone: Theme.section("productos")
                 text: list.currentItem && !list.currentItem.isActive ? qsTr("Reactivar") : qsTr("Desactivar")
                 enabled: list.currentIndex >= 0 && list.count > 0
                 focusPolicy: Qt.NoFocus
@@ -330,7 +340,8 @@ Item {
         onClosed: if (root.visible && !list.activeFocus) list.forceActiveFocus()
     }
 
-    Dialog {
+    AppDialog {
+        section: "productos"
         id: confirmDialog
         onAboutToShow: help.enter("productos")
         onAboutToHide: help.leave("productos")
@@ -355,8 +366,10 @@ Item {
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
-                Button { text: qsTr("Cancelar (Esc)"); onClicked: confirmDialog.reject() }
+                AppButton { tone: Theme.section("productos"); text: qsTr("Cancelar (Esc)"); onClicked: confirmDialog.reject() }
                 PrimaryButton {
+                    kind: "danger"
+                    tone: Theme.section("productos")
                     id: confirmButton
                     text: qsTr("Desactivar (Enter)")
                     onClicked: confirmDialog.accept()

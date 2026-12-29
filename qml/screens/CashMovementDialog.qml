@@ -5,7 +5,8 @@ import "../theme"
 import "../components"
 
 // Ingreso o retiro manual de efectivo (moneda base).
-Dialog {
+AppDialog {
+    section: "caja"
     id: dlg
     onAboutToShow: help.enter("caja")
     onAboutToHide: help.leave("caja")
@@ -46,7 +47,8 @@ Dialog {
             columns: 2
             columnSpacing: Theme.spacing
             Label { text: qsTr("Importe *") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("caja")
                 id: amountField
                 Layout.fillWidth: true
                 font.pixelSize: Theme.fontSize + 4
@@ -56,7 +58,8 @@ Dialog {
                 HelpTip { text: qsTr("Importe en la moneda base. En un retiro no puede ser mayor que el efectivo que hay en la gaveta.") }
             }
             Label { text: qsTr("Motivo *") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("caja")
                 id: reasonField
                 Layout.fillWidth: true
                 maximumLength: 120
@@ -74,8 +77,8 @@ Dialog {
         }
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Registrar (Enter)"); onClicked: dlg.trySave() }
+            AppButton { tone: Theme.section("caja"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("caja"); iconName: "check"; text: qsTr("Registrar (Enter)"); onClicked: dlg.trySave() }
         }
     }
 }

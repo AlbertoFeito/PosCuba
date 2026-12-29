@@ -5,7 +5,8 @@ import "../theme"
 import "../components"
 
 // Cierre con arqueo: efectivo contado por moneda frente al esperado.
-Dialog {
+AppDialog {
+    section: "caja"
     id: dlg
     onAboutToShow: help.enter("caja")
     onAboutToHide: help.leave("caja")
@@ -83,7 +84,8 @@ Dialog {
                     Layout.fillWidth: true
                     Label { text: modelData.currency; font.bold: true; Layout.preferredWidth: 70 }
                     Label { text: modelData.expectedText; Layout.preferredWidth: 120; horizontalAlignment: Text.AlignRight }
-                    TextField {
+                    AppTextField {
+                        tone: Theme.section("caja")
                         id: field
                         Layout.fillWidth: true
                         font.pixelSize: Theme.fontSize + 2
@@ -120,8 +122,8 @@ Dialog {
 
             RowLayout {
                 Layout.alignment: Qt.AlignRight
-                Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-                PrimaryButton { text: qsTr("Cerrar caja"); onClicked: dlg.tryClose(); HelpTip { text: qsTr("Registra el arqueo y cierra la caja. Después hay que abrirla otra vez para vender.") } }
+                AppButton { tone: Theme.section("caja"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+                PrimaryButton { tone: Theme.section("caja"); iconName: "lock"; text: qsTr("Cerrar caja"); onClicked: dlg.tryClose(); HelpTip { text: qsTr("Registra el arqueo y cierra la caja. Después hay que abrirla otra vez para vender.") } }
             }
         }
 
@@ -155,7 +157,8 @@ Dialog {
                       : (dlg.resultData.differenceCents < 0 ? qsTr("Falta dinero respecto a lo esperado.")
                                                             : qsTr("Sobra dinero respecto a lo esperado."))
             }
-            Button {
+            AppButton {
+                tone: Theme.section("caja")
                 id: closeButton
                 Layout.alignment: Qt.AlignRight
                 text: qsTr("Aceptar (Enter)")

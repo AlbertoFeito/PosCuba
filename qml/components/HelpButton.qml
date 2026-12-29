@@ -20,10 +20,18 @@ Button {
             w.openHelp(control.topic)
     }
 
+    contentItem: Label {
+        text: control.text
+        font: control.font
+        color: Theme.section("ayuda")
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+    }
+
     background: Rectangle {
         radius: width / 2
-        color: control.down ? Theme.selection : (control.hovered ? Theme.surfaceAlt : Theme.surface)
-        border.color: control.hovered ? Theme.accent : Theme.border
+        color: control.down ? Theme.selection : (control.hovered ? Theme.sectionSoft("ayuda") : Theme.surface)
+        border.color: control.hovered ? Theme.section("ayuda") : Theme.borderStrong
     }
 
     HelpTip { text: qsTr("Manual: %1 (F1)").arg(help.title(control.topic)) }

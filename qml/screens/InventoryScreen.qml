@@ -78,21 +78,19 @@ Item {
         ColumnLayout {
             Layout.fillHeight: true
             Layout.fillWidth: true
-            Layout.preferredWidth: 5
+            Layout.preferredWidth: 45
             spacing: Theme.spacing
 
-            RowLayout {
+            ScreenHeader {
                 Layout.fillWidth: true
-                Label {
-                    text: qsTr("Inventario")
-                    font.pixelSize: Theme.fontLarge
-                    font.bold: true
-                    Layout.fillWidth: true
-                }
+                section: "inventario"
+                title: qsTr("Inventario")
+                subtitle: qsTr("Entradas, ajustes e historial")
                 HelpButton { topic: "inventario" }
             }
 
-            TextField {
+            AppTextField {
+                tone: Theme.section("inventario")
                 id: searchField
                 Layout.fillWidth: true
                 placeholderText: qsTr("Buscar producto o escanear código (F2)")
@@ -111,7 +109,8 @@ Item {
                 HelpTip { text: qsTr("Filtra por nombre o código; también se puede escanear. Enter o ↓ pasa a la lista.") }
             }
 
-            CheckBox {
+            AppCheckBox {
+                tone: Theme.section("inventario")
                 text: inventoryCtrl.lowStockCount > 0 ? qsTr("Solo stock bajo (%1)").arg(inventoryCtrl.lowStockCount)
                                                       : qsTr("Solo stock bajo")
                 focusPolicy: Qt.NoFocus
@@ -137,10 +136,10 @@ Item {
                     anchors.margins: 1
                     spacing: 0
 
-                    Rectangle {
+                    TableHeader {
+                        section: "inventario"
                         Layout.fillWidth: true
                         height: 34
-                        color: Theme.surfaceAlt
                         Row {
                             anchors.fill: parent
                             anchors.leftMargin: 12
@@ -211,12 +210,13 @@ Item {
                             }
                         }
 
-                        Label {
+                        EmptyState {
+                            parent: list
+                            iconName: Theme.sectionIcon("inventario")
                             anchors.centerIn: parent
                             visible: list.count === 0
-                            text: inventoryCtrl.lowStockOnly ? qsTr("Ningún producto con stock bajo.")
+                            hint: inventoryCtrl.lowStockOnly ? qsTr("Ningún producto con stock bajo.")
                                                              : qsTr("Sin productos.")
-                            color: Theme.textMuted
                         }
                     }
                 }
@@ -233,7 +233,7 @@ Item {
         ColumnLayout {
             Layout.fillHeight: true
             Layout.fillWidth: true
-            Layout.preferredWidth: 6
+            Layout.preferredWidth: 55
             spacing: Theme.spacing
 
             Rectangle {
@@ -304,9 +304,9 @@ Item {
                     RowLayout {
                         visible: root.hasSelection
                         spacing: 8
-                        PrimaryButton { text: qsTr("Entrada (F5)"); focusPolicy: Qt.NoFocus; onClicked: root.openPurchase(); HelpTip { text: qsTr("Registra mercancía que llega: suma al stock y puede actualizar el costo.") } }
-                        Button { text: qsTr("Ajuste (F6)"); focusPolicy: Qt.NoFocus; onClicked: root.openAdjust(); HelpTip { text: qsTr("Corrige el stock con la cantidad real contada (merma, rotura, conteo físico…).") } }
-                        Button { text: qsTr("Precios de compra"); focusPolicy: Qt.NoFocus; onClicked: priceHistoryDialog.openFor(inventoryCtrl.selectedProduct.id, inventoryCtrl.selectedProduct.name); HelpTip { text: qsTr("A cómo se ha comprado este producto, a quién y cuánto cambió el costo.") } }
+                        PrimaryButton { tone: Theme.section("inventario"); text: qsTr("Entrada (F5)"); focusPolicy: Qt.NoFocus; onClicked: root.openPurchase(); HelpTip { text: qsTr("Registra mercancía que llega: suma al stock y puede actualizar el costo.") } }
+                        AppButton { tone: Theme.section("inventario"); text: qsTr("Ajuste (F6)"); focusPolicy: Qt.NoFocus; onClicked: root.openAdjust(); HelpTip { text: qsTr("Corrige el stock con la cantidad real contada (merma, rotura, conteo físico…).") } }
+                        AppButton { tone: Theme.section("inventario"); text: qsTr("Precios de compra"); focusPolicy: Qt.NoFocus; onClicked: priceHistoryDialog.openFor(inventoryCtrl.selectedProduct.id, inventoryCtrl.selectedProduct.name); HelpTip { text: qsTr("A cómo se ha comprado este producto, a quién y cuánto cambió el costo.") } }
                     }
                 }
             }
@@ -319,7 +319,8 @@ Item {
                     font.pixelSize: Theme.fontSize + 1
                     Layout.fillWidth: true
                 }
-                CheckBox {
+                AppCheckBox {
+                    tone: Theme.section("inventario")
                     text: qsTr("Todos los productos")
                     focusPolicy: Qt.NoFocus
                     checked: inventoryCtrl.showAllMovements
@@ -341,10 +342,10 @@ Item {
                     anchors.margins: 1
                     spacing: 0
 
-                    Rectangle {
+                    TableHeader {
+                        section: "inventario"
                         Layout.fillWidth: true
                         height: 34
-                        color: Theme.surfaceAlt
                         Row {
                             anchors.fill: parent
                             anchors.leftMargin: 12
@@ -414,11 +415,12 @@ Item {
                             }
                         }
 
-                        Label {
+                        EmptyState {
+                            parent: movList
+                            iconName: Theme.sectionIcon("inventario")
                             anchors.centerIn: parent
                             visible: movList.count === 0
-                            text: qsTr("Sin movimientos.")
-                            color: Theme.textMuted
+                            hint: qsTr("Sin movimientos.")
                         }
                     }
                 }

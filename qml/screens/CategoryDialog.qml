@@ -4,7 +4,8 @@ import QtQuick.Layouts 1.12
 import "../theme"
 import "../components"
 
-Dialog {
+AppDialog {
+    section: "productos"
     id: dlg
     onAboutToShow: help.enter("productos")
     onAboutToHide: help.leave("productos")
@@ -40,7 +41,8 @@ Dialog {
         anchors.fill: parent
         spacing: Theme.spacing
 
-        TextField {
+        AppTextField {
+            tone: Theme.section("productos")
             id: nameField
             Layout.fillWidth: true
             placeholderText: qsTr("Nombre de la categoría")
@@ -55,8 +57,8 @@ Dialog {
         }
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Crear"); onClicked: dlg.tryCreate() }
+            AppButton { tone: Theme.section("productos"); text: qsTr("Cancelar"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("productos"); text: qsTr("Crear"); onClicked: dlg.tryCreate() }
         }
     }
 }

@@ -143,9 +143,11 @@ Item {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.preferredWidth: 62
             spacing: Theme.spacing
 
-            TextField {
+            AppTextField {
+                tone: Theme.section("venta")
                 id: searchField
                 Layout.fillWidth: true
                 implicitHeight: 50
@@ -197,7 +199,7 @@ Item {
 
                     background: Rectangle {
                         color: Theme.surface
-                        border.color: Theme.accent
+                        border.color: Theme.section("venta")
                         radius: Theme.radius
                     }
 
@@ -245,101 +247,13 @@ Item {
                 HelpTip { text: qsTr("Escanea el código de barras o escribe el código y pulsa Enter. Si escribes parte del nombre aparece una lista: ↓ para elegir, Enter para agregar. Para varias unidades: 3*código. Con el buscador vacío, + y − cambian la cantidad de la línea elegida y Supr la quita.") }
             }
 
-            Rectangle {
+            CartList {
+                id: cartList
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                color: Theme.surface
-                border.color: Theme.border
-                radius: Theme.radius
-                clip: true
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 1
-                    spacing: 0
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        height: 34
-                        color: Theme.surfaceAlt
-                        Row {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 12
-                            Label { width: 36; height: parent.height; verticalAlignment: Text.AlignVCenter; text: "#"; font.bold: true; color: Theme.textMuted }
-                            Label { width: cartList.nameWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Producto"); font.bold: true; color: Theme.textMuted }
-                            Label { width: Theme.col(120); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Cantidad"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Cantidad y unidad de cada línea. Doble clic en una línea para cambiarla.") } }
-                            Label { width: Theme.col(110); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Precio"); font.bold: true; color: Theme.textMuted }
-                            Label { width: Theme.col(130); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Importe"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Cantidad × precio de la línea, antes del descuento general.") } }
-                        }
-                    }
-
-                    ListView {
-                        id: cartList
-                        readonly property int nameWidth: Math.max(Theme.compact ? 110 : 140, width - 24 - 36 - Theme.col(120) - Theme.col(110) - Theme.col(130))
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        clip: true
-                        model: saleCtrl.cart
-                        highlightMoveDuration: 0
-                        boundsBehavior: Flickable.StopAtBounds
-                        ScrollBar.vertical: ScrollBar { }
-                        onCountChanged: if (count === 0) currentIndex = -1
-
-                        delegate: Rectangle {
-                            readonly property string lineName: model.name
-                            readonly property string lineUnit: model.unit
-                            width: cartList.width
-                            height: 46
-                            color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
-                            Row {
-                                anchors.fill: parent
-                                anchors.leftMargin: 12
-                                anchors.rightMargin: 12
-                                Label { width: 36; height: parent.height; verticalAlignment: Text.AlignVCenter; text: index + 1; color: Theme.textMuted }
-                                Column {
-                                    width: cartList.nameWidth
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    Label { width: parent.width; text: model.name; elide: Text.ElideRight; font.pixelSize: Theme.fontSize + 1 }
-                                    Label {
-                                        width: parent.width
-                                        visible: model.stockShort
-                                        text: qsTr("stock insuficiente")
-                                        color: Theme.warning
-                                        font.pixelSize: Theme.fontSmall - 1
-                                    }
-                                }
-                                Label { width: Theme.col(120); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.qtyText + " " + model.unit; font.pixelSize: Theme.fontSize + 1 }
-                                Label { width: Theme.col(110); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.priceText; color: Theme.textMuted }
-                                Label { width: Theme.col(130); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.totalText; font.bold: true; font.pixelSize: Theme.fontSize + 1 }
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: { cartList.currentIndex = index; root.focusSearch() }
-                                onDoubleClicked: { cartList.currentIndex = index; root.editQty() }
-                            }
-                        }
-
-                        Column {
-                            anchors.centerIn: parent
-                            visible: cartList.count === 0
-                            spacing: 8
-                            Label {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                visible: root.lastSaleText !== ""
-                                text: root.lastSaleText
-                                font.pixelSize: 26
-                                font.bold: true
-                                color: Theme.success
-                            }
-                            Label {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: qsTr("Escanea un producto para empezar.")
-                                color: Theme.textMuted
-                            }
-                        }
-                    }
-                }
+                lastSaleText: root.lastSaleText
+                onLineClicked: root.focusSearch()
+                onLineDoubleClicked: root.editQty()
             }
 
             Label {
@@ -355,7 +269,8 @@ Item {
         // ---------------- Totales ----------------
         Rectangle {
             Layout.fillHeight: true
-            Layout.preferredWidth: Theme.col(340)
+            Layout.fillWidth: true
+            Layout.preferredWidth: 38
             color: Theme.surface
             border.color: Theme.border
             radius: Theme.radius
@@ -367,6 +282,7 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
+                    IconTile { name: "sale"; tone: Theme.section("venta"); size: 34 }
                     Label { text: qsTr("Venta"); font.pixelSize: Theme.fontLarge; font.bold: true; Layout.fillWidth: true }
                     HelpButton { topic: "venta" }
                 }
@@ -396,7 +312,8 @@ Item {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignRight
                     text: saleCtrl.totalText
-                    font.pixelSize: 44
+                    font.pixelSize: Theme.fontTotal + 5
+                    color: Theme.section("venta")
                     font.bold: true
                     fontSizeMode: Text.HorizontalFit
                     minimumPixelSize: 24
@@ -410,6 +327,8 @@ Item {
                 Item { Layout.fillHeight: true }
 
                 PrimaryButton {
+                    tone: Theme.section("venta")
+                    iconName: "pay"
                     Layout.fillWidth: true
                     implicitHeight: 56
                     font.pixelSize: Theme.fontSize + 4
@@ -421,7 +340,9 @@ Item {
                 }
                 RowLayout {
                     Layout.fillWidth: true
-                    Button {
+                    AppButton {
+                        tone: Theme.section("venta")
+                        iconName: "quantity"
                         Layout.fillWidth: true
                         text: qsTr("Cantidad (F3)")
                         enabled: cartList.currentIndex >= 0
@@ -429,7 +350,9 @@ Item {
                         onClicked: root.editQty()
                         HelpTip { text: qsTr("Cambia la cantidad de la línea elegida. Acepta decimales para productos por peso (1.5 lb).") }
                     }
-                    Button {
+                    AppButton {
+                        tone: Theme.section("venta")
+                        iconName: "discount"
                         Layout.fillWidth: true
                         text: qsTr("Descuento (F7)")
                         enabled: saleCtrl.itemCount > 0
@@ -440,7 +363,9 @@ Item {
                 }
                 RowLayout {
                     Layout.fillWidth: true
-                    Button {
+                    AppButton {
+                        tone: Theme.section("venta")
+                        iconName: "trash"
                         Layout.fillWidth: true
                         text: qsTr("Quitar línea")
                         enabled: cartList.currentIndex >= 0
@@ -448,7 +373,10 @@ Item {
                         onClicked: root.removeCurrent()
                         HelpTip { text: qsTr("Quita del carrito la línea elegida (también con Supr si el buscador está vacío).") }
                     }
-                    Button {
+                    AppButton {
+                        tone: Theme.section("venta")
+                        kind: "danger"
+                        iconName: "trash"
                         Layout.fillWidth: true
                         text: qsTr("Cancelar venta")
                         enabled: saleCtrl.itemCount > 0
@@ -484,6 +412,8 @@ Item {
                 color: Theme.textMuted
             }
             PrimaryButton {
+                tone: Theme.section("venta")
+                iconName: "unlock"
                 Layout.alignment: Qt.AlignHCenter
                 implicitHeight: 48
                 text: qsTr("Abrir caja (F8)")
@@ -532,7 +462,8 @@ Item {
         onClosed: root.focusSearch()
     }
 
-    Dialog {
+    AppDialog {
+        section: "venta"
         id: cancelDialog
         onAboutToShow: help.enter("venta")
         onAboutToHide: help.leave("venta")
@@ -550,8 +481,10 @@ Item {
             Label { text: qsTr("¿Vaciar el carrito y cancelar esta venta?") }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
-                Button { text: qsTr("No (Esc)"); onClicked: cancelDialog.close() }
+                AppButton { tone: Theme.section("venta"); text: qsTr("No (Esc)"); onClicked: cancelDialog.close() }
                 PrimaryButton {
+                    kind: "danger"
+                    tone: Theme.section("venta")
                     id: cancelYes
                     text: qsTr("Sí, cancelar (Enter)")
                     onClicked: { saleCtrl.clearCart(); cancelDialog.close() }

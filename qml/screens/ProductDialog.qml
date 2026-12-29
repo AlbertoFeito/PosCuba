@@ -4,7 +4,8 @@ import QtQuick.Layouts 1.12
 import "../theme"
 import "../components"
 
-Dialog {
+AppDialog {
+    section: "productos"
     id: dlg
 
     onAboutToShow: help.enter("productos")
@@ -103,7 +104,8 @@ Dialog {
             rowSpacing: 10
 
             Label { text: qsTr("Nombre *") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("productos")
                 id: nameField
                 Layout.fillWidth: true
                 maximumLength: 120
@@ -114,14 +116,16 @@ Dialog {
             Label { text: qsTr("Código *") }
             RowLayout {
                 Layout.fillWidth: true
-                TextField {
+                AppTextField {
+                    tone: Theme.section("productos")
                     id: codeField
                     Layout.fillWidth: true
                     maximumLength: 32
                     onAccepted: dlg.trySave()
                     HelpTip { text: qsTr("Código interno, el que se escribe al vender (por ejemplo 3*16). Sin espacios y único.") }
                 }
-                Button {
+                AppButton {
+                    tone: Theme.section("productos")
                     text: qsTr("Generar")
                     focusPolicy: Qt.NoFocus
                     onClicked: codeField.text = productCtrl.nextCode()
@@ -130,7 +134,8 @@ Dialog {
             }
 
             Label { text: qsTr("Código de barras") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("productos")
                 id: barcodeField
                 Layout.fillWidth: true
                 maximumLength: 64
@@ -143,14 +148,16 @@ Dialog {
             Label { text: qsTr("Categoría") }
             RowLayout {
                 Layout.fillWidth: true
-                ComboBox {
+                AppComboBox {
+                    tone: Theme.section("productos")
                     id: categoryCombo
                     Layout.fillWidth: true
                     model: productCtrl.categoryModel
                     textRole: "name"
                     HelpTip { text: qsTr("Agrupa los productos para filtrarlos. Opcional.") }
                 }
-                Button {
+                AppButton {
+                    tone: Theme.section("productos")
                     text: "+"
                     focusPolicy: Qt.NoFocus
                     HelpTip { text: qsTr("Crea una categoría nueva y la elige para este producto.") }
@@ -159,7 +166,8 @@ Dialog {
             }
 
             Label { text: qsTr("Unidad") }
-            ComboBox {
+            AppComboBox {
+                tone: Theme.section("productos")
                 id: unitCombo
                 Layout.preferredWidth: 140
                 model: productCtrl.units
@@ -167,7 +175,8 @@ Dialog {
             }
 
             Label { text: qsTr("Precio de costo") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("productos")
                 id: costField
                 Layout.preferredWidth: 200
                 placeholderText: "0.00"
@@ -178,7 +187,8 @@ Dialog {
             }
 
             Label { text: qsTr("Precio de venta *") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("productos")
                 id: priceField
                 Layout.preferredWidth: 200
                 placeholderText: "0.00"
@@ -190,7 +200,8 @@ Dialog {
 
             Label { text: qsTr("Stock mínimo") }
             RowLayout {
-                TextField {
+                AppTextField {
+                    tone: Theme.section("productos")
                     id: minStockField
                     Layout.preferredWidth: 200
                     placeholderText: qsTr("Sin alerta")
@@ -236,11 +247,14 @@ Dialog {
                 font.pixelSize: Theme.fontSmall
                 Layout.fillWidth: true
             }
-            Button {
+            AppButton {
+                tone: Theme.section("productos")
                 text: qsTr("Cancelar (Esc)")
                 onClicked: dlg.close()
             }
             PrimaryButton {
+                tone: Theme.section("productos")
+                iconName: "save"
                 text: qsTr("Guardar (Ctrl+S)")
                 onClicked: dlg.trySave()
             }

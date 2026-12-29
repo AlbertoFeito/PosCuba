@@ -5,7 +5,8 @@ import "../theme"
 import "../components"
 
 // Compra a un proveedor: varias lineas, pago ahora (todo, parte o nada).
-Dialog {
+AppDialog {
+    section: "compras"
     id: dlg
     onAboutToShow: help.enter("compras")
     onAboutToHide: help.leave("compras")
@@ -248,7 +249,8 @@ Dialog {
             Layout.fillWidth: true
             spacing: 8
             Label { text: qsTr("Proveedor *") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("compras")
                 id: supplierField
                 Layout.fillWidth: true
                 selectByMouse: true
@@ -273,7 +275,7 @@ Dialog {
                     visible: dlg.visible && dlg.supplierResults.length > 0
                     closePolicy: Popup.NoAutoClose
                     focus: false
-                    background: Rectangle { color: Theme.surface; border.color: Theme.accent; radius: Theme.radius }
+                    background: Rectangle { color: Theme.surface; border.color: Theme.section("compras"); radius: Theme.radius }
                     ListView {
                         id: supplierList
                         anchors.fill: parent
@@ -306,7 +308,8 @@ Dialog {
                     }
                 }
             }
-            Button {
+            AppButton {
+                tone: Theme.section("compras")
                 text: "+"
                 implicitWidth: 36
                 focusPolicy: Qt.NoFocus
@@ -314,7 +317,8 @@ Dialog {
                 HelpTip { text: qsTr("Crear un proveedor nuevo (Ctrl+N).") }
             }
             Label { text: qsTr("Factura") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("compras")
                 id: invoiceField
                 Layout.preferredWidth: 150
                 maximumLength: 40
@@ -323,7 +327,8 @@ Dialog {
                 HelpTip { text: qsTr("Número de la factura o vale del proveedor. Sirve para buscar la compra después.") }
             }
             Label { text: qsTr("Fecha") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("compras")
                 id: dateField
                 Layout.preferredWidth: 120
                 inputMask: "99/99/9999"
@@ -339,7 +344,8 @@ Dialog {
             font.pixelSize: Theme.fontSmall
         }
 
-        TextField {
+        AppTextField {
+            tone: Theme.section("compras")
             id: productField
             Layout.fillWidth: true
             implicitHeight: 44
@@ -361,7 +367,7 @@ Dialog {
                 visible: dlg.visible && dlg.productResults.length > 0
                 closePolicy: Popup.NoAutoClose
                 focus: false
-                background: Rectangle { color: Theme.surface; border.color: Theme.accent; radius: Theme.radius }
+                background: Rectangle { color: Theme.surface; border.color: Theme.section("compras"); radius: Theme.radius }
                 ListView {
                     id: productList
                     anchors.fill: parent
@@ -405,10 +411,10 @@ Dialog {
                 anchors.fill: parent
                 anchors.margins: 1
                 spacing: 0
-                Rectangle {
+                TableHeader {
+                    section: "compras"
                     Layout.fillWidth: true
                     height: 30
-                    color: Theme.surfaceAlt
                     Row {
                         anchors.fill: parent
                         anchors.leftMargin: 10
@@ -462,7 +468,8 @@ Dialog {
                                     elide: Text.ElideRight
                                 }
                             }
-                            TextField {
+                            AppTextField {
+                                tone: Theme.section("compras")
                                 id: qtyInput
                                 property string before: ""
                                 width: 100
@@ -486,7 +493,8 @@ Dialog {
                                     }
                                 }
                             }
-                            TextField {
+                            AppTextField {
+                                tone: Theme.section("compras")
                                 id: costInput
                                 width: 110
                                 anchors.verticalCenter: parent.verticalCenter
@@ -498,7 +506,8 @@ Dialog {
                                 onActiveFocusChanged: if (activeFocus) linesView.currentIndex = index
                                 onAccepted: dlg.focusProductSearch()
                             }
-                            CheckBox {
+                            AppCheckBox {
+                                tone: Theme.section("compras")
                                 width: 130
                                 anchors.verticalCenter: parent.verticalCenter
                                 checked: model.updateCost
@@ -514,7 +523,8 @@ Dialog {
                                 font.bold: true
                                 color: model.lineOk ? Theme.text : Theme.danger
                             }
-                            Button {
+                            AppButton {
+                                tone: Theme.section("compras")
                                 width: 36
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "✕"
@@ -525,11 +535,12 @@ Dialog {
                         }
                     }
 
-                    Label {
+                    EmptyState {
+                        parent: linesView
+                        iconName: Theme.sectionIcon("compras")
                         anchors.centerIn: parent
                         visible: lines.count === 0
-                        text: qsTr("Sin productos. Escanea o busca el primero arriba.")
-                        color: Theme.textMuted
+                        hint: qsTr("Sin productos. Escanea o busca el primero arriba.")
                     }
                 }
             }
@@ -540,7 +551,8 @@ Dialog {
             Layout.fillWidth: true
             spacing: 8
             Label { text: qsTr("Nota") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("compras")
                 id: noteField
                 Layout.fillWidth: true
                 maximumLength: 200
@@ -558,7 +570,8 @@ Dialog {
             Layout.fillWidth: true
             spacing: 8
             Label { text: qsTr("Pago ahora") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("compras")
                 id: payField
                 Layout.preferredWidth: 130
                 inputMethodHints: Qt.ImhFormattedNumbersOnly
@@ -567,21 +580,24 @@ Dialog {
                 onAccepted: dlg.save()
                 HelpTip { text: qsTr("Lo que pagas en este momento. Vacío o 0: queda todo a deber.") }
             }
-            Button {
+            AppButton {
+                tone: Theme.section("compras")
                 text: qsTr("Pagar todo")
                 enabled: dlg.totals.total > 0
                 onClicked: payField.text = dlg.totals.totalText
                 Keys.onReturnPressed: clicked()
                 Keys.onEnterPressed: clicked()
             }
-            RadioButton {
+            AppRadioButton {
+                tone: Theme.section("compras")
                 id: tillRadio
                 text: qsTr("Efectivo de la caja")
                 enabled: cashCtrl.isOpen
                 HelpTip { text: qsTr("Sale de la gaveta: se registra un retiro. Necesita la caja abierta.") }
             }
-            RadioButton { id: transferRadio; text: qsTr("Transferencia") }
-            RadioButton {
+            AppRadioButton { tone: Theme.section("compras"); id: transferRadio; text: qsTr("Transferencia") }
+            AppRadioButton {
+                tone: Theme.section("compras")
                 id: otherRadio
                 text: qsTr("Otro dinero")
                 HelpTip { text: qsTr("Dinero que no está en la gaveta. No toca la caja.") }
@@ -617,8 +633,8 @@ Dialog {
                 font.pixelSize: Theme.fontSmall
                 elide: Text.ElideRight
             }
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.requestClose() }
-            PrimaryButton { text: qsTr("Guardar compra (Ctrl+S)"); onClicked: dlg.save() }
+            AppButton { tone: Theme.section("compras"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.requestClose() }
+            PrimaryButton { tone: Theme.section("compras"); iconName: "save"; text: qsTr("Guardar compra (Ctrl+S)"); onClicked: dlg.save() }
         }
     }
 
@@ -634,7 +650,8 @@ Dialog {
         }
     }
 
-    Dialog {
+    AppDialog {
+        section: "compras"
         id: confirmDiscard
         title: qsTr("Descartar la compra")
         modal: true
@@ -653,13 +670,16 @@ Dialog {
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
-                Button {
+                AppButton {
+                    kind: "danger"
+                    tone: Theme.section("compras")
                     text: qsTr("Sí, descartar")
                     onClicked: { confirmDiscard.close(); dlg.close() }
                     Keys.onReturnPressed: clicked()
                     Keys.onEnterPressed: clicked()
                 }
                 PrimaryButton {
+                    tone: Theme.section("compras")
                     id: keepButton
                     text: qsTr("Seguir editando (Enter)")
                     onClicked: confirmDiscard.close()

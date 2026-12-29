@@ -4,7 +4,8 @@ import QtQuick.Layouts 1.12
 import "../theme"
 import "../components"
 
-Dialog {
+AppDialog {
+    section: "venta"
     id: dlg
     onAboutToShow: help.enter("venta")
     onAboutToHide: help.leave("venta")
@@ -28,7 +29,7 @@ Dialog {
     modal: true
     parent: Overlay.overlay
     anchors.centerIn: parent
-    width: 420
+    width: 480
     onOpened: valueField.forceActiveFocus()
 
     ColumnLayout {
@@ -37,10 +38,11 @@ Dialog {
 
         Label { text: qsTr("Subtotal: %1").arg(saleCtrl.subtotalText); color: Theme.textMuted }
         RowLayout {
-            RadioButton { id: amountRadio; text: qsTr("Importe"); checked: true; focusPolicy: Qt.NoFocus; HelpTip { text: qsTr("Descuento de un importe fijo en la moneda base, por ejemplo 50.00.") } }
-            RadioButton { id: percentRadio; text: qsTr("Porcentaje (%)"); focusPolicy: Qt.NoFocus; HelpTip { text: qsTr("Descuento como porcentaje del subtotal, por ejemplo 10.") } }
+            AppRadioButton { tone: Theme.section("venta"); id: amountRadio; text: qsTr("Importe"); checked: true; focusPolicy: Qt.NoFocus; HelpTip { text: qsTr("Descuento de un importe fijo en la moneda base, por ejemplo 50.00.") } }
+            AppRadioButton { tone: Theme.section("venta"); id: percentRadio; text: qsTr("Porcentaje (%)"); focusPolicy: Qt.NoFocus; HelpTip { text: qsTr("Descuento como porcentaje del subtotal, por ejemplo 10.") } }
         }
-        TextField {
+        AppTextField {
+            tone: Theme.section("venta")
             id: valueField
             Layout.fillWidth: true
             font.pixelSize: Theme.fontSize + 4
@@ -67,10 +69,10 @@ Dialog {
         }
         RowLayout {
             Layout.fillWidth: true
-            Button { text: qsTr("Quitar descuento"); onClicked: dlg.apply(""); HelpTip { text: qsTr("Elimina el descuento de esta venta.") } }
+            AppButton { tone: Theme.section("venta"); text: qsTr("Quitar descuento"); onClicked: dlg.apply(""); HelpTip { text: qsTr("Elimina el descuento de esta venta.") } }
             Item { Layout.fillWidth: true }
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Aplicar (Enter)"); onClicked: dlg.apply(valueField.text) }
+            AppButton { tone: Theme.section("venta"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("venta"); text: qsTr("Aplicar (Enter)"); onClicked: dlg.apply(valueField.text) }
         }
     }
 }

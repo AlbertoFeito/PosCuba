@@ -6,29 +6,30 @@ import "../components"
 
 Item {
     ColumnLayout {
-        anchors.centerIn: parent
-        width: Math.min(parent.width - 48, 640)
-        spacing: 16
+        anchors.fill: parent
+        anchors.margins: Theme.sp4
+        spacing: Theme.sp3
 
-        Label {
-            text: qsTr("Estado del sistema")
-            font.pixelSize: Theme.fontLarge
-            font.bold: true
+        ScreenHeader {
+            Layout.fillWidth: true
+            section: "estado"
+            title: qsTr("Estado del sistema")
+            subtitle: qsTr("Datos técnicos para pedir soporte")
         }
 
-        Frame {
+        Panel {
             Layout.fillWidth: true
-            background: Rectangle {
-                color: Theme.surface
-                border.color: Theme.border
-                radius: Theme.radius
-            }
+            Layout.maximumWidth: 800
+            Layout.preferredHeight: info.implicitHeight + 2 * Theme.sp4
+            tone: Theme.section("estado")
 
             GridLayout {
+                id: info
                 anchors.fill: parent
+                anchors.margins: Theme.sp4
                 columns: 2
-                columnSpacing: 16
-                rowSpacing: 8
+                columnSpacing: Theme.sp4
+                rowSpacing: Theme.sp2
 
                 Label { text: qsTr("Base de datos:"); font.bold: true }
                 Label {
@@ -56,5 +57,6 @@ Item {
             wrapMode: Text.Wrap
             Layout.fillWidth: true
         }
+        Item { Layout.fillHeight: true }
     }
 }

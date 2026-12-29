@@ -5,7 +5,8 @@ import "../theme"
 import "../components"
 
 // Ajuste de stock: se indica el stock real contado y el motivo.
-Dialog {
+AppDialog {
+    section: "inventario"
     id: dlg
 
     onAboutToShow: help.enter("inventario")
@@ -80,7 +81,8 @@ Dialog {
 
             Label { text: qsTr("Stock contado *") }
             RowLayout {
-                TextField {
+                AppTextField {
+                    tone: Theme.section("inventario")
                     id: countedField
                     Layout.preferredWidth: 160
                     inputMethodHints: Qt.ImhFormattedNumbersOnly
@@ -92,7 +94,8 @@ Dialog {
             }
 
             Label { text: qsTr("Motivo *") }
-            ComboBox {
+            AppComboBox {
+                tone: Theme.section("inventario")
                 id: reasonCombo
                 Layout.preferredWidth: 260
                 model: inventoryCtrl.adjustReasons
@@ -100,7 +103,8 @@ Dialog {
             }
 
             Label { text: qsTr("Nota") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("inventario")
                 id: noteField
                 Layout.fillWidth: true
                 maximumLength: 200
@@ -131,8 +135,8 @@ Dialog {
 
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Aplicar ajuste (Enter)"); onClicked: dlg.trySave() }
+            AppButton { tone: Theme.section("inventario"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("inventario"); text: qsTr("Aplicar ajuste (Enter)"); onClicked: dlg.trySave() }
         }
     }
 }

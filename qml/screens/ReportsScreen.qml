@@ -19,23 +19,23 @@ Item {
     // Las tarjetas se crean una sola vez y solo cambian sus textos: si este array fuera el modelo del Repeater,
     // se recrearian con cada dato nuevo y el layout podria dejarlas todas apiladas en x = 0.
     readonly property var cards: [
-        { "label": qsTr("Ventas"), "value": String(root.s.salesCount || 0),
+        { "tone": Theme.section("venta"), "label": qsTr("Ventas"), "value": String(root.s.salesCount || 0),
           "hint": (root.s.salesCount || 0) > 0 ? qsTr("promedio %1").arg(root.s.averageText) : "",
           "tip": qsTr("Cantidad de ventas del período y el ticket promedio (lo que gasta cada cliente).") },
-        { "label": qsTr("Total vendido"), "value": root.s.totalText || "", "hint": [ root.s.discountText && root.s.discountText !== "0.00" ? qsTr("descuentos %1").arg(root.s.discountText) : "",
+        { "tone": Theme.section("venta"), "label": qsTr("Total vendido"), "value": root.s.totalText || "", "hint": [ root.s.discountText && root.s.discountText !== "0.00" ? qsTr("descuentos %1").arg(root.s.discountText) : "",
                                                                             (root.s.refundsCount || 0) > 0 ? qsTr("devoluciones %1").arg(root.s.refundsText) : "" ].filter(function(t) { return t !== "" }).join("\n"),
           "tip": qsTr("Suma de los totales cobrados, ya restados los descuentos y lo devuelto a clientes en el período.") },
-        { "label": qsTr("Ganancia bruta"), "value": root.s.profitText || "", "hint": qsTr("margen %1 %").arg(root.s.marginPercent || 0),
+        { "tone": Theme.success, "label": qsTr("Ganancia bruta"), "value": root.s.profitText || "", "hint": qsTr("margen %1 %").arg(root.s.marginPercent || 0),
           "tip": qsTr("Total vendido menos el costo de lo vendido (costo al momento de cada venta). El margen es la ganancia sobre el total.") },
-        { "label": qsTr("Gastos"), "value": root.s.expensesText || "", "hint": "",
+        { "tone": Theme.section("gastos"), "label": qsTr("Gastos"), "value": root.s.expensesText || "", "hint": "",
           "tip": qsTr("Gastos del negocio en el período (alquiler, electricidad, salarios…). Se registran en Gastos.") },
-        { "label": qsTr("Ganancia neta"), "value": root.s.netProfitText || "", "hint": "", "negative": root.s.netNegative === true,
+        { "tone": Theme.success, "label": qsTr("Ganancia neta"), "value": root.s.netProfitText || "", "hint": "", "negative": root.s.netNegative === true,
           "tip": qsTr("Ganancia bruta menos los gastos: lo que realmente le queda al negocio.") },
-        { "label": qsTr("Efectivo"), "value": root.s.cashText || "", "hint": "",
+        { "tone": Theme.section("caja"), "label": qsTr("Efectivo"), "value": root.s.cashText || "", "hint": "",
           "tip": qsTr("Cobrado en efectivo, convertido a la moneda base y sin el vuelto.") },
-        { "label": qsTr("Transferencias"), "value": root.s.transferText || "", "hint": "",
+        { "tone": Theme.section("productos"), "label": qsTr("Transferencias"), "value": root.s.transferText || "", "hint": "",
           "tip": qsTr("Cobrado por transferencia.") },
-        { "label": qsTr("A crédito"), "value": root.s.creditText || "",
+        { "tone": Theme.section("clientes"), "label": qsTr("A crédito"), "value": root.s.creditText || "",
           "hint": root.s.hasCreditPayments ? qsTr("abonos %1").arg(root.s.creditPaymentsText) : "",
           "tip": qsTr("Vendido a crédito (fiado) en el período. Debajo, lo que los clientes abonaron de sus deudas.") }
     ]
@@ -73,20 +73,45 @@ Item {
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 20
-        spacing: 12
+        spacing: root.height < 700 ? Theme.sp2 : Theme.sp3
 
         // ---- Periodo ----
-        // En ventanas estrechas las fechas bajan a una segunda fila.
-        GridLayout {
+        ColumnLayout {
             Layout.fillWidth: true
-            columns: Theme.compact ? 1 : 2
-            columnSpacing: 6
-            rowSpacing: 8
+            spacing: Theme.sp2
+            ScreenHeader {
+                Layout.fillWidth: true
+                section: "reportes"
+                title: qsTr("Reportes")
+                subtitle: qsTr("Ventas, ganancia y productos")
+                RowLayout {
+                    spacing: 6
+                    AppTextField {
+                        tone: Theme.section("reportes")
+                        id: fromField
+                        Layout.preferredWidth: 110
+                        placeholderText: "dd/mm/aaaa"
+                        text: reportCtrl.fromText
+                        onAccepted: root.applyRange()
+                        HelpTip { text: qsTr("Fecha inicial del rango (dd/mm/aaaa). Enter aplica.") }
+                    }
+                    Label { text: "–" }
+                    AppTextField {
+                        tone: Theme.section("reportes")
+                        id: toField
+                        Layout.preferredWidth: 110
+                        placeholderText: "dd/mm/aaaa"
+                        text: reportCtrl.toText
+                        onAccepted: root.applyRange()
+                        HelpTip { text: qsTr("Fecha final del rango, incluida (dd/mm/aaaa). Enter aplica.") }
+                    }
+                    AppButton { tone: Theme.section("reportes"); text: qsTr("Aplicar"); focusPolicy: Qt.NoFocus; onClicked: root.applyRange(); HelpTip { text: qsTr("Muestra el reporte del rango escrito a la izquierda.") } }
+                }
+                HelpButton { topic: "reportes" }
+            }
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 6
-                Label { text: qsTr("Reportes"); font.pixelSize: Theme.fontLarge; font.bold: true }
-                HelpButton { topic: "reportes"; Layout.rightMargin: 12 }
                 Repeater {
                     model: [
                         { "key": "today", "text": qsTr("Hoy") },
@@ -97,7 +122,8 @@ Item {
                         { "key": "last30", "text": qsTr("30 días") },
                         { "key": "year", "text": qsTr("Este año") }
                     ]
-                    delegate: Button {
+                    delegate: AppButton {
+                        tone: Theme.section("reportes")
                         text: modelData.text
                         focusPolicy: Qt.NoFocus
                         highlighted: reportCtrl.preset === modelData.key
@@ -106,27 +132,6 @@ Item {
                     }
                 }
                 Item { Layout.fillWidth: true }
-            }
-            RowLayout {
-                spacing: 6
-                TextField {
-                    id: fromField
-                    Layout.preferredWidth: 110
-                    placeholderText: "dd/mm/aaaa"
-                    text: reportCtrl.fromText
-                    onAccepted: root.applyRange()
-                    HelpTip { text: qsTr("Fecha inicial del rango (dd/mm/aaaa). Enter aplica.") }
-                }
-                Label { text: "–" }
-                TextField {
-                    id: toField
-                    Layout.preferredWidth: 110
-                    placeholderText: "dd/mm/aaaa"
-                    text: reportCtrl.toText
-                    onAccepted: root.applyRange()
-                    HelpTip { text: qsTr("Fecha final del rango, incluida (dd/mm/aaaa). Enter aplica.") }
-                }
-                Button { text: qsTr("Aplicar"); focusPolicy: Qt.NoFocus; onClicked: root.applyRange(); HelpTip { text: qsTr("Muestra el reporte del rango escrito a la izquierda.") } }
             }
         }
 
@@ -138,31 +143,17 @@ Item {
             columnSpacing: 10
             Repeater {
                 model: root.cards.length
-                delegate: Rectangle {
+                delegate: StatCard {
                     readonly property var card: root.cards[index]
                     Layout.fillWidth: true
                     Layout.preferredWidth: 100
                     implicitHeight: root.cardHeight
-                    radius: Theme.radius
-                    color: Theme.surface
-                    border.color: Theme.border
-                    Column {
-                        anchors.fill: parent
-                        anchors.margins: 10
-                        spacing: 2
-                        Label { width: parent.width; elide: Text.ElideRight; text: card.label; color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
-                        Label {
-                            width: parent.width
-                            text: card.value
-                            font.pixelSize: Theme.fontSize + 5
-                            font.bold: true
-                            fontSizeMode: Text.HorizontalFit
-                            minimumPixelSize: 12
-                            color: card.negative === true ? Theme.danger : Theme.text
-                        }
-                        Label { width: parent.width; elide: Text.ElideRight; text: card.hint; color: Theme.textMuted; font.pixelSize: Theme.fontSmall - 1; visible: text !== "" }
-                    }
-                    HelpTip { text: card.tip }
+                    tone: card.tone
+                    label: card.label
+                    value: card.value
+                    hint: card.hint
+                    valueColor: card.negative === true ? Theme.danger : Theme.text
+                    tip: card.tip
                 }
             }
         }
@@ -170,15 +161,15 @@ Item {
         // ---- Grafico ----
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: root.height < 700 ? 120 : 190
+            Layout.preferredHeight: root.height < 700 ? 112 : 190
             color: Theme.surface
             border.color: Theme.border
             radius: Theme.radius
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 12
-                spacing: 6
+                anchors.margins: root.height < 700 ? Theme.sp2 : 12
+                spacing: root.height < 700 ? 2 : 6
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -191,7 +182,8 @@ Item {
                     }
                     Repeater {
                         model: [ { "key": "day", "text": qsTr("Día") }, { "key": "week", "text": qsTr("Semana") }, { "key": "month", "text": qsTr("Mes") } ]
-                        delegate: Button {
+                        delegate: AppButton {
+                            tone: Theme.section("reportes")
                             text: modelData.text
                             focusPolicy: Qt.NoFocus
                             highlighted: reportCtrl.effectiveGroup === modelData.key
@@ -228,7 +220,7 @@ Item {
                                         ? Math.max(modelData.total > 0 ? 2 : 0, (parent.height - 40) * modelData.total / reportCtrl.maxPeriodTotal)
                                         : 0
                                 radius: 2
-                                color: hover.containsMouse ? Qt.lighter(Theme.accent, 1.2) : Theme.accent
+                                color: hover.containsMouse ? Qt.lighter(Theme.section("reportes"), 1.2) : Theme.section("reportes")
                             }
                             Label {
                                 anchors.horizontalCenter: parent.horizontalCenter
@@ -288,10 +280,10 @@ Item {
                     anchors.fill: parent
                     anchors.margins: 1
                     spacing: 0
-                    Rectangle {
+                    TableHeader {
+                        section: "reportes"
                         Layout.fillWidth: true
                         height: 34
-                        color: Theme.surfaceAlt
                         Row {
                             anchors.fill: parent
                             anchors.leftMargin: 10
@@ -365,7 +357,8 @@ Item {
                         Label { visible: !Theme.compact; text: qsTr("Ordenar:"); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
                         Repeater {
                             model: [ { "key": "qty", "text": qsTr("Cantidad") }, { "key": "revenue", "text": qsTr("Importe") }, { "key": "profit", "text": qsTr("Ganancia") } ]
-                            delegate: Button {
+                            delegate: AppButton {
+                                tone: Theme.section("reportes")
                                 text: modelData.text
                                 focusPolicy: Qt.NoFocus
                                 highlighted: reportCtrl.topOrder === modelData.key
@@ -374,10 +367,10 @@ Item {
                             }
                         }
                     }
-                    Rectangle {
+                    TableHeader {
+                        section: "reportes"
                         Layout.fillWidth: true
                         height: 30
-                        color: Theme.surfaceAlt
                         Row {
                             anchors.fill: parent
                             anchors.leftMargin: 10
@@ -417,11 +410,12 @@ Item {
                                 }
                             }
                         }
-                        Label {
+                        EmptyState {
+                            parent: productList
+                            iconName: Theme.sectionIcon("reportes")
                             anchors.centerIn: parent
                             visible: productList.count === 0
-                            text: qsTr("Sin ventas en este período.")
-                            color: Theme.textMuted
+                            hint: qsTr("Sin ventas en este período.")
                         }
                     }
                 }
@@ -432,10 +426,12 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             Label { text: qsTr("Exportar CSV:"); color: Theme.textMuted }
-            Button { text: qsTr("Ventas por período"); focusPolicy: Qt.NoFocus; onClicked: root.exported(reportCtrl.exportPeriods()); HelpTip { text: qsTr("Guarda en CSV la tabla de ventas por período (total, descuentos, costo y ganancia).") } }
-            Button { text: qsTr("Productos"); focusPolicy: Qt.NoFocus; onClicked: root.exported(reportCtrl.exportProducts()); HelpTip { text: qsTr("Guarda en CSV los productos vendidos con cantidad, importe, costo y ganancia.") } }
-            Button { text: qsTr("Detalle de ventas"); focusPolicy: Qt.NoFocus; onClicked: root.exported(reportCtrl.exportSales()); HelpTip { text: qsTr("Guarda en CSV una fila por venta: fecha, cajero, totales, costo, ganancia, efectivo y transferencia.") } }
-            Button {
+            AppButton { tone: Theme.section("reportes"); text: qsTr("Ventas por período"); focusPolicy: Qt.NoFocus; onClicked: root.exported(reportCtrl.exportPeriods()); HelpTip { text: qsTr("Guarda en CSV la tabla de ventas por período (total, descuentos, costo y ganancia).") } }
+            AppButton { tone: Theme.section("reportes"); text: qsTr("Productos"); focusPolicy: Qt.NoFocus; onClicked: root.exported(reportCtrl.exportProducts()); HelpTip { text: qsTr("Guarda en CSV los productos vendidos con cantidad, importe, costo y ganancia.") } }
+            AppButton { tone: Theme.section("reportes"); text: qsTr("Detalle de ventas"); focusPolicy: Qt.NoFocus; onClicked: root.exported(reportCtrl.exportSales()); HelpTip { text: qsTr("Guarda en CSV una fila por venta: fecha, cajero, totales, costo, ganancia, efectivo y transferencia.") } }
+            AppButton {
+                tone: Theme.section("reportes")
+                iconName: "folder"
                 id: openFolderButton
                 visible: false
                 text: qsTr("Abrir carpeta")
@@ -444,7 +440,8 @@ Item {
             }
             Item { Layout.fillWidth: true }
             Label { visible: !Theme.compact; text: qsTr("Formato:"); color: Theme.textMuted }
-            ComboBox {
+            AppComboBox {
+                tone: Theme.section("reportes")
                 Layout.preferredWidth: Theme.compact ? 175 : 230
                 focusPolicy: Qt.NoFocus
                 model: [qsTr("Excel en español (;)"), qsTr("Estándar (,)")]
@@ -456,6 +453,7 @@ Item {
             }
         }
         Label {
+            visible: root.height >= 700   // tambien lo dice la ayuda de "Mas vendidos"
             text: qsTr("Los importes por producto son antes de los descuentos aplicados a la venta completa.")
             color: Theme.textMuted
             font.pixelSize: Theme.fontSmall - 1

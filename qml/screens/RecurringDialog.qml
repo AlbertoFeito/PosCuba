@@ -5,7 +5,8 @@ import "../theme"
 import "../components"
 
 // Gastos fijos mensuales: se registran solos cada mes (alquiler, salarios, cuota fija…).
-Dialog {
+AppDialog {
+    section: "gastos"
     id: dlg
     onAboutToShow: help.enter("gastos")
     onAboutToHide: help.leave("gastos")
@@ -105,8 +106,9 @@ Dialog {
                             }
                         }
                         Label { text: modelData.amountText; font.bold: true }
-                        Button { text: qsTr("Editar"); focusPolicy: Qt.NoFocus; onClicked: dlg.edit(modelData) }
-                        Button {
+                        AppButton { tone: Theme.section("gastos"); iconName: "edit"; text: qsTr("Editar"); focusPolicy: Qt.NoFocus; onClicked: dlg.edit(modelData) }
+                        AppButton {
+                            tone: Theme.section("gastos")
                             text: modelData.active ? qsTr("Pausar") : qsTr("Reanudar")
                             focusPolicy: Qt.NoFocus
                             onClicked: {
@@ -118,11 +120,12 @@ Dialog {
                         }
                     }
                 }
-                Label {
+                EmptyState {
+                    parent: list
+                    iconName: Theme.sectionIcon("gastos")
                     anchors.centerIn: parent
                     visible: list.count === 0
-                    text: qsTr("No hay gastos fijos.")
-                    color: Theme.textMuted
+                    hint: qsTr("No hay gastos fijos.")
                 }
             }
         }
@@ -130,21 +133,24 @@ Dialog {
         Label { text: dlg.editId > 0 ? qsTr("Editar gasto fijo") : qsTr("Agregar gasto fijo"); font.bold: true }
         RowLayout {
             Layout.fillWidth: true
-            ComboBox {
+            AppComboBox {
+                tone: Theme.section("gastos")
                 id: categoryCombo
                 Layout.preferredWidth: 180
                 model: expenseCtrl.categories
                 textRole: "name"
                 displayText: currentIndex >= 0 ? currentText : qsTr("Categoría…")
             }
-            TextField {
+            AppTextField {
+                tone: Theme.section("gastos")
                 id: descriptionField
                 Layout.fillWidth: true
                 maximumLength: 120
                 placeholderText: qsTr("Ej.: Alquiler del local")
                 onAccepted: amountField.forceActiveFocus()
             }
-            TextField {
+            AppTextField {
+                tone: Theme.section("gastos")
                 id: amountField
                 Layout.preferredWidth: 120
                 placeholderText: qsTr("Importe")
@@ -152,7 +158,8 @@ Dialog {
                 onAccepted: dlg.save()
             }
             Label { text: qsTr("Día") }
-            SpinBox {
+            AppSpinBox {
+                tone: Theme.section("gastos")
                 id: dayField
                 from: 1
                 to: 31
@@ -161,8 +168,8 @@ Dialog {
                 Layout.preferredWidth: 110
                 HelpTip { text: qsTr("Día del mes en que se registra (1 a 31).") }
             }
-            PrimaryButton { text: dlg.editId > 0 ? qsTr("Guardar") : qsTr("Agregar"); onClicked: dlg.save() }
-            Button { visible: dlg.editId > 0; text: qsTr("Cancelar"); onClicked: dlg.clearForm() }
+            PrimaryButton { tone: Theme.section("gastos"); text: dlg.editId > 0 ? qsTr("Guardar") : qsTr("Agregar"); onClicked: dlg.save() }
+            AppButton { tone: Theme.section("gastos"); visible: dlg.editId > 0; text: qsTr("Cancelar"); onClicked: dlg.clearForm() }
         }
 
         Label {
@@ -175,7 +182,7 @@ Dialog {
 
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cerrar (Esc)"); onClicked: dlg.close() }
+            AppButton { tone: Theme.section("gastos"); text: qsTr("Cerrar (Esc)"); onClicked: dlg.close() }
         }
     }
 }
