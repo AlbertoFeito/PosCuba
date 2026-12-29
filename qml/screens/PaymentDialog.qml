@@ -19,6 +19,10 @@ AppDialog {
     property bool printRequested: false
     property string lastChangeText: ""
     property bool lastHasChange: false
+    property bool lastHasOrder: false
+    property int lastOrderId: 0
+    property int lastOrderNumber: 0
+    property string lastService: ""
     signal completed()
     readonly property bool qrReady: transfermovilCtrl.hasTransfer || transfermovilCtrl.hasOnline
 
@@ -80,6 +84,7 @@ AppDialog {
     }
 
     function tryCheckout(allowNegative) {
+        var service = saleCtrl.service      // el cobro lo devuelve a "here"
         var r = saleCtrl.checkout(form(allowNegative))
         if (r.ok) {
             lastNumber = r.number
@@ -87,6 +92,10 @@ AppDialog {
             printRequested = printTicket.checked
             lastChangeText = r.changeText
             lastHasChange = r.hasChange
+            lastHasOrder = r.hasOrder === true
+            lastOrderId = lastHasOrder ? r.orderId : 0
+            lastOrderNumber = lastHasOrder ? r.orderNumber : 0
+            lastService = service
             close()
             completed()
         } else if (r.stockIssues && r.stockIssues.length > 0) {

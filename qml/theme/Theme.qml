@@ -93,6 +93,9 @@ QtObject {
     function tint(c, amount) { return mix(surface, c, amount) }
     function sectionSoft(key) { return tint(section(key), dark ? 0.16 : 0.14) }
 
+    // Fila elegida: en oscuro toma el tono de la seccion
+    function selected(key) { return dark ? tint(section(key), 0.30) : selection }
+
     // Categorias de productos y avatares
     readonly property var categoryPalette: dark
         ? ["#60a5fa", "#34d399", "#fbbf24", "#f472b6", "#c084fc", "#22d3ee", "#fb923c", "#a3e635"]

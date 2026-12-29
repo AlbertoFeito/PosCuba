@@ -43,6 +43,8 @@ Escribe el **importe** y el **motivo** (obligatorio). Son siempre en la moneda b
 
 ## Cerrar la caja: arqueo (F9)
 
+En **PosCuba Mercado**, si quedan raciones o pedidos sin entregar, antes del arqueo sale la ventana de [merma](ayuda:elaboracion): anota lo que se botó y pulsa *Guardar y seguir al cierre*, o *Seguir sin anotar*.
+
 1. Pulsa **Cerrar caja (F9)**.
 2. Cuenta el dinero de la gaveta y escribe el **total contado de cada moneda**. Enter pasa a la siguiente.
 3. Al lado de cada una se ve la **diferencia** con lo esperado:

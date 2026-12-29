@@ -12,6 +12,10 @@ La pantalla **Productos** (Ctrl+2, solo administrador) es el catálogo de lo que
 
 Los productos con stock igual o menor que su **stock mínimo** se ven en rojo.
 
+## En PosCuba Mercado
+
+Cada producto es **cerrado** o **de elaboración** (ver [Elaboración](ayuda:elaboracion)). La casilla **Mostrar en el menú de botones** lo pone como botón en Venta: los de elaboración vienen marcados; marca también los cerrados que se venden mucho, como los refrescos. En la lista se ven con los distintivos *Elaboración* y *Menú*.
+
 ## Crear un producto (Ctrl+N)
 
 | Campo | Qué poner |

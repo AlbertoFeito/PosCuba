@@ -9,6 +9,8 @@ La pantalla **Usuarios** (Ctrl+7, solo administrador) gestiona quién puede entr
 | **Administrador** | Todo: productos, inventario, compras, reportes, configuración, usuarios y respaldos, además de vender y manejar la caja |
 | **Cajero** | Solo **Venta** y **Caja**: vender, reimprimir, abrir y cerrar caja, ingresos y retiros |
 
+En **PosCuba Mercado** el cajero también **entrega pedidos**, **suma raciones**, **anota mermas** y ve cuántas raciones quedan. No ve costos ni ganancias, y no edita productos, menú ni ajustes. Quien elabora no necesita usuario: recibe la comanda.
+
 Los permisos se comprueban también por dentro del programa, no solo ocultando botones.
 
 ## La lista

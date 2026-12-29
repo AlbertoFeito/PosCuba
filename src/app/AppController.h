@@ -90,7 +90,7 @@ signals:
 
 private:
     bool m_marketEdition = false;
-    bool m_darkTheme = false;
+    bool m_darkTheme = true;   // sin ajuste guardado: oscuro
     Session m_session;
     std::unique_ptr<UserService> m_users;
     bool m_needsSetup = false;

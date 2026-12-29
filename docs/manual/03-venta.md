@@ -50,6 +50,18 @@ Al terminar, el carrito queda vacío y en el centro se muestra el número de la 
 
 **F10** muestra las últimas 50 ventas con la vista previa de su ticket. Desde ahí se puede reimprimir, volver a generar el PDF del día, o **devolver productos y anular la venta**. Ver [Tickets](ayuda:tickets) y [Devoluciones y anulaciones](ayuda:devoluciones).
 
+## En PosCuba Mercado
+
+A la izquierda, debajo del buscador, están las **categorías** y los **botones del menú**: toca uno para agregarlo. El botón muestra el precio y, en elaboración, cuántas raciones quedan (amarillo si quedan pocas, *Agotado* si no hay).
+
+A la derecha, el pedido:
+
+- **Para aquí** o **Para llevar** (F6).
+- **Nota para cocina**, cuando hay productos de elaboración.
+- **Envase**: agrega el envase configurado y lo cobra.
+
+Al cobrar sale en grande el número del [pedido](ayuda:pedidos) y el vuelto. El cliente paga antes; si quiere algo más, es otra venta.
+
 ## Atajos de esta pantalla
 
 | Tecla | Acción |
@@ -61,6 +73,7 @@ Al terminar, el carrito queda vacío y en el centro se muestra el número de la 
 | Supr | Quitar la línea elegida |
 | F7 | Descuento |
 | F4 | Cobrar |
+| F6 | Para aquí / para llevar (Mercado) |
 | F10 | Ventas recientes: reimprimir, devolver o anular |
 | F8 | Abrir caja (si está cerrada) |
 | Esc | Limpiar el buscador o cancelar la venta |

@@ -118,6 +118,15 @@ AppDialog {
             font.bold: true
         }
 
+        Label {
+            Layout.fillWidth: true
+            visible: dlg.sale.foodDelivered === true && dlg.sale.voided !== true
+            wrapMode: Text.Wrap
+            text: qsTr("Este pedido ya se entregó: la comida entregada no vuelve a las raciones.")
+            color: Theme.warning
+            font.bold: true
+        }
+
         AppCheckBox {
             tone: Theme.section("venta")
             id: allCheck

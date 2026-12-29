@@ -131,7 +131,8 @@ Item {
                         text: expenseCtrl.totalText + " " + saleCtrl.baseCurrency
                         font.pixelSize: 26
                         font.bold: true
-                        HelpTip { text: qsTr("Todos los gastos del período. En Reportes se restan de la ganancia para dar la ganancia neta.") }
+                        HelpTip { text: app.marketEdition ? qsTr("Todos los gastos del período. En Reportes se restan de la ganancia, junto con la merma de elaboración, para dar la ganancia neta.")
+                                                                  : qsTr("Todos los gastos del período. En Reportes se restan de la ganancia para dar la ganancia neta.") }
                     }
                     Label { text: qsTr("Por categoría"); font.bold: true; Layout.topMargin: 8 }
                     ListView {
@@ -221,7 +222,7 @@ Item {
                         delegate: Rectangle {
                             width: list.width
                             height: 36
-                            color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                            color: ListView.isCurrentItem ? Theme.selected("gastos") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                             Row {
                                 anchors.fill: parent
                                 anchors.leftMargin: 10
@@ -263,7 +264,7 @@ Item {
                 elide: Text.ElideRight
             }
             AppButton {
-                kind: "danger"
+                kind: "dangerOutline"
                 tone: Theme.section("gastos")
                 iconName: "trash"
                 text: qsTr("Borrar gasto")

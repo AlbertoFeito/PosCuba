@@ -22,5 +22,8 @@
         <file>docs/manual/20-atajos.md</file>
         <file>docs/manual/21-problemas.md</file>
         <file>docs/manual/22-transfermovil.md</file>
+        <file>docs/manual/23-pedidos.md</file>
+        <file>docs/manual/24-elaboracion.md</file>
+        <file>docs/manual/25-ediciones.md</file>
     </qresource>
 </RCC>

@@ -2,18 +2,21 @@ import QtQuick 2.12
 import QtQuick.Controls 2.12
 import "../theme"
 
-// Boton comun. kind: "primary", "secondary", "danger", "success" o "ghost".
+// Boton comun. kind: "primary", "secondary", "danger", "success", "ghost" o "dangerOutline"
+// (accion destructiva siempre visible: contorno y texto rojos, para no competir con la principal).
 // tone es el color de la seccion. highlighted o checked marcan la opcion elegida.
 Button {
     id: control
     property string kind: "secondary"
     property color tone: Theme.accent
     property string iconName: ""
+    property bool keepIcon: false     // icono tambien en ventanas estrechas
 
     readonly property bool filled: kind === "primary" || kind === "danger" || kind === "success"
     readonly property color fill: kind === "danger" ? Theme.danger : kind === "success" ? Theme.success : tone
     // En ventanas estrechas los botones con texto van sin icono para que quepan.
-    readonly property bool withIcon: iconName !== "" && (text === "" || !Theme.compact)
+    readonly property bool withIcon: iconName !== "" && (keepIcon || text === "" || !Theme.compact)
+    readonly property bool outline: kind === "dangerOutline"
     readonly property bool chosen: !filled && (highlighted || checked)
 
     leftPadding: Theme.compact ? Theme.sp2 : Theme.sp3
@@ -48,7 +51,7 @@ Button {
                 width: Math.min(Math.ceil(implicitWidth), Math.max(0, control.availableWidth - (icon.visible ? icon.width + control.spacing : 0)))
                 text: control.text
                 font: control.font
-                color: !control.filled ? Theme.text : control.enabled ? Theme.onSection : Theme.textMuted
+                color: control.outline ? Theme.danger : !control.filled ? Theme.text : control.enabled ? Theme.onSection : Theme.textMuted
                 elide: Text.ElideRight
                 horizontalAlignment: Text.AlignHCenter
             }
@@ -64,6 +67,9 @@ Button {
                 return Theme.tint(control.fill, 0.22)
             if (control.filled)
                 return control.down ? Qt.darker(control.fill, 1.2) : control.hovered ? Qt.lighter(control.fill, 1.12) : control.fill
+            if (control.outline)
+                return control.down ? Theme.tint(Theme.danger, 0.32)
+                                    : control.hovered ? Theme.tint(Theme.danger, 0.18) : "transparent"
             if (control.down)
                 return Theme.tint(control.tone, 0.32)
             if (control.chosen)
@@ -73,6 +79,7 @@ Button {
             return control.hovered ? Theme.raised : Theme.surfaceAlt
         }
         border.color: control.visualFocus ? Theme.text
+                      : control.outline ? Theme.danger
                       : control.chosen ? control.tone
                       : control.filled || control.kind === "ghost" ? "transparent"
                       : control.hovered ? control.tone : Theme.borderStrong

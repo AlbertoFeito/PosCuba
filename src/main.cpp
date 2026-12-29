@@ -133,6 +133,7 @@ int main(int argc, char *argv[])
     MarketController marketController(Database::connection(), controller.session());
     marketController.setMarketEdition(market);
     productController.setMarketEdition(market);
+    catalogController.setMarketEdition(market);
     saleController.setMarketEdition(market);
     // Menu, pedidos y raciones se releen con cualquier cambio de ventas, productos, stock o sesion.
     QObject::connect(&saleController, &SaleController::saleCompleted, &marketController, &MarketController::refresh);

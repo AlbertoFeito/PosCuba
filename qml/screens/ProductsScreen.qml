@@ -9,8 +9,8 @@ Item {
 
     readonly property bool interactive: visible && !productDialog.visible && !confirmDialog.visible
                                        && !priceDialog.visible && !importDialog.visible
-    readonly property int colCode: Theme.col(120)
-    readonly property int colCategory: Theme.col(170)
+    readonly property int colCode: Theme.compact ? 66 : 120
+    readonly property int colCategory: Theme.compact ? 110 : 170
     readonly property int colMoney: Theme.col(110)
     readonly property int colStock: Theme.col(120)
 
@@ -237,7 +237,7 @@ Item {
 
                         width: list.width
                         height: Theme.rowHeight
-                        color: ListView.isCurrentItem && list.activeFocus ? Theme.selection
+                        color: ListView.isCurrentItem && list.activeFocus ? Theme.selected("productos")
                                : ListView.isCurrentItem ? Qt.darker(Theme.surfaceAlt, Theme.dark ? 0.8 : 1.04)
                                : (index % 2 ? Theme.surfaceAlt : Theme.surface)
 
@@ -248,10 +248,33 @@ Item {
                             opacity: row.isActive ? 1.0 : 0.5
 
                             Label { width: root.colCode; height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.code; elide: Text.ElideRight }
-                            Label {
-                                width: list.nameWidth; height: parent.height; verticalAlignment: Text.AlignVCenter
-                                text: model.name + (row.isActive ? "" : "  " + qsTr("(inactivo)"))
-                                elide: Text.ElideRight
+                            Item {
+                                width: list.nameWidth
+                                height: parent.height
+                                Label {
+                                    id: nameLabel
+                                    height: parent.height
+                                    verticalAlignment: Text.AlignVCenter
+                                    width: Math.min(implicitWidth, parent.width - (badges.width > 0 ? badges.width + Theme.sp2 : 0))
+                                    text: model.name + (row.isActive ? "" : "  " + qsTr("(inactivo)"))
+                                    elide: Text.ElideRight
+                                }
+                                Row {
+                                    id: badges
+                                    x: nameLabel.width + Theme.sp2
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: Theme.sp1
+                                    Badge {
+                                        visible: app.marketEdition && model.prepared
+                                        text: Theme.compact ? qsTr("Elab.") : qsTr("Elaboración")
+                                        tone: Theme.section("elaboracion")
+                                    }
+                                    Badge {
+                                        visible: app.marketEdition && model.inMenu
+                                        text: qsTr("Menú")
+                                        tone: Theme.section("venta")
+                                    }
+                                }
                             }
                             Label { width: root.colCategory; height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.categoryName; color: Theme.textMuted; elide: Text.ElideRight }
                             Label { width: root.colMoney; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.costText; color: Theme.textMuted }
@@ -310,6 +333,7 @@ Item {
             }
             AppButton {
                 tone: Theme.section("productos")
+                kind: list.currentItem && !list.currentItem.isActive ? "secondary" : "dangerOutline"
                 text: list.currentItem && !list.currentItem.isActive ? qsTr("Reactivar") : qsTr("Desactivar")
                 enabled: list.currentIndex >= 0 && list.count > 0
                 focusPolicy: Qt.NoFocus

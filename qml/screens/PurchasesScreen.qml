@@ -284,7 +284,7 @@ Item {
                                 delegate: Rectangle {
                                     width: purchaseList.width
                                     height: 38
-                                    color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                                    color: ListView.isCurrentItem ? Theme.selected("compras") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                                     Row {
                                         anchors.fill: parent
                                         anchors.leftMargin: 10
@@ -420,7 +420,7 @@ Item {
                         RowLayout {
                             Layout.fillWidth: true
                             AppButton {
-                                kind: "danger"
+                                kind: "dangerOutline"
                                 tone: Theme.section("compras")
                                 iconName: "undo"
                                 text: qsTr("Anular (Supr)")
@@ -547,7 +547,7 @@ Item {
                                 delegate: Rectangle {
                                     width: supplierList.width
                                     height: 38
-                                    color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                                    color: ListView.isCurrentItem ? Theme.selected("compras") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                                     opacity: modelData.active ? 1.0 : 0.5
                                     Row {
                                         anchors.fill: parent
@@ -642,6 +642,7 @@ Item {
                             }
                             AppButton {
                                 tone: Theme.section("compras")
+                                kind: root.supplier && !root.supplier.active ? "secondary" : "dangerOutline"
                                 text: root.supplier && !root.supplier.active ? qsTr("Reactivar") : qsTr("Desactivar")
                                 focusPolicy: Qt.NoFocus
                                 onClicked: root.toggleActive()
@@ -671,7 +672,7 @@ Item {
                                 delegate: Rectangle {
                                     width: ledger.width
                                     height: 46
-                                    color: ledger.activeFocus && ListView.isCurrentItem ? Theme.selection
+                                    color: ledger.activeFocus && ListView.isCurrentItem ? Theme.selected("compras")
                                            : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                                     MouseArea {
                                         anchors.fill: parent
@@ -707,6 +708,7 @@ Item {
                                             tone: Theme.section("compras")
                                             iconName: "trash"
                                             visible: modelData.removable
+                                            kind: "dangerOutline"
                                             text: qsTr("Borrar")
                                             focusPolicy: Qt.NoFocus
                                             onClicked: root.askRemove(modelData)

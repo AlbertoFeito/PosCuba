@@ -9,6 +9,7 @@ Item {
     id: root
 
     property bool dirty: false
+    readonly property bool market: app.marketEdition === true
     readonly property string helpTopic: tabs.currentIndex === 1 ? "monedas" : tabs.currentIndex === 2 ? "transfermovil" : "configuracion"
 
     function notify(message, isError) {
@@ -75,7 +76,8 @@ Item {
             Layout.fillWidth: true
             section: "configuracion"
             title: qsTr("Configuración")
-            subtitle: qsTr("Negocio, ticket, monedas y Transfermóvil")
+            subtitle: root.market ? qsTr("Negocio, ticket, monedas, Transfermóvil y Mercado")
+                                  : qsTr("Negocio, ticket, monedas y Transfermóvil")
             HelpButton { topic: root.helpTopic }
         }
 
@@ -85,6 +87,11 @@ Item {
             AppTabButton { tone: Theme.section("configuracion"); text: qsTr("Negocio y ticket"); focusPolicy: Qt.NoFocus }
             AppTabButton { tone: Theme.section("configuracion"); text: qsTr("Monedas y tasas"); focusPolicy: Qt.NoFocus }
             AppTabButton { tone: Theme.section("configuracion"); text: qsTr("Transfermóvil"); focusPolicy: Qt.NoFocus }
+            // La edicion no cambia mientras el programa esta abierto.
+            Repeater {
+                model: root.market ? 1 : 0
+                AppTabButton { tone: Theme.section("configuracion"); text: qsTr("Mercado"); focusPolicy: Qt.NoFocus }
+            }
         }
 
         StackLayout {
@@ -284,6 +291,8 @@ Item {
 
             CurrenciesPanel { }
             TransfermovilPanel { }
+
+            MarketPanel { }
         }
     }
 }

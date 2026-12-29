@@ -156,6 +156,7 @@ Item {
                     }
                     AppButton {
                         tone: Theme.section("configuracion")
+                        kind: "dangerOutline"
                         text: qsTr("Quitar")
                         visible: root.onlineRaw !== ""
                         onClicked: { root.onlineRaw = ""; root.dirty = true }

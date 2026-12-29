@@ -134,7 +134,7 @@ AppDialog {
                                 delegate: Rectangle {
                                     width: fileList.width
                                     height: 44
-                                    color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                                    color: ListView.isCurrentItem ? Theme.selected("productos") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                                     Column {
                                         anchors.verticalCenter: parent.verticalCenter
                                         x: 8

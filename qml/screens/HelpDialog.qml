@@ -211,7 +211,7 @@ Popup {
                             readonly property bool isOpen: modelData.id === dlg.currentId
                             width: list.width
                             height: col.implicitHeight + 16
-                            color: ListView.isCurrentItem && list.activeFocus ? Theme.selection
+                            color: ListView.isCurrentItem && list.activeFocus ? Theme.selected("ayuda")
                                    : isOpen ? Theme.surfaceAlt
                                    : (mouse.containsMouse ? Theme.surfaceAlt : "transparent")
                             Rectangle { width: 4; height: parent.height; color: Theme.section("ayuda"); visible: parent.isOpen }

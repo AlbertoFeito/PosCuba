@@ -196,7 +196,7 @@ Item {
                             delegate: Rectangle {
                                 width: list.width
                                 height: 38
-                                color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                                color: ListView.isCurrentItem ? Theme.selected("clientes") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                                 opacity: modelData.active ? 1.0 : 0.5
                                 Row {
                                     anchors.fill: parent
@@ -306,6 +306,7 @@ Item {
                         AppButton {
                             tone: Theme.section("clientes")
                             visible: app.isAdmin
+                            kind: root.current() && !root.current().active ? "secondary" : "dangerOutline"
                             text: root.current() && !root.current().active ? qsTr("Reactivar") : qsTr("Desactivar")
                             focusPolicy: Qt.NoFocus
                             onClicked: root.toggleActive()

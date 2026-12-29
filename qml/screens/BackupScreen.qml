@@ -179,7 +179,7 @@ Item {
                         delegate: Rectangle {
                             width: list.width
                             height: Theme.rowHeight
-                            color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                            color: ListView.isCurrentItem ? Theme.selected("respaldos") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                             Row {
                                 anchors.fill: parent
                                 anchors.leftMargin: 12

@@ -18,6 +18,10 @@ La pantalla **Configuración** (Ctrl+6, solo administrador) tiene tres pestañas
 
 La **vista previa** de la derecha muestra un ticket de ejemplo y cambia mientras escribes.
 
+## Mercado (solo PosCuba Mercado)
+
+La pestaña **Mercado** tiene: *Imprimir la comanda al cobrar*, la **impresora de comanda** (puede ser la misma del ticket u otra puesta en la cocina) y el **producto que se usa como envase** para llevar. Ver [Pedidos](ayuda:pedidos).
+
 ## Botones
 
 - **Guardar (Ctrl+S)**: guarda los cambios. Mientras no se guarden, aparece *Cambios sin guardar*.

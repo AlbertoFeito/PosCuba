@@ -138,7 +138,9 @@ ApplicationWindow {
 
             // Ventanas bajas: titulos de grupo y filas mas apretados para que quepan las 14 entradas.
             readonly property bool low: window.height < 700
-            readonly property int itemHeight: low ? 34 : 38
+            // Alto de cada entrada segun el sitio que queda (las pantallas de 768 px pierden la barra de tareas).
+            readonly property int itemHeight: Math.max(30, Math.min(low ? 34 : 38, Math.floor(
+                (navFlick.height - 4 * (low ? 7 : 24)) / (window.market ? 14 : 12))))
 
             ColumnLayout {
                 anchors.fill: parent

@@ -12,6 +12,12 @@ Item {
     readonly property bool interactive: visible && !dialogOpen && saleCtrl.hasOpenSession
     property string lastSaleText: ""
 
+    // Edicion Mercado: menu de botones a la izquierda y pedido a la derecha.
+    readonly property bool market: app.marketEdition === true
+    readonly property color tone: Theme.section("venta")
+    readonly property var marketSettings: marketCtrl.settings
+    readonly property int containerId: market && marketSettings.containerProductId ? marketSettings.containerProductId : 0
+
     // El aviso de la ultima venta se borra al cambiar de sesion (cerrar sesion, restaurar
     // un respaldo) o al abrir/cerrar caja: si no, mostraria una venta que ya no aplica.
     readonly property bool sessionKey: app.loggedIn
@@ -102,8 +108,22 @@ Item {
         paymentDialog.openNew()
     }
 
+    function toggleService() {
+        saleCtrl.service = saleCtrl.service === "here" ? "takeaway" : "here"
+    }
+
+    function addFromMenu(productId) {
+        afterAdd(saleCtrl.addProduct(productId, quantityPrefix()))
+    }
+
+    function addContainer() {
+        afterAdd(saleCtrl.addProduct(containerId, "1"))
+    }
+
     function cancelOrClear() {
-        if (searchField.text !== "" || resultsList.activeFocus) {
+        if (noteField.activeFocus) {
+            focusSearch()
+        } else if (searchField.text !== "" || resultsList.activeFocus) {
             clearSearch()
             focusSearch()
         } else if (saleCtrl.itemCount > 0) {
@@ -113,8 +133,13 @@ Item {
 
     onVisibleChanged: if (visible) focusSearch()
 
+    // La nota se puede vaciar o recortar desde el controlador.
+    readonly property string orderNote: saleCtrl.orderNote
+    onOrderNoteChanged: if (noteField.text !== orderNote) noteField.text = orderNote
+
     Shortcut { sequence: "F2"; enabled: root.interactive; onActivated: root.focusSearch() }
     Shortcut { sequence: "F3"; enabled: root.interactive; onActivated: root.editQty() }
+    Shortcut { sequence: "F6"; enabled: root.interactive && root.market; onActivated: root.toggleService() }
     Shortcut { sequence: "F4"; enabled: root.interactive; onActivated: root.pay() }
     Shortcut { sequence: "F7"; enabled: root.interactive && saleCtrl.itemCount > 0; onActivated: discountDialog.openNew() }
     Shortcut { sequence: "Esc"; enabled: root.interactive; onActivated: root.cancelOrClear() }
@@ -143,122 +168,200 @@ Item {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.preferredWidth: 62
+            Layout.preferredWidth: 618
             spacing: Theme.spacing
 
-            AppTextField {
-                tone: Theme.section("venta")
-                id: searchField
+            RowLayout {
                 Layout.fillWidth: true
-                implicitHeight: 50
-                font.pixelSize: Theme.fontSize + 4
-                enabled: saleCtrl.hasOpenSession
-                placeholderText: qsTr("Escanea o escribe código o nombre (F2) · 3*código para cantidad")
-                selectByMouse: true
-                // "+" o "-" escritos con el buscador vacio ajustan la cantidad de la linea seleccionada.
-                // (Se detecta por el texto y no con Keys.onPressed para no depender del parametro
-                // "event", desaconsejado en Qt 6 y sin sintaxis alternativa en Qt 5.14.)
-                onTextChanged: {
-                    if ((text === "+" || text === "-") && cartList.currentIndex >= 0) {
-                        saleCtrl.changeQty(cartList.currentIndex, text === "+" ? 1 : -1)
-                        text = ""
-                    } else if (text !== "") {
-                        searchDebounce.restart()
-                    } else {
-                        saleCtrl.searchText = ""
+                spacing: Theme.sp2
+                AppTextField {
+                    tone: Theme.section("venta")
+                    id: searchField
+                    Layout.fillWidth: true
+                    implicitHeight: 50
+                    font.pixelSize: Theme.fontSize + 4
+                    enabled: saleCtrl.hasOpenSession
+                    placeholderText: root.market && Theme.compact ? qsTr("Código o nombre (F2)") : qsTr("Escanea o escribe código o nombre (F2) · 3*código para cantidad")
+                    selectByMouse: true
+                    // "+" o "-" escritos con el buscador vacio ajustan la cantidad de la linea seleccionada.
+                    // (Se detecta por el texto y no con Keys.onPressed para no depender del parametro
+                    // "event", desaconsejado en Qt 6 y sin sintaxis alternativa en Qt 5.14.)
+                    onTextChanged: {
+                        if ((text === "+" || text === "-") && cartList.currentIndex >= 0) {
+                            saleCtrl.changeQty(cartList.currentIndex, text === "+" ? 1 : -1)
+                            text = ""
+                        } else if (text !== "") {
+                            searchDebounce.restart()
+                        } else {
+                            saleCtrl.searchText = ""
+                        }
                     }
-                }
-                onAccepted: root.addFromSearch()
-                Keys.onDeletePressed: {
-                    if (text === "")
-                        root.removeCurrent()
-                    else if (selectedText !== "")
-                        remove(selectionStart, selectionEnd)
-                    else
-                        remove(cursorPosition, cursorPosition + 1)
-                }
-                Keys.onDownPressed: {
-                    if (resultsList.count > 0) {
-                        resultsList.currentIndex = 0
-                        resultsList.forceActiveFocus()
-                    } else {
-                        cartList.incrementCurrentIndex()
+                    onAccepted: root.addFromSearch()
+                    Keys.onDeletePressed: {
+                        if (text === "")
+                            root.removeCurrent()
+                        else if (selectedText !== "")
+                            remove(selectionStart, selectionEnd)
+                        else
+                            remove(cursorPosition, cursorPosition + 1)
                     }
-                }
-                Keys.onUpPressed: cartList.decrementCurrentIndex()
-
-                Popup {
-                    id: resultsPopup
-                    y: searchField.height + 2
-                    width: searchField.width
-                    height: Math.min(resultsList.contentHeight + 2, 360)
-                    padding: 1
-                    visible: searchField.text !== "" && resultsList.count > 0 && root.interactive
-                    closePolicy: Popup.NoAutoClose
-                    focus: false
-
-                    background: Rectangle {
-                        color: Theme.surface
-                        border.color: Theme.section("venta")
-                        radius: Theme.radius
+                    Keys.onDownPressed: {
+                        if (resultsList.count > 0) {
+                            resultsList.currentIndex = 0
+                            resultsList.forceActiveFocus()
+                        } else {
+                            cartList.incrementCurrentIndex()
+                        }
                     }
+                    Keys.onUpPressed: cartList.decrementCurrentIndex()
 
-                    ListView {
-                        id: resultsList
-                        anchors.fill: parent
-                        clip: true
-                        model: saleCtrl.searchResults
-                        highlightMoveDuration: 0
-                        boundsBehavior: Flickable.StopAtBounds
-                        Keys.onReturnPressed: root.addResult(currentIndex)
-                        Keys.onEnterPressed: root.addResult(currentIndex)
-                        Keys.onUpPressed: {
-                            if (currentIndex <= 0) root.focusSearch()
-                            else decrementCurrentIndex()
+                    Popup {
+                        id: resultsPopup
+                        y: searchField.height + 2
+                        width: searchField.width
+                        height: Math.min(resultsList.contentHeight + 2, 360)
+                        padding: 1
+                        visible: searchField.text !== "" && resultsList.count > 0 && root.interactive
+                        closePolicy: Popup.NoAutoClose
+                        focus: false
+
+                        background: Rectangle {
+                            color: Theme.surface
+                            border.color: Theme.section("venta")
+                            radius: Theme.radius
                         }
 
-                        delegate: Rectangle {
-                            width: resultsList.width
-                            height: 42
-                            color: ListView.isCurrentItem && resultsList.activeFocus ? Theme.selection
-                                   : (mouse.containsMouse ? Theme.surfaceAlt : "transparent")
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 12
-                                anchors.rightMargin: 12
-                                Label { text: model.code; color: Theme.textMuted; Layout.preferredWidth: 90; elide: Text.ElideRight }
-                                Label { text: model.name; Layout.fillWidth: true; elide: Text.ElideRight }
-                                Label {
-                                    text: qsTr("stock %1").arg(model.stockText)
-                                    color: model.lowStock ? Theme.danger : Theme.textMuted
-                                    font.pixelSize: Theme.fontSmall
+                        ListView {
+                            id: resultsList
+                            anchors.fill: parent
+                            clip: true
+                            model: saleCtrl.searchResults
+                            highlightMoveDuration: 0
+                            boundsBehavior: Flickable.StopAtBounds
+                            Keys.onReturnPressed: root.addResult(currentIndex)
+                            Keys.onEnterPressed: root.addResult(currentIndex)
+                            Keys.onUpPressed: {
+                                if (currentIndex <= 0) root.focusSearch()
+                                else decrementCurrentIndex()
+                            }
+
+                            delegate: Rectangle {
+                                width: resultsList.width
+                                height: 42
+                                color: ListView.isCurrentItem && resultsList.activeFocus ? Theme.selected("venta")
+                                       : (mouse.containsMouse ? Theme.surfaceAlt : "transparent")
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
+                                    Label { text: model.code; color: Theme.textMuted; Layout.preferredWidth: 90; elide: Text.ElideRight }
+                                    Label { text: model.name; Layout.fillWidth: true; elide: Text.ElideRight }
+                                    Label {
+                                        text: qsTr("stock %1").arg(model.stockText)
+                                        color: model.lowStock ? Theme.danger : Theme.textMuted
+                                        font.pixelSize: Theme.fontSmall
+                                    }
+                                    Label { text: model.priceText; font.bold: true; Layout.preferredWidth: 90; horizontalAlignment: Text.AlignRight }
                                 }
-                                Label { text: model.priceText; font.bold: true; Layout.preferredWidth: 90; horizontalAlignment: Text.AlignRight }
-                            }
-                            MouseArea {
-                                id: mouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onClicked: root.addResult(index)
+                                MouseArea {
+                                    id: mouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onClicked: root.addResult(index)
+                                }
                             }
                         }
                     }
+                    HelpTip { text: qsTr("Escanea el código de barras o escribe el código y pulsa Enter. Si escribes parte del nombre aparece una lista: ↓ para elegir, Enter para agregar. Para varias unidades: 3*código. Con el buscador vacío, + y − cambian la cantidad de la línea elegida y Supr la quita.") }
                 }
-                HelpTip { text: qsTr("Escanea el código de barras o escribe el código y pulsa Enter. Si escribes parte del nombre aparece una lista: ↓ para elegir, Enter para agregar. Para varias unidades: 3*código. Con el buscador vacío, + y − cambian la cantidad de la línea elegida y Supr la quita.") }
+                HelpButton { topic: "venta"; visible: root.market }
             }
 
-            CartList {
-                id: cartList
+            // ---- Categorias del menu ----
+            ListView {
+                id: chips
+                visible: root.market
+                Layout.fillWidth: true
+                Layout.preferredHeight: 42
+                orientation: ListView.Horizontal
+                spacing: Theme.sp2
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                model: root.market ? marketCtrl.menuCategories : []
+                ScrollBar.horizontal: ScrollBar { }
+
+                delegate: AppButton {
+                    id: chip
+                    readonly property color chipTone: modelData.id ? Theme.category(modelData.id) : root.tone
+                    height: 38
+                    tone: chipTone
+                    text: modelData.name + "  " + modelData.count
+                    highlighted: marketCtrl.menuCategory === modelData.id
+                    focusPolicy: Qt.NoFocus
+                    onClicked: { marketCtrl.menuCategory = modelData.id; root.focusSearch() }
+                    Rectangle {
+                        x: Theme.radius
+                        y: parent.height - 4
+                        width: parent.width - 2 * Theme.radius
+                        height: 3
+                        color: chip.chipTone
+                    }
+                }
+            }
+
+            // ---- Carrito (Tienda) o menu de botones (Mercado) ----
+            Item {
+                id: shopCartSlot
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                lastSaleText: root.lastSaleText
-                onLineClicked: root.focusSearch()
-                onLineDoubleClicked: root.editQty()
+
+                GridView {
+                    id: menuGrid
+                    anchors.fill: parent
+                    visible: root.market
+                    clip: true
+                    readonly property int columns: Math.max(1, Math.floor(width / (Theme.compact ? 156 : 180)))
+                    cellWidth: Math.floor(width / columns)
+                    cellHeight: Math.min(120, Math.max(100, Math.round(cellWidth / Theme.phi)))
+                    model: root.market ? marketCtrl.menu : null
+                    boundsBehavior: Flickable.StopAtBounds
+                    keyNavigationEnabled: false
+                    ScrollBar.vertical: ScrollBar { }
+
+                    delegate: Item {
+                        width: menuGrid.cellWidth
+                        height: menuGrid.cellHeight
+                        MenuTile {
+                            anchors.fill: parent
+                            anchors.rightMargin: Theme.sp2
+                            anchors.bottomMargin: Theme.sp2
+                            name: model.name
+                            priceText: model.priceText
+                            portionsText: model.portionsText
+                            soldOut: model.soldOut
+                            low: model.low
+                            tone: Theme.category(model.colorIndex)
+                            onClicked: root.addFromMenu(model.productId)
+                        }
+                    }
+                }
+
+                EmptyState {
+                    anchors.centerIn: parent
+                    visible: root.market && menuGrid.count === 0
+                    iconName: Theme.sectionIcon("venta")
+                    title: qsTr("El menú está vacío.")
+                    hint: app.isAdmin
+                          ? qsTr("Entra en Productos (Ctrl+2), abre un producto y marca «Mostrar en el menú de botones». También puedes crear productos de elaboración en Elaboración.")
+                          : qsTr("Pide a un administrador que añada productos al menú. Mientras tanto, usa el buscador.")
+                }
             }
 
             Label {
                 Layout.fillWidth: true
-                text: qsTr("F3 cantidad · +/− ajustar · Ctrl+↑/↓ elegir línea · Supr quitar · F7 descuento · F4 cobrar · F10 reimprimir · Esc cancelar")
+                text: root.market && Theme.compact ? qsTr("F2 buscar · F6 aquí/llevar · F4 cobrar · Esc cancelar")
+                      : root.market ? qsTr("F2 buscar · F6 aquí/llevar · +/− ajustar · F3 cantidad · F4 cobrar · F10 reimprimir · Esc cancelar")
+                                  : qsTr("F3 cantidad · +/− ajustar · Ctrl+↑/↓ elegir línea · Supr quitar · F7 descuento · F4 cobrar · F10 reimprimir · Esc cancelar")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall
                 elide: Text.ElideRight
@@ -270,23 +373,117 @@ Item {
         Rectangle {
             Layout.fillHeight: true
             Layout.fillWidth: true
-            Layout.preferredWidth: 38
+            Layout.preferredWidth: 382
             color: Theme.surface
             border.color: Theme.border
             radius: Theme.radius
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 18
-                spacing: 10
+                anchors.margins: root.market ? Theme.sp3 : 18
+                spacing: root.market ? Theme.sp2 : 10
+
+                // Mercado: donde se come, carrito, nota y envase
+                RowLayout {
+                    visible: root.market
+                    Layout.fillWidth: true
+                    spacing: Theme.sp2
+                    AppButton {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 100
+                        implicitHeight: 52
+                        keepIcon: true
+                        iconName: "here"
+                        text: qsTr("Para aquí")
+                        font.pixelSize: Theme.fontSize + 2
+                        tone: Theme.section("pedidos")
+                        kind: saleCtrl.service === "here" ? "primary" : "secondary"
+                        focusPolicy: Qt.NoFocus
+                        onClicked: { saleCtrl.service = "here"; root.focusSearch() }
+                        HelpTip { text: qsTr("El pedido se come en el local (F6 cambia entre aquí y llevar).") }
+                    }
+                    AppButton {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 100
+                        implicitHeight: 52
+                        keepIcon: true
+                        iconName: "takeaway"
+                        text: qsTr("Para llevar")
+                        font.pixelSize: Theme.fontSize + 2
+                        tone: Theme.section("pedidos")
+                        kind: saleCtrl.service === "takeaway" ? "primary" : "secondary"
+                        focusPolicy: Qt.NoFocus
+                        onClicked: { saleCtrl.service = "takeaway"; root.focusSearch() }
+                        HelpTip { text: qsTr("El pedido se lleva (F6 cambia entre aquí y llevar).") }
+                    }
+                }
+
+                Item {
+                    id: marketCartSlot
+                    visible: root.market
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.minimumHeight: 100
+                }
+
+                AppTextField {
+                    id: noteField
+                    tone: root.tone
+                    visible: root.market && saleCtrl.hasPrepared
+                    Layout.fillWidth: true
+                    maximumLength: 80
+                    selectByMouse: true
+                    placeholderText: qsTr("Nota para cocina (opcional)")
+                    onTextEdited: saleCtrl.orderNote = text
+                    onAccepted: root.focusSearch()
+                    HelpTip { text: qsTr("Sale en la comanda y en Pedidos: «sin cebolla», «bien tostado»… Hasta 80 letras.") }
+                }
 
                 RowLayout {
+                    visible: root.market
+                    Layout.fillWidth: true
+                    spacing: Theme.sp2
+                    AppButton {
+                        tone: root.tone
+                        visible: root.containerId > 0
+                        Layout.fillWidth: true
+                        iconName: "container"
+                        text: qsTr("Envase")
+                        enabled: saleCtrl.hasOpenSession
+                        focusPolicy: Qt.NoFocus
+                        onClicked: root.addContainer()
+                        HelpTip { text: qsTr("Añade 1 %1 (%2) al pedido. Se cobra como cualquier producto.").arg(root.marketSettings.containerName || "").arg(root.marketSettings.containerPriceText || "") }
+                    }
+                    AppButton {
+                        tone: root.tone
+                        Layout.fillWidth: true
+                        iconName: "quantity"
+                        text: qsTr("Cantidad")
+                        enabled: cartList.currentIndex >= 0
+                        focusPolicy: Qt.NoFocus
+                        onClicked: root.editQty()
+                        HelpTip { text: qsTr("Cambia la cantidad de la línea elegida (F3).") }
+                    }
+                    AppButton {
+                        tone: root.tone
+                        Layout.fillWidth: true
+                        iconName: "discount"
+                        text: qsTr("Descuento")
+                        enabled: saleCtrl.itemCount > 0
+                        focusPolicy: Qt.NoFocus
+                        onClicked: discountDialog.openNew()
+                        HelpTip { text: qsTr("Descuento a toda la venta (F7).") }
+                    }
+                }
+
+                RowLayout {
+                    visible: !root.market
                     Layout.fillWidth: true
                     IconTile { name: "sale"; tone: Theme.section("venta"); size: 34 }
                     Label { text: qsTr("Venta"); font.pixelSize: Theme.fontLarge; font.bold: true; Layout.fillWidth: true }
                     HelpButton { topic: "venta" }
                 }
-                Label { text: qsTr("%n línea(s)", "", saleCtrl.itemCount); color: Theme.textMuted }
+                Label { visible: !root.market; text: qsTr("%n línea(s)", "", saleCtrl.itemCount); color: Theme.textMuted }
 
                 Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
 
@@ -307,26 +504,68 @@ Item {
 
                 Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
 
-                Label { text: qsTr("TOTAL"); color: Theme.textMuted; font.bold: true; HelpTip { text: qsTr("Total a cobrar en la moneda base, después del descuento.") } }
-                Label {
+                Label { visible: !root.market; text: qsTr("TOTAL"); color: Theme.textMuted; font.bold: true; HelpTip { text: qsTr("Total a cobrar en la moneda base, después del descuento.") } }
+                RowLayout {
                     Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignRight
-                    text: saleCtrl.totalText
-                    font.pixelSize: Theme.fontTotal + 5
-                    color: Theme.section("venta")
-                    font.bold: true
-                    fontSizeMode: Text.HorizontalFit
-                    minimumPixelSize: 24
+                    spacing: Theme.sp2
+                    Label {
+                        visible: root.market
+                        text: qsTr("TOTAL %1").arg(saleCtrl.baseCurrency)
+                        color: Theme.textMuted
+                        font.bold: true
+                        HelpTip { text: qsTr("Total a cobrar en la moneda base, después del descuento.") }
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 80
+                        horizontalAlignment: Text.AlignRight
+                        text: saleCtrl.totalText
+                        font.pixelSize: root.market ? Theme.fontTotal : Theme.fontTotal + 5
+                        color: root.tone
+                        font.bold: true
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: 24
+                    }
                 }
                 Label {
+                    visible: !root.market
                     Layout.alignment: Qt.AlignRight
                     text: saleCtrl.baseCurrency
                     color: Theme.textMuted
                 }
 
-                Item { Layout.fillHeight: true }
+                Item { visible: !root.market; Layout.fillHeight: true }
+
+                RowLayout {
+                    visible: root.market
+                    Layout.fillWidth: true
+                    spacing: Theme.sp2
+                    AppButton {
+                        kind: "dangerOutline"
+                        implicitHeight: 56
+                        text: qsTr("Cancelar")
+                        enabled: saleCtrl.itemCount > 0
+                        focusPolicy: Qt.NoFocus
+                        onClicked: cancelDialog.open()
+                        HelpTip { text: qsTr("Cancelar venta: vacía el carrito sin registrar nada (Esc). Pide confirmación.") }
+                    }
+                    PrimaryButton {
+                        tone: root.tone
+                        keepIcon: true
+                        iconName: "pay"
+                        Layout.fillWidth: true
+                        implicitHeight: 56
+                        font.pixelSize: Theme.fontSize + 5
+                        text: qsTr("Cobrar (F4)")
+                        enabled: saleCtrl.itemCount > 0 && saleCtrl.hasOpenSession
+                        focusPolicy: Qt.NoFocus
+                        onClicked: root.pay()
+                        HelpTip { text: qsTr("Abre la ventana de cobro: efectivo en cualquier moneda aceptada, transferencia o mixto. Calcula el vuelto.") }
+                    }
+                }
 
                 PrimaryButton {
+                    visible: !root.market
                     tone: Theme.section("venta")
                     iconName: "pay"
                     Layout.fillWidth: true
@@ -339,6 +578,7 @@ Item {
                     HelpTip { text: qsTr("Abre la ventana de cobro: efectivo en cualquier moneda aceptada, transferencia o mixto. Calcula el vuelto.") }
                 }
                 RowLayout {
+                    visible: !root.market
                     Layout.fillWidth: true
                     AppButton {
                         tone: Theme.section("venta")
@@ -362,9 +602,11 @@ Item {
                     }
                 }
                 RowLayout {
+                    visible: !root.market
                     Layout.fillWidth: true
                     AppButton {
                         tone: Theme.section("venta")
+                        kind: "dangerOutline"
                         iconName: "trash"
                         Layout.fillWidth: true
                         text: qsTr("Quitar línea")
@@ -375,7 +617,7 @@ Item {
                     }
                     AppButton {
                         tone: Theme.section("venta")
-                        kind: "danger"
+                        kind: "dangerOutline"
                         iconName: "trash"
                         Layout.fillWidth: true
                         text: qsTr("Cancelar venta")
@@ -387,6 +629,16 @@ Item {
                 }
             }
         }
+    }
+
+    CartList {
+        id: cartList
+        parent: root.market ? marketCartSlot : shopCartSlot
+        anchors.fill: parent
+        compactRows: root.market
+        lastSaleText: root.lastSaleText
+        onLineClicked: root.focusSearch()
+        onLineDoubleClicked: root.editQty()
     }
 
     // Caja cerrada: bloquea la venta
@@ -426,17 +678,36 @@ Item {
     PaymentDialog {
         id: paymentDialog
         onCompleted: {
-            root.lastSaleText = paymentDialog.lastHasChange
-                    ? qsTr("Venta #%1 · Vuelto: %2").arg(paymentDialog.lastNumber).arg(paymentDialog.lastChangeText)
-                    : qsTr("Venta #%1 registrada").arg(paymentDialog.lastNumber)
+            var change = paymentDialog.lastHasChange ? paymentDialog.lastChangeText : ""
+            var toastText
+            if (paymentDialog.lastHasOrder) {
+                var head = qsTr("Pedido %1 · %2").arg(paymentDialog.lastOrderNumber)
+                        .arg(paymentDialog.lastService === "takeaway" ? qsTr("Para llevar") : qsTr("Para aquí"))
+                root.lastSaleText = change !== "" ? head + "\n" + qsTr("Vuelto: %1").arg(change) : head
+                toastText = change !== "" ? head + " · " + qsTr("Vuelto: %1").arg(change) : head
+            } else {
+                root.lastSaleText = change !== ""
+                        ? qsTr("Venta #%1 · Vuelto: %2").arg(paymentDialog.lastNumber).arg(change)
+                        : qsTr("Venta #%1 registrada").arg(paymentDialog.lastNumber)
+                toastText = root.lastSaleText
+            }
+            // La venta ya esta guardada: un fallo de impresion solo se avisa.
+            var errors = []
             if (paymentDialog.printRequested) {
                 var pr = ticketCtrl.emitSale(paymentDialog.lastSaleId)
-                if (!pr.ok) {
-                    root.notify(qsTr("Venta guardada, pero no se generó el ticket: %1").arg(pr.error), true)
-                    return
-                }
+                if (!pr.ok)
+                    errors.push(qsTr("Venta guardada, pero no se generó el ticket: %1").arg(pr.error))
             }
-            root.notify(root.lastSaleText, false)
+            // Con salida PDF no se genera comanda sola: se trabaja con la pantalla Pedidos.
+            if (paymentDialog.lastHasOrder && root.marketSettings.kitchenTicket && !ticketCtrl.usesPdf) {
+                var kr = ticketCtrl.emitKitchen(paymentDialog.lastOrderId)
+                if (!kr.ok)
+                    errors.push(qsTr("Venta guardada, pero no salió la comanda: %1").arg(kr.error))
+            }
+            if (errors.length > 0)
+                root.notify(errors.join("\n"), true)
+            else
+                root.notify(toastText, false)
         }
         onClosed: root.focusSearch()
     }

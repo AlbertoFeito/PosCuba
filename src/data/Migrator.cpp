@@ -1,6 +1,8 @@
 #include "Migrator.h"
 
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QVariant>
@@ -24,7 +26,55 @@ const Migration kMigrations[] = {
     {8, ":/sql/008_market.sql"},
 };
 
+// Copia la base tal como esta. Si ya hay una copia se conserva la primera.
+bool keepCopy(QSqlDatabase db, QString *error)
+{
+    const QString source = db.databaseName();
+    if (source.isEmpty() || source.startsWith(QLatin1Char(':')))
+        return true;   // base en memoria
+    const QString path = QFileInfo(source).dir().filePath(Migrator::preUpgradeFileName());
+    const QString fail = QStringLiteral("No se pudo guardar la copia de seguridad %1 antes de actualizar")
+                             .arg(QDir::toNativeSeparators(path));
+    const QFileInfo existing(path);
+    if (existing.isFile())
+        return true;
+    if (existing.exists()) {
+        if (error)
+            *error = fail;
+        return false;
+    }
+
+    // Primero a un archivo temporal: una copia a medias nunca queda con el nombre final.
+    const QString partial = path + QStringLiteral(".tmp");
+    QFile::remove(partial);
+    QString escaped = partial;
+    escaped.replace(QLatin1Char('\''), QStringLiteral("''"));
+    QSqlQuery q(db);
+    if (!q.exec(QStringLiteral("VACUUM INTO '%1'").arg(escaped))) {
+        // SQLite < 3.27 no tiene VACUUM INTO: volcar el WAL y copiar el archivo.
+        QFile::remove(partial);
+        if (!q.exec(QStringLiteral("PRAGMA wal_checkpoint(TRUNCATE)")) || !QFile::copy(source, partial)) {
+            if (error)
+                *error = fail;
+            return false;
+        }
+    }
+    q.finish();
+    if (!QFile::rename(partial, path)) {
+        QFile::remove(partial);
+        if (error)
+            *error = fail;
+        return false;
+    }
+    return true;
+}
+
 } // namespace
+
+QString Migrator::preUpgradeFileName()
+{
+    return QStringLiteral("pos_antes_de_v%1.db").arg(latestVersion());
+}
 
 int Migrator::latestVersion()
 {
@@ -77,6 +127,9 @@ bool Migrator::run(QSqlDatabase db, QString *error)
                          .arg(current).arg(latestVersion());
         return false;
     }
+
+    if (current > 0 && current < latestVersion() && !keepCopy(db, error))
+        return false;
 
     for (const Migration &m : kMigrations) {
         if (m.version <= current)

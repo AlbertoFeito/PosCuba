@@ -27,6 +27,7 @@
         <file>qml/components/IconTile.qml</file>
         <file>qml/components/NavGroup.qml</file>
         <file>qml/components/Panel.qml</file>
+        <file>qml/components/MenuTile.qml</file>
         <file>qml/components/PrimaryButton.qml</file>
         <file>qml/components/ScreenHeader.qml</file>
         <file>qml/components/SidebarButton.qml</file>
@@ -196,5 +197,7 @@
         <file>qml/screens/UsersScreen.qml</file>
         <file>qml/screens/OrdersScreen.qml</file>
         <file>qml/screens/KitchenScreen.qml</file>
+        <file>qml/screens/LeftoversDialog.qml</file>
+        <file>qml/screens/MarketPanel.qml</file>
     </qresource>
 </RCC>

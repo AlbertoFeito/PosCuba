@@ -69,8 +69,8 @@ Rectangle {
                 readonly property string lineName: model.name
                 readonly property string lineUnit: model.unit
                 width: list.width
-                height: root.compactRows ? 55 : 46
-                color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                height: root.compactRows ? 66 : 46
+                color: ListView.isCurrentItem ? Theme.selected("venta") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
 
                 Rectangle {
                     width: 4
@@ -108,54 +108,60 @@ Rectangle {
                     Label { width: root.totalW; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.totalText; font.bold: true; font.pixelSize: Theme.fontSize + 1 }
                 }
 
-                RowLayout {
+                // Dos renglones: nombre e importe arriba; cantidad y botones debajo (cabe en 300 px).
+                ColumnLayout {
                     visible: root.compactRows
                     anchors.fill: parent
                     anchors.leftMargin: Theme.sp3
                     anchors.rightMargin: Theme.sp2
-                    spacing: Theme.sp1
+                    anchors.topMargin: Theme.sp1
+                    anchors.bottomMargin: Theme.sp1
+                    spacing: 0
 
-                    ColumnLayout {
+                    RowLayout {
                         Layout.fillWidth: true
-                        spacing: 0
                         Label { Layout.fillWidth: true; text: model.name; elide: Text.ElideRight; font.pixelSize: Theme.fontSize + 1 }
+                        Label { text: model.totalText; font.bold: true; font.pixelSize: Theme.fontSize + 1 }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.sp1
                         Label {
                             Layout.fillWidth: true
-                            text: qsTr("%1 %2 × %3").arg(model.qtyText).arg(model.unit).arg(model.priceText)
-                                  + (model.stockShort ? " · " + qsTr("stock insuficiente") : "")
+                            text: model.stockShort ? qsTr("%1 %2 · stock insuficiente").arg(model.qtyText).arg(model.unit)
+                                                   : qsTr("%1 %2 × %3").arg(model.qtyText).arg(model.unit).arg(model.priceText)
                             color: model.stockShort ? Theme.warning : Theme.textMuted
                             font.pixelSize: Theme.fontSmall
                             elide: Text.ElideRight
                         }
-                    }
-                    Label { text: model.totalText; font.bold: true; font.pixelSize: Theme.fontSize + 1 }
-                    AppButton {
-                        Layout.preferredWidth: 34
-                        Layout.preferredHeight: 34
-                        leftPadding: 0
-                        rightPadding: 0
-                        iconName: "minus"
-                        focusPolicy: Qt.NoFocus
-                        onClicked: { list.currentIndex = index; saleCtrl.changeQty(index, -1); root.lineClicked() }
-                    }
-                    AppButton {
-                        Layout.preferredWidth: 34
-                        Layout.preferredHeight: 34
-                        leftPadding: 0
-                        rightPadding: 0
-                        iconName: "add"
-                        focusPolicy: Qt.NoFocus
-                        onClicked: { list.currentIndex = index; saleCtrl.changeQty(index, 1); root.lineClicked() }
-                    }
-                    AppButton {
-                        Layout.preferredWidth: 34
-                        Layout.preferredHeight: 34
-                        leftPadding: 0
-                        rightPadding: 0
-                        kind: "ghost"
-                        iconName: "trash"
-                        focusPolicy: Qt.NoFocus
-                        onClicked: { saleCtrl.removeLine(index); root.lineClicked() }
+                        AppButton {
+                            Layout.preferredWidth: 34
+                            Layout.preferredHeight: 34
+                            leftPadding: 0
+                            rightPadding: 0
+                            iconName: "minus"
+                            focusPolicy: Qt.NoFocus
+                            onClicked: { list.currentIndex = index; saleCtrl.changeQty(index, -1); root.lineClicked() }
+                        }
+                        AppButton {
+                            Layout.preferredWidth: 34
+                            Layout.preferredHeight: 34
+                            leftPadding: 0
+                            rightPadding: 0
+                            iconName: "add"
+                            focusPolicy: Qt.NoFocus
+                            onClicked: { list.currentIndex = index; saleCtrl.changeQty(index, 1); root.lineClicked() }
+                        }
+                        AppButton {
+                            Layout.preferredWidth: 34
+                            Layout.preferredHeight: 34
+                            leftPadding: 0
+                            rightPadding: 0
+                            kind: "ghost"
+                            iconName: "trash"
+                            focusPolicy: Qt.NoFocus
+                            onClicked: { saleCtrl.removeLine(index); root.lineClicked() }
+                        }
                     }
                 }
             }
@@ -172,14 +178,15 @@ Rectangle {
                     wrapMode: Text.Wrap
                     visible: root.lastSaleText !== ""
                     text: root.lastSaleText
-                    font.pixelSize: 26
+                    font.pixelSize: root.compactRows ? 28 : 26
                     font.bold: true
                     color: Theme.success
                 }
                 EmptyState {
                     anchors.horizontalCenter: parent.horizontalCenter
+                    visible: !(root.compactRows && root.lastSaleText !== "")
                     iconName: "sale"
-                    hint: qsTr("Escanea un producto para empezar.")
+                    hint: root.compactRows ? qsTr("Toca un producto del menú o escanéalo.") : qsTr("Escanea un producto para empezar.")
                 }
             }
         }

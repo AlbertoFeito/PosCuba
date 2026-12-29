@@ -16,11 +16,27 @@ AppDialog {
     property int savedId: 0
     signal saved()
 
+    // Elaboracion (solo Mercado). La Tienda no muestra estos campos pero guarda lo que habia.
+    readonly property bool market: app.marketEdition === true
+    property string kind: "closed"
+    property bool inMenu: false
+    readonly property bool prepared: kind === "prepared"
+
+    function setKind(k) {
+        if (kind === k)
+            return
+        kind = k
+        if (editingId === 0)
+            inMenu = k === "prepared"
+    }
+
     // Valores numericos para el calculo de ganancia (-1 = invalido)
     readonly property real costValue: costField.text.trim() === "" ? 0 : fmt.parseMoney(costField.text)
     readonly property real priceValue: fmt.parseMoney(priceField.text)
 
-    function openNew() {
+    function openNew(newKind) {
+        kind = newKind === "prepared" ? "prepared" : "closed"
+        inMenu = kind === "prepared"
         editingId = 0
         currentStock = ""
         codeField.text = productCtrl.nextCode()
@@ -40,6 +56,8 @@ AppDialog {
         if (!p.id)
             return
         editingId = p.id
+        kind = p.kind
+        inMenu = p.inMenu
         currentStock = p.stock + " " + p.unit
         codeField.text = p.code
         barcodeField.text = p.barcode
@@ -62,7 +80,9 @@ AppDialog {
             "categoryId": productCtrl.categoryModel.idAt(categoryCombo.currentIndex),
             "cost": costField.text,
             "price": priceField.text,
-            "unit": unitCombo.currentText,
+            "unit": prepared ? "u" : unitCombo.currentText,
+            "kind": kind,
+            "inMenu": inMenu,
             "minStock": minStockField.text
         })
         if (r.ok) {
@@ -74,7 +94,8 @@ AppDialog {
         }
     }
 
-    title: editingId ? qsTr("Editar producto") : qsTr("Nuevo producto")
+    title: editingId ? qsTr("Editar producto")
+                     : prepared ? qsTr("Nuevo producto de elaboración") : qsTr("Nuevo producto")
     modal: true
     parent: Overlay.overlay
     anchors.centerIn: parent
@@ -101,7 +122,31 @@ AppDialog {
             Layout.fillWidth: true
             columns: 2
             columnSpacing: Theme.spacing
-            rowSpacing: 10
+            rowSpacing: Theme.compact ? 6 : 10
+
+            Label { text: qsTr("Tipo"); visible: dlg.market }
+            RowLayout {
+                visible: dlg.market
+                Layout.fillWidth: true
+                spacing: Theme.sp2
+                AppButton {
+                    tone: Theme.section("productos")
+                    text: qsTr("Producto cerrado")
+                    highlighted: !dlg.prepared
+                    focusPolicy: Qt.NoFocus
+                    onClicked: dlg.setKind("closed")
+                    HelpTip { text: qsTr("Se compra hecho y se vende igual: refrescos, cigarros, confituras.") }
+                }
+                AppButton {
+                    tone: Theme.section("elaboracion")
+                    text: qsTr("De elaboración")
+                    highlighted: dlg.prepared
+                    focusPolicy: Qt.NoFocus
+                    onClicked: dlg.setKind("prepared")
+                    HelpTip { text: qsTr("Se prepara aquí: pizza, pan con…, batidos. Su existencia son las raciones listas para vender.") }
+                }
+                Item { Layout.fillWidth: true }
+            }
 
             Label { text: qsTr("Nombre *") }
             AppTextField {
@@ -165,16 +210,32 @@ AppDialog {
                 }
             }
 
-            Label { text: qsTr("Unidad") }
-            AppComboBox {
-                tone: Theme.section("productos")
-                id: unitCombo
-                Layout.preferredWidth: 140
-                model: productCtrl.units
-                HelpTip { text: qsTr("u = unidad, kg, lb, l = litro, m = metro. Con kg, lb, l y m se venden cantidades con decimales.") }
+            // Con elaboracion la unidad es fija (raciones) y no se muestra.
+            Label { text: dlg.prepared ? qsTr("Menú") : qsTr("Unidad"); visible: !dlg.prepared || dlg.market }
+            RowLayout {
+                visible: !dlg.prepared || dlg.market
+                Layout.fillWidth: true
+                spacing: Theme.sp4
+                AppComboBox {
+                    visible: !dlg.prepared
+                    tone: Theme.section("productos")
+                    id: unitCombo
+                    Layout.preferredWidth: 140
+                    model: productCtrl.units
+                    HelpTip { text: qsTr("u = unidad, kg, lb, l = litro, m = metro. Con kg, lb, l y m se venden cantidades con decimales.") }
+                }
+                AppCheckBox {
+                    visible: dlg.market
+                    tone: Theme.section("productos")
+                    text: qsTr("Mostrar en el menú de botones")
+                    checked: dlg.inMenu
+                    onToggled: dlg.inMenu = checked
+                    HelpTip { text: qsTr("Sale como botón en la pantalla de Venta. Útil para lo que más se vende.") }
+                }
+                Item { Layout.fillWidth: true }
             }
 
-            Label { text: qsTr("Precio de costo") }
+            Label { text: dlg.prepared ? qsTr("Costo aproximado por ración") : qsTr("Precio de costo") }
             AppTextField {
                 tone: Theme.section("productos")
                 id: costField
@@ -198,7 +259,7 @@ AppDialog {
                 HelpTip { text: qsTr("Precio al cliente en la moneda base. Obligatorio. Cambiarlo no afecta las ventas ya hechas.") }
             }
 
-            Label { text: qsTr("Stock mínimo") }
+            Label { text: dlg.prepared ? qsTr("Avisar cuando queden") : qsTr("Stock mínimo") }
             RowLayout {
                 AppTextField {
                     tone: Theme.section("productos")
@@ -210,7 +271,8 @@ AppDialog {
                     HelpTip { text: qsTr("Cuando el stock llega a este número o baja de él, el producto se marca en rojo como stock bajo. Vacío = sin alerta.") }
                 }
                 Label {
-                    text: dlg.currentStock !== "" ? qsTr("Stock actual: %1").arg(dlg.currentStock) : ""
+                    text: dlg.currentStock === "" ? ""
+                          : dlg.prepared ? qsTr("Raciones listas: %1").arg(dlg.currentStock) : qsTr("Stock actual: %1").arg(dlg.currentStock)
                     color: Theme.textMuted
                 }
             }
@@ -242,7 +304,7 @@ AppDialog {
         RowLayout {
             Layout.fillWidth: true
             Label {
-                text: qsTr("El stock se modifica en Inventario.")
+                text: dlg.prepared ? qsTr("Las raciones se suman en Elaboración.") : qsTr("El stock se modifica en Inventario.")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall
                 Layout.fillWidth: true

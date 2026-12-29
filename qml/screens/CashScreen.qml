@@ -8,7 +8,7 @@ Item {
     id: root
 
     readonly property bool interactive: visible && !openCashDialog.visible && !movementDialog.visible
-                                        && !closeDialog.visible
+                                        && !closeDialog.visible && !leftoversDialog.visible
     readonly property var s: cashCtrl.summary
 
     // Las tarjetas se crean una sola vez y solo cambian sus textos: si este array fuera el modelo del Repeater,
@@ -18,8 +18,6 @@ Item {
           "tip": qsTr("Cantidad de ventas desde que se abrió la caja.") },
         { "tone": Theme.section("venta"), "label": qsTr("Total vendido"), "value": root.s.salesTotalText || "",
           "tip": qsTr("Suma de las ventas en la moneda base, con los descuentos ya restados.") },
-        { "tone": Theme.success, "label": qsTr("Ganancia estimada"), "value": root.s.profitText || "",
-          "tip": qsTr("Total vendido menos el costo de los productos vendidos. Sin costo cargado, toda la venta cuenta como ganancia.") },
         { "tone": Theme.section("productos"), "label": qsTr("Transferencias"), "value": root.s.transferText || "",
           "tip": qsTr("Cobrado por transferencia. No está en la gaveta.") },
         { "tone": Theme.section("caja"), "label": qsTr("Efectivo por ventas"), "value": root.s.cashSalesText || "",
@@ -35,7 +33,9 @@ Item {
           "tip": qsTr("Vendido a crédito en esta caja: está en el total vendido pero no entró dinero.") },
         { "tone": Theme.section("compras"), "label": qsTr("Abonos de clientes"), "value": root.s.creditPaymentsText || "0.00",
           "tip": qsTr("Lo que pagaron los clientes de sus deudas en esta caja. Los abonos en efectivo suman al efectivo esperado.")
-                 + (root.s.creditPaymentsDetail ? " " + root.s.creditPaymentsDetail : "") }
+                 + (root.s.creditPaymentsDetail ? " " + root.s.creditPaymentsDetail : "") },
+        { "tone": Theme.success, "label": qsTr("Ganancia estimada"), "value": root.s.profitText || "", "adminOnly": true,
+          "tip": qsTr("Total vendido menos el costo de los productos vendidos. Sin costo cargado, toda la venta cuenta como ganancia.") }
     ]
 
     function notify(message, isError) {
@@ -44,10 +44,22 @@ Item {
             w.showToast(message, isError)
     }
 
+    // En Mercado, antes del arqueo se anota la merma y se avisa de los pedidos sin entregar.
+    function requestClose() {
+        if (app.marketEdition) {
+            marketCtrl.refresh()
+            if (marketCtrl.hasLeftovers || marketCtrl.pendingCount > 0) {
+                leftoversDialog.openForClose()
+                return
+            }
+        }
+        closeDialog.openNew()
+    }
+
     onVisibleChanged: if (visible) cashCtrl.refresh()
 
     Shortcut { sequence: "F8"; enabled: root.interactive && !cashCtrl.isOpen; onActivated: openCashDialog.openNew() }
-    Shortcut { sequence: "F9"; enabled: root.interactive && cashCtrl.isOpen; onActivated: closeDialog.openNew() }
+    Shortcut { sequence: "F9"; enabled: root.interactive && cashCtrl.isOpen; onActivated: root.requestClose() }
 
     ColumnLayout {
         anchors.fill: parent
@@ -85,7 +97,7 @@ Item {
                 tone: Theme.section("caja")
                 text: cashCtrl.isOpen ? qsTr("Cerrar caja (F9)") : qsTr("Abrir caja (F8)")
                 focusPolicy: Qt.NoFocus
-                onClicked: cashCtrl.isOpen ? closeDialog.openNew() : openCashDialog.openNew()
+                onClicked: cashCtrl.isOpen ? root.requestClose() : openCashDialog.openNew()
                 HelpTip {
                     text: cashCtrl.isOpen ? qsTr("Arqueo: cuentas el efectivo de cada moneda y el programa calcula si sobra o falta. Hace un respaldo automático.")
                                           : qsTr("Empieza el turno con el efectivo inicial de la gaveta. Sin caja abierta no se puede vender.")
@@ -132,6 +144,11 @@ Item {
                         model: root.cards.length
                         delegate: StatCard {
                             readonly property var card: root.cards[index]
+                            // El cajero no ve ganancias. Se oculta con opacidad y va la ultima: cambiar "visible"
+                            // con la pantalla oculta dejaria las tarjetas encimadas (Qt 6.4).
+                            readonly property bool allowed: card.adminOnly !== true || app.isAdmin
+                            opacity: allowed ? 1 : 0
+                            enabled: allowed
                             Layout.fillWidth: true
                             Layout.preferredWidth: 100
                             implicitHeight: 66
@@ -264,5 +281,10 @@ Item {
 
     CloseCashDialog {
         id: closeDialog
+    }
+
+    LeftoversDialog {
+        id: leftoversDialog
+        onProceed: closeDialog.openNew()
     }
 }

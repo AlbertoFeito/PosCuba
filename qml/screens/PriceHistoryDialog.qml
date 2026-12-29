@@ -75,7 +75,7 @@ AppDialog {
             delegate: Rectangle {
                 width: history.width
                 height: 36
-                color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                color: ListView.isCurrentItem ? Theme.selected("inventario") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                 Row {
                     anchors.fill: parent
                     anchors.leftMargin: 10

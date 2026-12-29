@@ -25,6 +25,10 @@ Para **actualizar** a una versión nueva, ejecuta el instalador nuevo encima: lo
 
 Si la ventana sale en negro o parpadea (pasa en PCs viejas), usa **PosCuba (modo compatible)**. Ver [Solución de problemas](ayuda:problemas).
 
+## Dos ediciones
+
+Se puede instalar **PosCuba** (tienda), **PosCuba Mercado** (con comida preparada) o las dos. Comparten los datos. Ver [PosCuba y PosCuba Mercado](ayuda:ediciones).
+
 ## La primera vez
 
 Al abrir el programa por primera vez te pide crear el **PIN del Administrador** (de 4 a 8 dígitos). Ese usuario puede hacer todo: no olvides el PIN. Ver [Inicio de sesión y PIN](ayuda:sesion).

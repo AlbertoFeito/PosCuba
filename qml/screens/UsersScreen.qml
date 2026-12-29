@@ -92,7 +92,7 @@ Item {
                     delegate: Rectangle {
                         width: list.width
                         height: Theme.rowHeight
-                        color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                        color: ListView.isCurrentItem ? Theme.selected("usuarios") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                         Row {
                             anchors.fill: parent
                             anchors.leftMargin: 12
@@ -150,6 +150,7 @@ Item {
             }
             AppButton {
                 tone: Theme.section("usuarios")
+                kind: root.current() && !root.current().active ? "secondary" : "dangerOutline"
                 text: root.current() && !root.current().active ? qsTr("Reactivar") : qsTr("Desactivar")
                 enabled: root.current() !== null
                 focusPolicy: Qt.NoFocus

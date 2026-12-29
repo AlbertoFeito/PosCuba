@@ -440,6 +440,7 @@ bool ProductImportService::exportTo(const QString &path, CsvWriter::Format forma
     const CsvWriter csv(format);
     ProductFilter f;
     f.includeInactive = includeInactive;
+    f.kind = m_exportKind;
     f.limit = 1000000;
     QVector<QStringList> rows;
     for (const Product &p : m_products.products().find(f)) {

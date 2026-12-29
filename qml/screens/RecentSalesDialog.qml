@@ -119,7 +119,7 @@ AppDialog {
             delegate: Rectangle {
                 width: list.width
                 height: 48
-                color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                color: ListView.isCurrentItem ? Theme.selected("venta") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: 10
@@ -198,7 +198,7 @@ AppDialog {
                     HelpTip { text: qsTr("Abre la carpeta de los tickets en PDF.") }
                 }
                 AppButton {
-                    kind: "danger"
+                    kind: "dangerOutline"
                     tone: Theme.section("venta")
                     iconName: "undo"
                     text: qsTr("Devolver / anular… (Supr)")

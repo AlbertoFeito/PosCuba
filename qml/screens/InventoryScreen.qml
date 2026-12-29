@@ -78,7 +78,7 @@ Item {
         ColumnLayout {
             Layout.fillHeight: true
             Layout.fillWidth: true
-            Layout.preferredWidth: 45
+            Layout.preferredWidth: Theme.compact ? 55 : 50
             spacing: Theme.spacing
 
             ScreenHeader {
@@ -177,7 +177,7 @@ Item {
                         delegate: Rectangle {
                             width: list.width
                             height: Theme.rowHeight
-                            color: ListView.isCurrentItem ? Theme.selection
+                            color: ListView.isCurrentItem ? Theme.selected("inventario")
                                                           : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                             Row {
                                 anchors.fill: parent
@@ -233,7 +233,7 @@ Item {
         ColumnLayout {
             Layout.fillHeight: true
             Layout.fillWidth: true
-            Layout.preferredWidth: 55
+            Layout.preferredWidth: Theme.compact ? 45 : 50
             spacing: Theme.spacing
 
             Rectangle {
@@ -271,6 +271,8 @@ Item {
                                 elide: Text.ElideRight
                             }
                             Label {
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
                                 text: qsTr("Código %1 · Costo %2 · Mínimo %3")
                                       .arg(inventoryCtrl.selectedProduct.code || "")
                                       .arg(inventoryCtrl.selectedProduct.costText || "")
@@ -301,8 +303,9 @@ Item {
                         }
                     }
 
-                    RowLayout {
+                    Flow {
                         visible: root.hasSelection
+                        Layout.fillWidth: true
                         spacing: 8
                         PrimaryButton { tone: Theme.section("inventario"); text: qsTr("Entrada (F5)"); focusPolicy: Qt.NoFocus; onClicked: root.openPurchase(); HelpTip { text: qsTr("Registra mercancía que llega: suma al stock y puede actualizar el costo.") } }
                         AppButton { tone: Theme.section("inventario"); text: qsTr("Ajuste (F6)"); focusPolicy: Qt.NoFocus; onClicked: root.openAdjust(); HelpTip { text: qsTr("Corrige el stock con la cantidad real contada (merma, rotura, conteo físico…).") } }

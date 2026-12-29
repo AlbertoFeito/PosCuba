@@ -287,7 +287,7 @@ AppDialog {
                         delegate: Rectangle {
                             width: supplierList.width
                             height: 36
-                            color: ListView.isCurrentItem ? Theme.selection : "transparent"
+                            color: ListView.isCurrentItem ? Theme.selected("compras") : "transparent"
                             RowLayout {
                                 anchors.fill: parent
                                 anchors.leftMargin: 10
@@ -379,7 +379,7 @@ AppDialog {
                     delegate: Rectangle {
                         width: productList.width
                         height: 38
-                        color: ListView.isCurrentItem ? Theme.selection : "transparent"
+                        color: ListView.isCurrentItem ? Theme.selected("compras") : "transparent"
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: 12
@@ -450,7 +450,7 @@ AppDialog {
                         }
                         width: linesView.width
                         height: 46
-                        color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                        color: ListView.isCurrentItem ? Theme.selected("compras") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                         Row {
                             anchors.fill: parent
                             anchors.leftMargin: 10

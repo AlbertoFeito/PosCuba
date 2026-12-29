@@ -284,6 +284,9 @@ private slots:
         QVERIFY(ctrl.saveSettings({{QStringLiteral("containerProductId"), m_cola.id}})
                     .value(QStringLiteral("ok")).toBool());
         QCOMPARE(ctrl.settings().value(QStringLiteral("containerName")).toString(), QStringLiteral("Cola"));
+        // Guardar "la misma del ticket" (impresora vacia) tambien tiene que funcionar.
+        QVERIFY(ctrl.saveSettings({{QStringLiteral("kitchenPrinter"), QString()}})
+                    .value(QStringLiteral("ok")).toBool());
         QVERIFY(ProductService(Database::connection()).setActive(m_cola.id, false, nullptr));
         ctrl.refresh();
         QCOMPARE(ctrl.settings().value(QStringLiteral("containerProductId")).toInt(), 0);
