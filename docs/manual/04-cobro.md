@@ -18,6 +18,10 @@ Debajo se calcula al momento:
 
 La transferencia no puede ser mayor que el total: el vuelto siempre sale del efectivo.
 
+## QR de Transfermóvil — F8
+
+Con los datos puestos en Configuración aparece el botón **QR (F8)** junto a la transferencia. El cliente lo escanea y paga desde su teléfono. Ver [Cobrar con QR de Transfermóvil](ayuda:transfermovil).
+
 ## Vender a crédito (fiado) — F9
 
 Cuando el cliente se lleva la mercancía y paga después, todo o en parte:

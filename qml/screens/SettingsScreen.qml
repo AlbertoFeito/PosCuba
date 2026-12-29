@@ -9,7 +9,7 @@ Item {
     id: root
 
     property bool dirty: false
-    readonly property string helpTopic: tabs.currentIndex === 1 ? "monedas" : "configuracion"
+    readonly property string helpTopic: tabs.currentIndex === 1 ? "monedas" : tabs.currentIndex === 2 ? "transfermovil" : "configuracion"
 
     function notify(message, isError) {
         var w = ApplicationWindow.window
@@ -78,6 +78,7 @@ Item {
                 Layout.fillWidth: true
                 TabButton { text: qsTr("Negocio y ticket"); focusPolicy: Qt.NoFocus }
                 TabButton { text: qsTr("Monedas y tasas"); focusPolicy: Qt.NoFocus }
+                TabButton { text: qsTr("Transfermóvil"); focusPolicy: Qt.NoFocus }
             }
             HelpButton { topic: root.helpTopic }
         }
@@ -272,6 +273,7 @@ Item {
             }
 
             CurrenciesPanel { }
+            TransfermovilPanel { }
         }
     }
 }

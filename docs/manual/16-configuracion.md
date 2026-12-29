@@ -1,6 +1,6 @@
 # Configuración del negocio y del ticket
 
-La pantalla **Configuración** (Ctrl+6, solo administrador) tiene dos pestañas: **Negocio y ticket** y [Monedas y tasas](ayuda:monedas).
+La pantalla **Configuración** (Ctrl+6, solo administrador) tiene tres pestañas: **Negocio y ticket**, [Monedas y tasas](ayuda:monedas) y [Transfermóvil](ayuda:transfermovil).
 
 ## Negocio
 

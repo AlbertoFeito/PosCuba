@@ -19,6 +19,7 @@ Dialog {
     property string lastChangeText: ""
     property bool lastHasChange: false
     signal completed()
+    readonly property bool qrReady: transfermovilCtrl.hasTransfer || transfermovilCtrl.hasOnline
 
     property var customers: []
     readonly property bool multiCurrency: saleCtrl.currencies.length > 1
@@ -104,6 +105,18 @@ Dialog {
         updatePreview()
     }
 
+    // QR de Transfermovil por lo escrito en transferencia o, si esta vacio, por lo que falta.
+    function openQr() {
+        updatePreview()
+        var amount = transferField.text.trim() !== "" ? transferField.text : (preview.hasRemaining ? preview.remainingText : "")
+        if (amount === "") {
+            errorText = preview.error || qsTr("No falta nada por pagar. Escribe en Transferencia el importe del QR.")
+            transferField.forceActiveFocus()
+            return
+        }
+        qrDialog.openFor(amount)
+    }
+
     function confirm() {
         updatePreview()
         if (creditCheck.checked && !dlg.selectedCustomer) {
@@ -129,7 +142,7 @@ Dialog {
     // F6: siguiente moneda para el efectivo, sin salir del campo de importe.
     Shortcut {
         sequence: "F6"
-        enabled: dlg.visible && dlg.multiCurrency && !stockConfirm.visible
+        enabled: dlg.visible && dlg.multiCurrency && !stockConfirm.visible && !qrDialog.visible
         onActivated: {
             currencyCombo.currentIndex = (currencyCombo.currentIndex + 1) % currencyCombo.count
             cashField.forceActiveFocus()
@@ -140,7 +153,7 @@ Dialog {
     // F9: dejar lo que falta a credito (fiado)
     Shortcut {
         sequence: "F9"
-        enabled: dlg.visible && !stockConfirm.visible && !customerDialog.visible
+        enabled: dlg.visible && !stockConfirm.visible && !customerDialog.visible && !qrDialog.visible
         onActivated: {
             creditCheck.checked = !creditCheck.checked
             dlg.updatePreview()
@@ -151,9 +164,16 @@ Dialog {
         }
     }
 
+    // F8: QR de Transfermovil
+    Shortcut {
+        sequence: "F8"
+        enabled: dlg.visible && dlg.qrReady && !stockConfirm.visible && !customerDialog.visible && !qrDialog.visible
+        onActivated: dlg.openQr()
+    }
+
     Shortcut {
         sequence: "Ctrl+S"
-        enabled: dlg.visible && !stockConfirm.visible && !customerDialog.visible
+        enabled: dlg.visible && !stockConfirm.visible && !customerDialog.visible && !qrDialog.visible
         onActivated: dlg.confirm()
     }
 
@@ -254,6 +274,13 @@ Dialog {
                     maximumLength: 60
                     onAccepted: dlg.confirm()
                     HelpTip { text: qsTr("Número de la transacción, para identificarla luego. Sale en el ticket. Opcional.") }
+                }
+                Button {
+                    text: qsTr("QR (F8)")
+                    visible: dlg.qrReady
+                    focusPolicy: Qt.NoFocus
+                    onClicked: dlg.openQr()
+                    HelpTip { text: qsTr("Muestra el QR de Transfermóvil para que el cliente pague desde su teléfono.") }
                 }
             }
 
@@ -367,6 +394,16 @@ Dialog {
         id: customerDialog
         onSaved: dlg.reloadCustomers(customerDialog.savedId)
         onClosed: customerCombo.forceActiveFocus()
+    }
+
+    TransfermovilDialog {
+        id: qrDialog
+        onPaid: function (amount, reference) {
+            transferField.text = amount
+            if (reference !== "")
+                referenceField.text = reference
+        }
+        onClosed: { cashField.forceActiveFocus(); dlg.updatePreview() }
     }
 
     Dialog {

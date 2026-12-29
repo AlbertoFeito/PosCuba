@@ -46,6 +46,7 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 |---|---|
 | Enter o Ctrl+S | Confirmar la venta |
 | F6 | Cambiar la moneda del efectivo |
+| F8 | QR de Transfermóvil; dentro, cambiar entre transferencia y pago en línea |
 | F9 | Dejar lo que falta a crédito (fiado) |
 | Tab | Siguiente campo |
 | Esc | Volver al carrito |

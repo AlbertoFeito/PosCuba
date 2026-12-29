@@ -46,6 +46,8 @@
         <file>qml/screens/StatusScreen.qml</file>
         <file>qml/screens/SupplierDialog.qml</file>
         <file>qml/screens/SupplierPaymentDialog.qml</file>
+        <file>qml/screens/TransfermovilDialog.qml</file>
+        <file>qml/screens/TransfermovilPanel.qml</file>
         <file>qml/screens/UserDialog.qml</file>
         <file>qml/screens/UsersScreen.qml</file>
     </qresource>

@@ -24,8 +24,10 @@
 #include "controllers/ReportController.h"
 #include "controllers/SaleController.h"
 #include "controllers/TicketController.h"
+#include "controllers/TransfermovilController.h"
 #include "controllers/UserController.h"
 #include "data/Database.h"
+#include "qr/QrItem.h"
 
 int main(int argc, char *argv[])
 {
@@ -60,6 +62,7 @@ int main(int argc, char *argv[])
     SaleController saleController(Database::connection(), controller.session());
     CashController cashController(Database::connection(), controller.session());
     TicketController ticketController(Database::connection(), controller.session());
+    TransfermovilController transfermovilController(Database::connection(), controller.session());
     ReportController reportController(Database::connection(), controller.session());
     UserController userController(controller.userService(), controller.session());
     BackupController backupController(Database::connection(), controller.session());
@@ -114,6 +117,7 @@ int main(int argc, char *argv[])
         saleController.refreshSession();
         cashController.refresh();
         ticketController.reloadSettings();
+        transfermovilController.reload();
         backupController.autoBackupIfDue();
     }
     QObject::connect(&cashController, &CashController::sessionClosed, &backupController, &BackupController::autoBackupNow);
@@ -127,6 +131,7 @@ int main(int argc, char *argv[])
         saleController.refreshSession();
         cashController.refresh();
         ticketController.reloadSettings();
+        transfermovilController.reload();
         reportController.refresh();
         currencyController.refresh();
         helpController.reloadSettings();
@@ -143,6 +148,8 @@ int main(int argc, char *argv[])
     QObject::connect(&inventoryController, &InventoryController::stockChanged,
                      &productController, &ProductController::reload);
 
+    qmlRegisterType<QrItem>("PosCuba", 1, 0, "QrItem");
+
     QQmlApplicationEngine engine;
     QQmlContext *ctx = engine.rootContext();
     ctx->setContextProperty(QStringLiteral("app"), &controller);
@@ -152,6 +159,7 @@ int main(int argc, char *argv[])
     ctx->setContextProperty(QStringLiteral("saleCtrl"), &saleController);
     ctx->setContextProperty(QStringLiteral("cashCtrl"), &cashController);
     ctx->setContextProperty(QStringLiteral("ticketCtrl"), &ticketController);
+    ctx->setContextProperty(QStringLiteral("transfermovilCtrl"), &transfermovilController);
     ctx->setContextProperty(QStringLiteral("reportCtrl"), &reportController);
     ctx->setContextProperty(QStringLiteral("userCtrl"), &userController);
     ctx->setContextProperty(QStringLiteral("backupCtrl"), &backupController);

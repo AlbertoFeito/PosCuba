@@ -45,7 +45,7 @@ Si en una PC vieja la ventana sale en negro, usar `PosCuba (modo compatible).bat
 |---|---|
 | General | F1 manual · Ctrl+1…9 pantallas · Ctrl+Shift+C clientes · Ctrl+Shift+G gastos · Ctrl+Shift+P compras · Ctrl+L cerrar sesión · Ctrl+Q salir |
 | Venta | F2 buscar · `3*código` cantidad · F3 cantidad · `+`/`−` ajustar · Supr quitar línea · F7 descuento · F4 cobrar · F10 ventas recientes (reimprimir, devolver, anular) · F8 abrir caja · Esc cancelar |
-| Cobro | Enter confirmar · F6 cambiar moneda del efectivo · F9 lo que falta a crédito · Tab siguiente campo · Esc volver |
+| Cobro | Enter confirmar · F6 cambiar moneda del efectivo · F8 QR de Transfermóvil · F9 lo que falta a crédito · Tab siguiente campo · Esc volver |
 | Productos | Ctrl+N nuevo · Ctrl+P cambiar precios · Ctrl+I importar/exportar · F2 buscar · Enter/F3 editar · Supr desactivar · Ctrl+S guardar |
 | Inventario | F5 entrada · F6 ajuste |
 | Caja | F8 abrir · F9 cerrar (arqueo) |
@@ -60,6 +60,7 @@ Si en una PC vieja la ventana sale en negro, usar `PosCuba (modo compatible).bat
 - **Clientes y fiado** (1.3): venta a crédito total o parcial (F9 en el cobro), límite de crédito por cliente, cuenta con saldo, abonos en efectivo o transferencia que entran a la caja, devoluciones a la cuenta, CSV de cuentas por cobrar.
 - **Gastos y ganancia neta** (1.3): gastos por categoría pagados de la caja (crean un retiro) o con otro dinero, gastos fijos mensuales que se registran solos, ganancia neta en Reportes.
 - **Proveedores y compras** (1.4): compras con varias líneas que suben el stock y pueden actualizar el costo, pagadas, parciales o a deber (de la caja o de otro dinero), cuentas por pagar con CSV, anulación e historial de precios de compra.
+- **QR de Transfermóvil** (1.5): F8 en el cobro muestra el QR de **transferencia** (tarjeta y móvil; el importe lo escribe el cliente) o de **pago en línea** (lleva el importe). Se configura en Configuración → Transfermóvil, a mano o cargando la imagen del QR oficial. ETECSA no publica los formatos: hacer un pago de prueba antes de usarlo. Código de terceros en `third_party/`.
 - **Importar / exportar productos** (Productos → *Importar / exportar…*): CSV de Excel (`;` o `,`, UTF-8 o Windows-1252), columnas reconocidas por nombre, revisión fila por fila antes de guardar, todo en una transacción; plantilla incluida.
 
 ## Roles
