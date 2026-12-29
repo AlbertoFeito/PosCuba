@@ -5,7 +5,8 @@ import "../theme"
 import "../components"
 
 // Devolucion parcial o anulacion de una venta.
-Dialog {
+AppDialog {
+    section: "venta"
     id: dlg
     onAboutToShow: help.enter("devoluciones")
     onAboutToHide: help.leave("devoluciones")
@@ -117,7 +118,8 @@ Dialog {
             font.bold: true
         }
 
-        CheckBox {
+        AppCheckBox {
+            tone: Theme.section("venta")
             id: allCheck
             text: qsTr("Devolver todo y anular la venta")
             enabled: dlg.sale.ok === true && dlg.sale.voided !== true
@@ -147,10 +149,10 @@ Dialog {
                 anchors.margins: 1
                 spacing: 0
 
-                Rectangle {
+                TableHeader {
+                    section: "venta"
                     Layout.fillWidth: true
                     height: 32
-                    color: Theme.surfaceAlt
                     Row {
                         anchors.fill: parent
                         anchors.leftMargin: 10
@@ -194,7 +196,8 @@ Dialog {
                                 text: modelData.returnedText === "0" ? "—" : modelData.returnedText
                                 color: Theme.textMuted
                             }
-                            TextField {
+                            AppTextField {
+                                tone: Theme.section("venta")
                                 id: qtyField
                                 width: 130
                                 anchors.verticalCenter: parent.verticalCenter
@@ -222,19 +225,22 @@ Dialog {
 
             Label { text: qsTr("Devolver") }
             RowLayout {
-                RadioButton {
+                AppRadioButton {
+                    tone: Theme.section("venta")
                     id: cashRadio
                     text: qsTr("En efectivo")
                     checked: true
                     HelpTip { text: qsTr("El dinero sale de la gaveta (moneda base). Se descuenta del efectivo esperado de la caja abierta.") }
                 }
-                RadioButton {
+                AppRadioButton {
+                    tone: Theme.section("venta")
                     id: accountRadio
                     visible: dlg.sale.hasCustomer === true
                     text: qsTr("A la cuenta de %1").arg(dlg.sale.customerName || "")
                     HelpTip { text: qsTr("La venta fue a crédito: en lugar de entregar dinero, se rebaja la deuda del cliente. Si ya pagó todo, le queda saldo a favor.") }
                 }
-                RadioButton {
+                AppRadioButton {
+                    tone: Theme.section("venta")
                     id: transferRadio
                     text: qsTr("Por transferencia")
                     HelpTip { text: qsTr("Se devuelve por Transfermóvil o EnZona; no toca el efectivo de la gaveta.") }
@@ -242,7 +248,8 @@ Dialog {
             }
 
             Label { text: qsTr("Motivo *") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("venta")
                 id: reasonField
                 Layout.fillWidth: true
                 maximumLength: 120
@@ -252,7 +259,8 @@ Dialog {
             }
 
             Item { width: 1; height: 1 }
-            CheckBox {
+            AppCheckBox {
+                tone: Theme.section("venta")
                 id: restockCheck
                 text: qsTr("Reintegrar los productos al inventario")
                 checked: true
@@ -263,14 +271,16 @@ Dialog {
             RowLayout {
                 visible: dlg.adminList.length > 0 || !app.isAdmin
                 Layout.fillWidth: true
-                ComboBox {
+                AppComboBox {
+                    tone: Theme.section("venta")
                     id: adminCombo
                     Layout.preferredWidth: 220
                     model: dlg.adminList
                     textRole: "name"
                     HelpTip { text: qsTr("Un cajero no puede devolver dinero solo: un administrador lo autoriza con su PIN.") }
                 }
-                TextField {
+                AppTextField {
+                    tone: Theme.section("venta")
                     id: adminPin
                     Layout.preferredWidth: 140
                     echoMode: TextInput.Password
@@ -315,8 +325,10 @@ Dialog {
 
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            AppButton { tone: Theme.section("venta"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
             PrimaryButton {
+                kind: "danger"
+                tone: Theme.section("venta")
                 text: allCheck.checked ? qsTr("Anular venta (Ctrl+S)") : qsTr("Confirmar devolución (Ctrl+S)")
                 enabled: dlg.preview.ok === true && reasonField.text.trim() !== ""
                 onClicked: dlg.confirm()

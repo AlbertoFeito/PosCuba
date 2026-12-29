@@ -5,7 +5,8 @@ import "../theme"
 import "../components"
 
 // Cambiar el PIN propio.
-Dialog {
+AppDialog {
+    section: "usuarios"
     id: dlg
     onAboutToShow: help.enter("sesion")
     onAboutToHide: help.leave("sesion")
@@ -40,7 +41,8 @@ Dialog {
     ColumnLayout {
         anchors.fill: parent
         spacing: Theme.spacing
-        TextField {
+        AppTextField {
+            tone: Theme.section("usuarios")
             id: oldField
             Layout.fillWidth: true
             echoMode: TextInput.Password
@@ -49,7 +51,8 @@ Dialog {
             placeholderText: qsTr("PIN actual")
             onAccepted: newField.forceActiveFocus()
         }
-        TextField {
+        AppTextField {
+            tone: Theme.section("usuarios")
             id: newField
             Layout.fillWidth: true
             echoMode: TextInput.Password
@@ -58,7 +61,8 @@ Dialog {
             placeholderText: qsTr("PIN nuevo (4 a 8 dígitos)")
             onAccepted: confirmField.forceActiveFocus()
         }
-        TextField {
+        AppTextField {
+            tone: Theme.section("usuarios")
             id: confirmField
             Layout.fillWidth: true
             echoMode: TextInput.Password
@@ -76,8 +80,8 @@ Dialog {
         }
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Guardar (Enter)"); onClicked: dlg.trySave() }
+            AppButton { tone: Theme.section("usuarios"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("usuarios"); iconName: "save"; text: qsTr("Guardar (Enter)"); onClicked: dlg.trySave() }
         }
     }
 }

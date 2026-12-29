@@ -41,17 +41,23 @@ Item {
         anchors.margins: 20
         spacing: 12
 
-        RowLayout {
+        ScreenHeader {
             Layout.fillWidth: true
-            Label { text: qsTr("Gastos"); font.pixelSize: Theme.fontLarge; font.bold: true; Layout.fillWidth: true }
+            section: "gastos"
+            title: qsTr("Gastos")
+            subtitle: qsTr("Lo que cuesta tener el negocio abierto")
             HelpButton { topic: "gastos" }
-            Button {
+            AppButton {
+                tone: Theme.section("gastos")
+                iconName: "repeat"
                 text: qsTr("Gastos fijos…")
                 focusPolicy: Qt.NoFocus
                 onClicked: recurringDialog.open()
                 HelpTip { text: qsTr("Gastos que se repiten cada mes (alquiler, salarios, cuota). Se registran solos el día indicado.") }
             }
-            Button {
+            AppButton {
+                tone: Theme.section("gastos")
+                iconName: "download"
                 text: qsTr("Exportar CSV")
                 focusPolicy: Qt.NoFocus
                 onClicked: {
@@ -61,6 +67,8 @@ Item {
                 HelpTip { text: qsTr("Guarda los gastos del período en un CSV para Excel (Documentos\\PosCuba\\Reportes).") }
             }
             PrimaryButton {
+                tone: Theme.section("gastos")
+                iconName: "add"
                 text: qsTr("Nuevo gasto (Ctrl+N)")
                 focusPolicy: Qt.NoFocus
                 onClicked: expenseDialog.openNew()
@@ -74,7 +82,8 @@ Item {
             Repeater {
                 model: [ { "key": "month", "label": qsTr("Este mes") }, { "key": "lastMonth", "label": qsTr("Mes anterior") },
                          { "key": "last30", "label": qsTr("30 días") }, { "key": "year", "label": qsTr("Este año") } ]
-                delegate: Button {
+                delegate: AppButton {
+                    tone: Theme.section("gastos")
                     text: modelData.label
                     focusPolicy: Qt.NoFocus
                     highlighted: expenseCtrl.preset === modelData.key
@@ -82,12 +91,13 @@ Item {
                 }
             }
             Item { width: 12 }
-            TextField { id: fromField; Layout.preferredWidth: Theme.col(110); inputMask: "99/99/9999"; onAccepted: root.applyRange() }
+            AppTextField { tone: Theme.section("gastos"); id: fromField; Layout.preferredWidth: 100; leftPadding: Theme.sp1; rightPadding: Theme.sp1; horizontalAlignment: TextInput.AlignHCenter; inputMask: "99/99/9999"; onAccepted: root.applyRange() }
             Label { text: "—" }
-            TextField { id: toField; Layout.preferredWidth: Theme.col(110); inputMask: "99/99/9999"; onAccepted: root.applyRange() }
-            Button { text: qsTr("Aplicar"); focusPolicy: Qt.NoFocus; onClicked: root.applyRange() }
+            AppTextField { tone: Theme.section("gastos"); id: toField; Layout.preferredWidth: 100; leftPadding: Theme.sp1; rightPadding: Theme.sp1; horizontalAlignment: TextInput.AlignHCenter; inputMask: "99/99/9999"; onAccepted: root.applyRange() }
+            AppButton { tone: Theme.section("gastos"); text: qsTr("Aplicar"); focusPolicy: Qt.NoFocus; onClicked: root.applyRange() }
             Item { Layout.fillWidth: true }
-            ComboBox {
+            AppComboBox {
+                tone: Theme.section("gastos")
                 id: categoryFilter
                 Layout.preferredWidth: Theme.compact ? 130 : 220
                 model: root.categoryModel
@@ -104,7 +114,8 @@ Item {
 
             // ---------- Por categoria ----------
             Rectangle {
-                Layout.preferredWidth: Theme.compact ? 280 : 380
+                Layout.fillWidth: true
+                Layout.preferredWidth: 38
                 Layout.fillHeight: true
                 color: Theme.surface
                 border.color: Theme.border
@@ -148,15 +159,16 @@ Item {
                                     width: parent.width * modelData.share
                                     height: parent.height
                                     radius: 3
-                                    color: Theme.accent
+                                    color: Theme.category(index)
                                 }
                             }
                         }
-                        Label {
+                        EmptyState {
+                            parent: totals
+                            iconName: Theme.sectionIcon("gastos")
                             anchors.centerIn: parent
                             visible: totals.count === 0
-                            text: qsTr("Sin gastos en el período.")
-                            color: Theme.textMuted
+                            hint: qsTr("Sin gastos en el período.")
                         }
                     }
                 }
@@ -165,6 +177,7 @@ Item {
             // ---------- Lista ----------
             Rectangle {
                 Layout.fillWidth: true
+                Layout.preferredWidth: 62
                 Layout.fillHeight: true
                 color: Theme.surface
                 border.color: Theme.border
@@ -175,10 +188,10 @@ Item {
                     anchors.fill: parent
                     anchors.margins: 1
                     spacing: 0
-                    Rectangle {
+                    TableHeader {
+                        section: "gastos"
                         Layout.fillWidth: true
                         height: 34
-                        color: Theme.surfaceAlt
                         Row {
                             anchors.fill: parent
                             anchors.leftMargin: 10
@@ -228,11 +241,12 @@ Item {
                                 onClicked: { list.currentIndex = index; list.forceActiveFocus() }
                             }
                         }
-                        Label {
+                        EmptyState {
+                            parent: list
+                            iconName: Theme.sectionIcon("gastos")
                             anchors.centerIn: parent
                             visible: list.count === 0
-                            text: qsTr("No hay gastos en este período. Registra uno con «Nuevo gasto».")
-                            color: Theme.textMuted
+                            hint: qsTr("No hay gastos en este período. Registra uno con «Nuevo gasto».")
                         }
                     }
                 }
@@ -248,7 +262,10 @@ Item {
                 font.pixelSize: Theme.fontSmall
                 elide: Text.ElideRight
             }
-            Button {
+            AppButton {
+                kind: "danger"
+                tone: Theme.section("gastos")
+                iconName: "trash"
                 text: qsTr("Borrar gasto")
                 enabled: root.current() !== null
                 focusPolicy: Qt.NoFocus
@@ -269,7 +286,8 @@ Item {
         onClosed: list.forceActiveFocus()
     }
 
-    Dialog {
+    AppDialog {
+        section: "gastos"
         id: confirmDelete
         onAboutToShow: help.enter("gastos")
         onAboutToHide: help.leave("gastos")
@@ -291,8 +309,10 @@ Item {
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
-                Button { text: qsTr("No (Esc)"); onClicked: confirmDelete.close() }
+                AppButton { tone: Theme.section("gastos"); text: qsTr("No (Esc)"); onClicked: confirmDelete.close() }
                 PrimaryButton {
+                    kind: "danger"
+                    tone: Theme.section("gastos")
                     id: deleteYes
                     text: qsTr("Sí, borrar (Enter)")
                     function go() {

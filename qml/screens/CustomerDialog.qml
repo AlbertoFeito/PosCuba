@@ -5,7 +5,8 @@ import "../theme"
 import "../components"
 
 // Crear o editar un cliente. El limite de credito solo lo cambia un administrador.
-Dialog {
+AppDialog {
+    section: "clientes"
     id: dlg
     onAboutToShow: help.enter("clientes")
     onAboutToHide: help.leave("clientes")
@@ -76,7 +77,8 @@ Dialog {
             rowSpacing: 10
 
             Label { text: qsTr("Nombre *") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("clientes")
                 id: nameField
                 Layout.fillWidth: true
                 maximumLength: 80
@@ -85,7 +87,8 @@ Dialog {
                 HelpTip { text: qsTr("Cómo lo reconoces. Debe ser único: si hay dos con el mismo nombre, agrega algo que los distinga.") }
             }
             Label { text: qsTr("Teléfono") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("clientes")
                 id: phoneField
                 Layout.fillWidth: true
                 maximumLength: 30
@@ -94,7 +97,8 @@ Dialog {
                 HelpTip { text: qsTr("Para avisarle cuando deba. Opcional.") }
             }
             Label { text: qsTr("Nota") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("clientes")
                 id: noteField
                 Layout.fillWidth: true
                 maximumLength: 200
@@ -104,7 +108,8 @@ Dialog {
             Label { text: qsTr("Límite de crédito") }
             RowLayout {
                 Layout.fillWidth: true
-                TextField {
+                AppTextField {
+                    tone: Theme.section("clientes")
                     id: limitField
                     Layout.preferredWidth: 160
                     enabled: app.isAdmin
@@ -127,8 +132,8 @@ Dialog {
 
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Guardar (Ctrl+S)"); onClicked: dlg.save() }
+            AppButton { tone: Theme.section("clientes"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("clientes"); iconName: "save"; text: qsTr("Guardar (Ctrl+S)"); onClicked: dlg.save() }
         }
     }
 }

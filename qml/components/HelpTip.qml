@@ -54,9 +54,9 @@ Item {
             font.pixelSize: Theme.fontSmall + 1
         }
         background: Rectangle {
-            color: Theme.surface
-            border.color: Theme.accent
-            radius: 4
+            color: Theme.raised
+            border.color: Theme.section("ayuda")
+            radius: Theme.radiusSmall
         }
     }
 }

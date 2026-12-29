@@ -3,44 +3,58 @@ import QtQuick.Controls 2.12
 import QtQuick.Layouts 1.12
 import "../theme"
 
+// Entrada del menu lateral: ficha de la seccion, texto, contador y atajo.
 ItemDelegate {
     id: control
     property bool selected: false
+    property string section: "venta"
     property string shortcutText: ""
-    property bool alert: false
+    property string badge: ""
+    property color badgeTone: Theme.section(section)
     property string tip: ""
 
-    // En ventanas bajas los 15 botones del menu se aprietan (28 a 40 px) para que quepa todo.
-    readonly property real windowHeight: ApplicationWindow.window ? ApplicationWindow.window.height : 768
-    implicitHeight: Math.max(28, Math.min(40, Math.floor((windowHeight - 215) / 15)))
+    implicitHeight: 40
+    leftPadding: Theme.sp3
+    rightPadding: Theme.sp2
     topPadding: 2
     bottomPadding: 2
     focusPolicy: Qt.NoFocus
 
     contentItem: RowLayout {
-        spacing: 8
+        spacing: Theme.sp2
+        IconTile {
+            name: Theme.sectionIcon(control.section)
+            tone: Theme.section(control.section)
+            size: 26
+            radius: Theme.radiusSmall
+        }
         Label {
             text: control.text
             font.bold: control.selected
-            color: !control.enabled ? Theme.textMuted : (control.alert ? Theme.danger : Theme.text)
+            color: Theme.text
             Layout.fillWidth: true
             elide: Text.ElideRight
         }
+        Badge {
+            visible: control.badge !== ""
+            text: control.badge
+            tone: control.badgeTone
+        }
         Label {
-            visible: !Theme.compact
+            visible: !Theme.compact && control.badge === ""
             text: control.shortcutText
-            font.pixelSize: Theme.fontSmall
+            font.pixelSize: Theme.fontSmall - 2
             color: Theme.textMuted
         }
     }
 
     background: Rectangle {
-        color: control.selected ? Theme.selection
-                                : (control.hovered ? Theme.surfaceAlt : "transparent")
+        color: control.selected ? Theme.sectionSoft(control.section)
+                                : (control.hovered ? Theme.raised : "transparent")
         Rectangle {
             width: 4
             height: parent.height
-            color: Theme.accent
+            color: Theme.section(control.section)
             visible: control.selected
         }
     }

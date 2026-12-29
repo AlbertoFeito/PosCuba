@@ -5,7 +5,8 @@ import "../theme"
 import "../components"
 
 // Registrar un gasto. Si se paga con dinero de la caja, se descuenta de la caja abierta.
-Dialog {
+AppDialog {
+    section: "gastos"
     id: dlg
     onAboutToShow: help.enter("gastos")
     onAboutToHide: help.leave("gastos")
@@ -86,7 +87,8 @@ Dialog {
             Label { text: qsTr("Categoría *") }
             RowLayout {
                 Layout.fillWidth: true
-                ComboBox {
+                AppComboBox {
+                    tone: Theme.section("gastos")
                     id: categoryCombo
                     Layout.fillWidth: true
                     model: expenseCtrl.categories
@@ -94,7 +96,8 @@ Dialog {
                     displayText: currentIndex >= 0 ? currentText : qsTr("Elegir…")
                     HelpTip { text: qsTr("Agrupa los gastos para ver en qué se va el dinero (alquiler, electricidad, salarios…).") }
                 }
-                Button {
+                AppButton {
+                    tone: Theme.section("gastos")
                     text: "+"
                     implicitWidth: 36
                     focusPolicy: Qt.NoFocus
@@ -108,18 +111,20 @@ Dialog {
                 id: newCategory
                 visible: false
                 Layout.fillWidth: true
-                TextField {
+                AppTextField {
+                    tone: Theme.section("gastos")
                     id: newCategoryField
                     Layout.fillWidth: true
                     maximumLength: 60
                     placeholderText: qsTr("Nombre de la categoría nueva")
                     onAccepted: dlg.addCategory()
                 }
-                Button { text: qsTr("Crear"); onClicked: dlg.addCategory() }
+                AppButton { tone: Theme.section("gastos"); text: qsTr("Crear"); onClicked: dlg.addCategory() }
             }
 
             Label { text: qsTr("Descripción *") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("gastos")
                 id: descriptionField
                 Layout.fillWidth: true
                 maximumLength: 120
@@ -129,7 +134,8 @@ Dialog {
 
             Label { text: qsTr("Importe *") }
             RowLayout {
-                TextField {
+                AppTextField {
+                    tone: Theme.section("gastos")
                     id: amountField
                     Layout.preferredWidth: 180
                     font.pixelSize: Theme.fontSize + 3
@@ -140,7 +146,8 @@ Dialog {
             }
 
             Label { text: qsTr("Fecha") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("gastos")
                 id: dateField
                 Layout.preferredWidth: 140
                 enabled: !fromCash.checked
@@ -150,7 +157,8 @@ Dialog {
             }
 
             Item { width: 1; height: 1 }
-            CheckBox {
+            AppCheckBox {
+                tone: Theme.section("gastos")
                 id: fromCash
                 text: qsTr("Pagado con dinero de la caja")
                 enabled: cashCtrl.isOpen
@@ -178,8 +186,8 @@ Dialog {
 
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Guardar (Ctrl+S)"); onClicked: dlg.save() }
+            AppButton { tone: Theme.section("gastos"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("gastos"); iconName: "save"; text: qsTr("Guardar (Ctrl+S)"); onClicked: dlg.save() }
         }
     }
 }

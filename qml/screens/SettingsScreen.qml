@@ -71,16 +71,20 @@ Item {
         anchors.margins: 20
         spacing: 12
 
-        RowLayout {
+        ScreenHeader {
             Layout.fillWidth: true
-            TabBar {
-                id: tabs
-                Layout.fillWidth: true
-                TabButton { text: qsTr("Negocio y ticket"); focusPolicy: Qt.NoFocus }
-                TabButton { text: qsTr("Monedas y tasas"); focusPolicy: Qt.NoFocus }
-                TabButton { text: qsTr("Transfermóvil"); focusPolicy: Qt.NoFocus }
-            }
+            section: "configuracion"
+            title: qsTr("Configuración")
+            subtitle: qsTr("Negocio, ticket, monedas y Transfermóvil")
             HelpButton { topic: root.helpTopic }
+        }
+
+        AppTabBar {
+            id: tabs
+            Layout.fillWidth: true
+            AppTabButton { tone: Theme.section("configuracion"); text: qsTr("Negocio y ticket"); focusPolicy: Qt.NoFocus }
+            AppTabButton { tone: Theme.section("configuracion"); text: qsTr("Monedas y tasas"); focusPolicy: Qt.NoFocus }
+            AppTabButton { tone: Theme.section("configuracion"); text: qsTr("Transfermóvil"); focusPolicy: Qt.NoFocus }
         }
 
         StackLayout {
@@ -106,8 +110,6 @@ Item {
                             width: parent.width
                             spacing: 14
 
-                            Label { text: qsTr("Configuración"); font.pixelSize: Theme.fontLarge; font.bold: true }
-
                             Label { text: qsTr("Negocio"); font.bold: true; font.pixelSize: Theme.fontSize + 1 }
                             GridLayout {
                                 Layout.fillWidth: true
@@ -115,11 +117,11 @@ Item {
                                 columnSpacing: Theme.spacing
                                 rowSpacing: 10
                                 Label { text: qsTr("Nombre *") }
-                                TextField { id: nameField; Layout.fillWidth: true; maximumLength: 80; onTextEdited: root.dirty = true; HelpTip { text: qsTr("Nombre del negocio. Sale en la cabecera del ticket. Obligatorio.") } }
+                                AppTextField { tone: Theme.section("configuracion"); id: nameField; Layout.fillWidth: true; maximumLength: 80; onTextEdited: root.dirty = true; HelpTip { text: qsTr("Nombre del negocio. Sale en la cabecera del ticket. Obligatorio.") } }
                                 Label { text: qsTr("Dirección") }
-                                TextField { id: addressField; Layout.fillWidth: true; maximumLength: 160; onTextEdited: root.dirty = true; HelpTip { text: qsTr("Dirección del negocio para el ticket. Opcional.") } }
+                                AppTextField { tone: Theme.section("configuracion"); id: addressField; Layout.fillWidth: true; maximumLength: 160; onTextEdited: root.dirty = true; HelpTip { text: qsTr("Dirección del negocio para el ticket. Opcional.") } }
                                 Label { text: qsTr("Teléfono") }
-                                TextField { id: phoneField; Layout.fillWidth: true; maximumLength: 40; onTextEdited: root.dirty = true; HelpTip { text: qsTr("Teléfono de contacto para el ticket. Opcional.") } }
+                                AppTextField { tone: Theme.section("configuracion"); id: phoneField; Layout.fillWidth: true; maximumLength: 40; onTextEdited: root.dirty = true; HelpTip { text: qsTr("Teléfono de contacto para el ticket. Opcional.") } }
                             }
 
                             Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
@@ -135,22 +137,25 @@ Item {
                                 GridLayout {
                                     columns: Theme.compact ? 1 : 2
                                     rowSpacing: 2
-                                    RadioButton { id: outputPdf; text: qsTr("PDF diario (una venta por hoja)"); checked: true; onToggled: root.dirty = true; HelpTip { text: qsTr("Sin impresora: todos los tickets del día van a un PDF en Documentos\\PosCuba\\Tickets, una venta por hoja.") } }
-                                    RadioButton { id: outputPrinter; text: qsTr("Impresora"); onToggled: root.dirty = true; HelpTip { text: qsTr("Imprime cada ticket en la impresora de tickets elegida abajo.") } }
+                                    AppRadioButton { tone: Theme.section("configuracion"); id: outputPdf; text: qsTr("PDF diario (una venta por hoja)"); checked: true; onToggled: root.dirty = true; HelpTip { text: qsTr("Sin impresora: todos los tickets del día van a un PDF en Documentos\\PosCuba\\Tickets, una venta por hoja.") } }
+                                    AppRadioButton { tone: Theme.section("configuracion"); id: outputPrinter; text: qsTr("Impresora"); onToggled: root.dirty = true; HelpTip { text: qsTr("Imprime cada ticket en la impresora de tickets elegida abajo.") } }
                                 }
 
                                 Label { text: qsTr("Impresora"); enabled: outputPrinter.checked }
                                 RowLayout {
                                     Layout.fillWidth: true
                                     enabled: outputPrinter.checked
-                                    ComboBox {
+                                    AppComboBox {
+                                        tone: Theme.section("configuracion")
                                         id: printerCombo
                                         Layout.fillWidth: true
                                         model: root.printerModel()
                                         onActivated: root.dirty = true
                                         HelpTip { text: qsTr("Impresora con driver de Windows. «Predeterminada del sistema» usa la que Windows tiene por defecto.") }
                                     }
-                                    Button {
+                                    AppButton {
+                                        tone: Theme.section("configuracion")
+                                        iconName: "refresh"
                                         text: qsTr("Actualizar")
                                         onClicked: {
                                             var current = printerCombo.currentText
@@ -166,12 +171,13 @@ Item {
                                 GridLayout {
                                     columns: Theme.compact ? 1 : 2
                                     rowSpacing: 2
-                                    RadioButton { id: paper58; text: qsTr("58 mm (32 caracteres)"); checked: true; onToggled: root.dirty = true; HelpTip { text: qsTr("Rollo de 58 mm: 32 caracteres por línea.") } }
-                                    RadioButton { id: paper80; text: qsTr("80 mm (48 caracteres)"); onToggled: root.dirty = true; HelpTip { text: qsTr("Rollo de 80 mm: 48 caracteres por línea.") } }
+                                    AppRadioButton { tone: Theme.section("configuracion"); id: paper58; text: qsTr("58 mm (32 caracteres)"); checked: true; onToggled: root.dirty = true; HelpTip { text: qsTr("Rollo de 58 mm: 32 caracteres por línea.") } }
+                                    AppRadioButton { tone: Theme.section("configuracion"); id: paper80; text: qsTr("80 mm (48 caracteres)"); onToggled: root.dirty = true; HelpTip { text: qsTr("Rollo de 80 mm: 48 caracteres por línea.") } }
                                 }
 
                                 Label { text: qsTr("Al cobrar") }
-                                CheckBox {
+                                AppCheckBox {
+                                    tone: Theme.section("configuracion")
                                     id: autoPrint
                                     Layout.fillWidth: true
                                     text: outputPrinter.checked ? qsTr("Imprimir el ticket automáticamente")
@@ -181,14 +187,14 @@ Item {
                                 }
 
                                 Label { text: qsTr("Pie del ticket"); Layout.alignment: Qt.AlignTop }
-                                TextArea {
+                                AppTextArea {
+                                    tone: Theme.section("configuracion")
                                     id: footerField
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 70
                                     placeholderText: qsTr("¡Gracias por su compra!")
                                     wrapMode: TextArea.Wrap
                                     onTextChanged: if (activeFocus) root.dirty = true
-                                    background: Rectangle { color: Theme.surface; border.color: footerField.activeFocus ? Theme.accent : Theme.border; radius: 2 }
                                     HelpTip { text: qsTr("Texto al final del ticket: agradecimiento, horario, número de cuenta para transferencias…") }
                                 }
                             }
@@ -205,8 +211,10 @@ Item {
 
                             RowLayout {
                                 Layout.fillWidth: true
-                                PrimaryButton { text: qsTr("Guardar (Ctrl+S)"); onClicked: root.save(); HelpTip { text: qsTr("Guarda los cambios de esta pestaña.") } }
-                                Button {
+                                PrimaryButton { tone: Theme.section("configuracion"); iconName: "save"; text: qsTr("Guardar (Ctrl+S)"); onClicked: root.save(); HelpTip { text: qsTr("Guarda los cambios de esta pestaña.") } }
+                                AppButton {
+                                    tone: Theme.section("configuracion")
+                                    iconName: "print"
                                     text: qsTr("Imprimir prueba")
                                     visible: outputPrinter.checked
                                     onClicked: {
@@ -217,7 +225,9 @@ Item {
                                     }
                                     HelpTip { text: qsTr("Imprime un ticket de ejemplo para revisar el ancho y los márgenes.") }
                                 }
-                                Button {
+                                AppButton {
+                                    tone: Theme.section("configuracion")
+                                    iconName: "download"
                                     text: qsTr("PDF de prueba")
                                     onClicked: {
                                         if (root.dirty && !root.save())

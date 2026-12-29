@@ -70,23 +70,20 @@ Item {
         anchors.margins: 20
         spacing: Theme.spacing
 
-        RowLayout {
+        ScreenHeader {
             Layout.fillWidth: true
-            Label { text: qsTr("Clientes"); font.pixelSize: Theme.fontLarge; font.bold: true }
-            Label {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                text: customerCtrl.debtorsCount > 0
+            section: "clientes"
+            title: qsTr("Clientes")
+            subtitle: customerCtrl.debtorsCount > 0
                       ? qsTr("Por cobrar: %1 %2 · %3 cliente(s) con deuda").arg(customerCtrl.receivablesText)
                             .arg(saleCtrl.baseCurrency).arg(customerCtrl.debtorsCount)
                       : qsTr("Nadie debe nada.")
-                color: customerCtrl.debtorsCount > 0 ? Theme.warning : Theme.textMuted
-                font.bold: true
-                elide: Text.ElideRight
-                HelpTip { text: qsTr("Suma de lo que deben todos los clientes (cuentas por cobrar).") }
-            }
+            subtitleColor: customerCtrl.debtorsCount > 0 ? Theme.warning : Theme.textMuted
+            subtitleTip: qsTr("Suma de lo que deben todos los clientes (cuentas por cobrar).")
             HelpButton { topic: "clientes" }
-            Button {
+            AppButton {
+                tone: Theme.section("clientes")
+                iconName: "download"
                 // Visible tambien sin sesion: si aparece al entrar, con la pantalla oculta, Qt 6 lo deja en x = 0.
                 visible: app.isAdmin || !app.loggedIn
                 text: qsTr("Exportar deudas")
@@ -98,6 +95,8 @@ Item {
                 HelpTip { text: qsTr("Guarda en CSV (Excel) la lista de clientes que deben, con su teléfono y su deuda. Se guarda en Documentos\\PosCuba\\Reportes.") }
             }
             PrimaryButton {
+                tone: Theme.section("clientes")
+                iconName: "add"
                 text: qsTr("Nuevo cliente (Ctrl+N)")
                 focusPolicy: Qt.NoFocus
                 onClicked: customerDialog.openNew()
@@ -114,12 +113,13 @@ Item {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.preferredWidth: 560
+                Layout.preferredWidth: 618
                 spacing: 8
 
                 RowLayout {
                     Layout.fillWidth: true
-                    TextField {
+                    AppTextField {
+                        tone: Theme.section("clientes")
                         id: searchField
                         Layout.fillWidth: true
                         placeholderText: qsTr("Buscar por nombre o teléfono (F2)")
@@ -129,14 +129,16 @@ Item {
                         Keys.onEscapePressed: text = ""
                         HelpTip { text: qsTr("Filtra mientras escribes. ↓ baja a la lista.") }
                     }
-                    CheckBox {
+                    AppCheckBox {
+                        tone: Theme.section("clientes")
                         text: qsTr("Solo con deuda")
                         checked: customerCtrl.onlyDebt
                         focusPolicy: Qt.NoFocus
                         onToggled: { customerCtrl.onlyDebt = checked; list.currentIndex = customerCtrl.customers.length > 0 ? 0 : -1; root.loadEntries() }
                         HelpTip { text: qsTr("Muestra solo los clientes que deben algo: para cobrar.") }
                     }
-                    CheckBox {
+                    AppCheckBox {
+                        tone: Theme.section("clientes")
                         text: qsTr("Inactivos")
                         checked: customerCtrl.includeInactive
                         focusPolicy: Qt.NoFocus
@@ -157,10 +159,10 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 1
                         spacing: 0
-                        Rectangle {
+                        TableHeader {
+                            section: "clientes"
                             Layout.fillWidth: true
                             height: 34
-                            color: Theme.surfaceAlt
                             Row {
                                 anchors.fill: parent
                                 anchors.leftMargin: 10
@@ -218,15 +220,13 @@ Item {
                                 }
                             }
 
-                            Label {
+                            EmptyState {
+                                parent: list
+                                iconName: Theme.sectionIcon("clientes")
                                 anchors.centerIn: parent
-                                width: parent.width - 40
-                                horizontalAlignment: Text.AlignHCenter
-                                wrapMode: Text.Wrap
                                 visible: list.count === 0
-                                text: searchField.text !== "" || customerCtrl.onlyDebt ? qsTr("Ningún cliente coincide.")
+                                hint: searchField.text !== "" || customerCtrl.onlyDebt ? qsTr("Ningún cliente coincide.")
                                       : qsTr("Todavía no hay clientes. Crea uno con «Nuevo cliente» o al cobrar a crédito (F9).")
-                                color: Theme.textMuted
                             }
                         }
                     }
@@ -236,8 +236,10 @@ Item {
             // ---------- Detalle ----------
             Rectangle {
                 Layout.fillHeight: true
-                Layout.preferredWidth: 460
                 Layout.fillWidth: true
+                // Proporcion aurea; los preferidos son grandes para que el minimo no altere el reparto.
+                Layout.preferredWidth: 382
+                Layout.minimumWidth: Theme.compact ? 330 : 380
                 color: Theme.surface
                 border.color: Theme.border
                 radius: Theme.radius
@@ -285,19 +287,24 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         PrimaryButton {
+                            tone: Theme.section("clientes")
+                            iconName: "pay"
                             text: qsTr("Abono (F5)")
                             enabled: root.current() !== null && root.current().balance > 0
                             focusPolicy: Qt.NoFocus
                             onClicked: root.payCurrent()
                             HelpTip { text: qsTr("El cliente paga parte o toda su deuda. El dinero entra a la caja abierta.") }
                         }
-                        Button {
+                        AppButton {
+                            tone: Theme.section("clientes")
+                            iconName: "edit"
                             text: qsTr("Editar (F3)")
                             focusPolicy: Qt.NoFocus
                             onClicked: root.editCurrent()
                             HelpTip { text: qsTr("Cambia nombre, teléfono, nota y (administrador) el límite de crédito.") }
                         }
-                        Button {
+                        AppButton {
+                            tone: Theme.section("clientes")
                             visible: app.isAdmin
                             text: root.current() && !root.current().active ? qsTr("Reactivar") : qsTr("Desactivar")
                             focusPolicy: Qt.NoFocus
@@ -352,11 +359,12 @@ Item {
                                     }
                                 }
                             }
-                            Label {
+                            EmptyState {
+                                parent: ledger
+                                iconName: Theme.sectionIcon("clientes")
                                 anchors.centerIn: parent
                                 visible: ledger.count === 0
-                                text: qsTr("Sin movimientos.")
-                                color: Theme.textMuted
+                                hint: qsTr("Sin movimientos.")
                             }
                         }
                     }

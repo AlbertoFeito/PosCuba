@@ -1,14 +1,158 @@
 <RCC>
     <qresource prefix="/">
         <file>qml/main.qml</file>
+        <file>qml/AlreadyOpen.qml</file>
+        <file alias="icons/poscuba-mercado.png">resources/icons/poscuba-mercado.png</file>
         <file alias="icons/poscuba.png">resources/icons/poscuba.png</file>
         <file>qml/theme/qmldir</file>
         <file>qml/theme/Theme.qml</file>
+        <file>qml/components/AppButton.qml</file>
+        <file>qml/components/AppCheckBox.qml</file>
+        <file>qml/components/AppComboBox.qml</file>
+        <file>qml/components/AppDialog.qml</file>
+        <file>qml/components/AppIcon.qml</file>
+        <file>qml/components/AppRadioButton.qml</file>
+        <file>qml/components/AppSpinBox.qml</file>
+        <file>qml/components/AppTabBar.qml</file>
+        <file>qml/components/AppTabButton.qml</file>
+        <file>qml/components/AppTextArea.qml</file>
+        <file>qml/components/AppTextField.qml</file>
+        <file>qml/components/Badge.qml</file>
+        <file>qml/components/CartList.qml</file>
+        <file>qml/components/CheckIndicator.qml</file>
+        <file>qml/components/EmptyState.qml</file>
+        <file>qml/components/FieldBackground.qml</file>
         <file>qml/components/HelpButton.qml</file>
         <file>qml/components/HelpTip.qml</file>
+        <file>qml/components/IconTile.qml</file>
+        <file>qml/components/NavGroup.qml</file>
+        <file>qml/components/Panel.qml</file>
         <file>qml/components/PrimaryButton.qml</file>
+        <file>qml/components/ScreenHeader.qml</file>
         <file>qml/components/SidebarButton.qml</file>
+        <file>qml/components/StatCard.qml</file>
+        <file>qml/components/TableHeader.qml</file>
         <file>qml/components/Toast.qml</file>
+        <file alias="icons/dark/add.png">resources/icons/dark/add.png</file>
+        <file alias="icons/dark/alert.png">resources/icons/dark/alert.png</file>
+        <file alias="icons/dark/backups.png">resources/icons/dark/backups.png</file>
+        <file alias="icons/dark/cash.png">resources/icons/dark/cash.png</file>
+        <file alias="icons/dark/check.png">resources/icons/dark/check.png</file>
+        <file alias="icons/dark/close.png">resources/icons/dark/close.png</file>
+        <file alias="icons/dark/container.png">resources/icons/dark/container.png</file>
+        <file alias="icons/dark/currency.png">resources/icons/dark/currency.png</file>
+        <file alias="icons/dark/customers.png">resources/icons/dark/customers.png</file>
+        <file alias="icons/dark/deliver.png">resources/icons/dark/deliver.png</file>
+        <file alias="icons/dark/delivery.png">resources/icons/dark/delivery.png</file>
+        <file alias="icons/dark/discount.png">resources/icons/dark/discount.png</file>
+        <file alias="icons/dark/down.png">resources/icons/dark/down.png</file>
+        <file alias="icons/dark/download.png">resources/icons/dark/download.png</file>
+        <file alias="icons/dark/edit.png">resources/icons/dark/edit.png</file>
+        <file alias="icons/dark/expenses.png">resources/icons/dark/expenses.png</file>
+        <file alias="icons/dark/folder.png">resources/icons/dark/folder.png</file>
+        <file alias="icons/dark/help.png">resources/icons/dark/help.png</file>
+        <file alias="icons/dark/here.png">resources/icons/dark/here.png</file>
+        <file alias="icons/dark/history.png">resources/icons/dark/history.png</file>
+        <file alias="icons/dark/info.png">resources/icons/dark/info.png</file>
+        <file alias="icons/dark/inventory.png">resources/icons/dark/inventory.png</file>
+        <file alias="icons/dark/key.png">resources/icons/dark/key.png</file>
+        <file alias="icons/dark/kitchen.png">resources/icons/dark/kitchen.png</file>
+        <file alias="icons/dark/left.png">resources/icons/dark/left.png</file>
+        <file alias="icons/dark/lock.png">resources/icons/dark/lock.png</file>
+        <file alias="icons/dark/logout.png">resources/icons/dark/logout.png</file>
+        <file alias="icons/dark/minus.png">resources/icons/dark/minus.png</file>
+        <file alias="icons/dark/moon.png">resources/icons/dark/moon.png</file>
+        <file alias="icons/dark/orders.png">resources/icons/dark/orders.png</file>
+        <file alias="icons/dark/pay.png">resources/icons/dark/pay.png</file>
+        <file alias="icons/dark/phone.png">resources/icons/dark/phone.png</file>
+        <file alias="icons/dark/price.png">resources/icons/dark/price.png</file>
+        <file alias="icons/dark/print.png">resources/icons/dark/print.png</file>
+        <file alias="icons/dark/products.png">resources/icons/dark/products.png</file>
+        <file alias="icons/dark/purchases.png">resources/icons/dark/purchases.png</file>
+        <file alias="icons/dark/qr.png">resources/icons/dark/qr.png</file>
+        <file alias="icons/dark/quantity.png">resources/icons/dark/quantity.png</file>
+        <file alias="icons/dark/refresh.png">resources/icons/dark/refresh.png</file>
+        <file alias="icons/dark/remove.png">resources/icons/dark/remove.png</file>
+        <file alias="icons/dark/repeat.png">resources/icons/dark/repeat.png</file>
+        <file alias="icons/dark/reports.png">resources/icons/dark/reports.png</file>
+        <file alias="icons/dark/restore.png">resources/icons/dark/restore.png</file>
+        <file alias="icons/dark/right.png">resources/icons/dark/right.png</file>
+        <file alias="icons/dark/sale.png">resources/icons/dark/sale.png</file>
+        <file alias="icons/dark/save.png">resources/icons/dark/save.png</file>
+        <file alias="icons/dark/search.png">resources/icons/dark/search.png</file>
+        <file alias="icons/dark/settings.png">resources/icons/dark/settings.png</file>
+        <file alias="icons/dark/status.png">resources/icons/dark/status.png</file>
+        <file alias="icons/dark/store.png">resources/icons/dark/store.png</file>
+        <file alias="icons/dark/sun.png">resources/icons/dark/sun.png</file>
+        <file alias="icons/dark/takeaway.png">resources/icons/dark/takeaway.png</file>
+        <file alias="icons/dark/transfer.png">resources/icons/dark/transfer.png</file>
+        <file alias="icons/dark/trash.png">resources/icons/dark/trash.png</file>
+        <file alias="icons/dark/undo.png">resources/icons/dark/undo.png</file>
+        <file alias="icons/dark/unlock.png">resources/icons/dark/unlock.png</file>
+        <file alias="icons/dark/up.png">resources/icons/dark/up.png</file>
+        <file alias="icons/dark/upload.png">resources/icons/dark/upload.png</file>
+        <file alias="icons/dark/user.png">resources/icons/dark/user.png</file>
+        <file alias="icons/dark/users.png">resources/icons/dark/users.png</file>
+        <file alias="icons/light/add.png">resources/icons/light/add.png</file>
+        <file alias="icons/light/alert.png">resources/icons/light/alert.png</file>
+        <file alias="icons/light/backups.png">resources/icons/light/backups.png</file>
+        <file alias="icons/light/cash.png">resources/icons/light/cash.png</file>
+        <file alias="icons/light/check.png">resources/icons/light/check.png</file>
+        <file alias="icons/light/close.png">resources/icons/light/close.png</file>
+        <file alias="icons/light/container.png">resources/icons/light/container.png</file>
+        <file alias="icons/light/currency.png">resources/icons/light/currency.png</file>
+        <file alias="icons/light/customers.png">resources/icons/light/customers.png</file>
+        <file alias="icons/light/deliver.png">resources/icons/light/deliver.png</file>
+        <file alias="icons/light/delivery.png">resources/icons/light/delivery.png</file>
+        <file alias="icons/light/discount.png">resources/icons/light/discount.png</file>
+        <file alias="icons/light/down.png">resources/icons/light/down.png</file>
+        <file alias="icons/light/download.png">resources/icons/light/download.png</file>
+        <file alias="icons/light/edit.png">resources/icons/light/edit.png</file>
+        <file alias="icons/light/expenses.png">resources/icons/light/expenses.png</file>
+        <file alias="icons/light/folder.png">resources/icons/light/folder.png</file>
+        <file alias="icons/light/help.png">resources/icons/light/help.png</file>
+        <file alias="icons/light/here.png">resources/icons/light/here.png</file>
+        <file alias="icons/light/history.png">resources/icons/light/history.png</file>
+        <file alias="icons/light/info.png">resources/icons/light/info.png</file>
+        <file alias="icons/light/inventory.png">resources/icons/light/inventory.png</file>
+        <file alias="icons/light/key.png">resources/icons/light/key.png</file>
+        <file alias="icons/light/kitchen.png">resources/icons/light/kitchen.png</file>
+        <file alias="icons/light/left.png">resources/icons/light/left.png</file>
+        <file alias="icons/light/lock.png">resources/icons/light/lock.png</file>
+        <file alias="icons/light/logout.png">resources/icons/light/logout.png</file>
+        <file alias="icons/light/minus.png">resources/icons/light/minus.png</file>
+        <file alias="icons/light/moon.png">resources/icons/light/moon.png</file>
+        <file alias="icons/light/orders.png">resources/icons/light/orders.png</file>
+        <file alias="icons/light/pay.png">resources/icons/light/pay.png</file>
+        <file alias="icons/light/phone.png">resources/icons/light/phone.png</file>
+        <file alias="icons/light/price.png">resources/icons/light/price.png</file>
+        <file alias="icons/light/print.png">resources/icons/light/print.png</file>
+        <file alias="icons/light/products.png">resources/icons/light/products.png</file>
+        <file alias="icons/light/purchases.png">resources/icons/light/purchases.png</file>
+        <file alias="icons/light/qr.png">resources/icons/light/qr.png</file>
+        <file alias="icons/light/quantity.png">resources/icons/light/quantity.png</file>
+        <file alias="icons/light/refresh.png">resources/icons/light/refresh.png</file>
+        <file alias="icons/light/remove.png">resources/icons/light/remove.png</file>
+        <file alias="icons/light/repeat.png">resources/icons/light/repeat.png</file>
+        <file alias="icons/light/reports.png">resources/icons/light/reports.png</file>
+        <file alias="icons/light/restore.png">resources/icons/light/restore.png</file>
+        <file alias="icons/light/right.png">resources/icons/light/right.png</file>
+        <file alias="icons/light/sale.png">resources/icons/light/sale.png</file>
+        <file alias="icons/light/save.png">resources/icons/light/save.png</file>
+        <file alias="icons/light/search.png">resources/icons/light/search.png</file>
+        <file alias="icons/light/settings.png">resources/icons/light/settings.png</file>
+        <file alias="icons/light/status.png">resources/icons/light/status.png</file>
+        <file alias="icons/light/store.png">resources/icons/light/store.png</file>
+        <file alias="icons/light/sun.png">resources/icons/light/sun.png</file>
+        <file alias="icons/light/takeaway.png">resources/icons/light/takeaway.png</file>
+        <file alias="icons/light/transfer.png">resources/icons/light/transfer.png</file>
+        <file alias="icons/light/trash.png">resources/icons/light/trash.png</file>
+        <file alias="icons/light/undo.png">resources/icons/light/undo.png</file>
+        <file alias="icons/light/unlock.png">resources/icons/light/unlock.png</file>
+        <file alias="icons/light/up.png">resources/icons/light/up.png</file>
+        <file alias="icons/light/upload.png">resources/icons/light/upload.png</file>
+        <file alias="icons/light/user.png">resources/icons/light/user.png</file>
+        <file alias="icons/light/users.png">resources/icons/light/users.png</file>
         <file>qml/screens/AdjustDialog.qml</file>
         <file>qml/screens/BackupScreen.qml</file>
         <file>qml/screens/CashMovementDialog.qml</file>
@@ -50,5 +194,7 @@
         <file>qml/screens/TransfermovilPanel.qml</file>
         <file>qml/screens/UserDialog.qml</file>
         <file>qml/screens/UsersScreen.qml</file>
+        <file>qml/screens/OrdersScreen.qml</file>
+        <file>qml/screens/KitchenScreen.qml</file>
     </qresource>
 </RCC>

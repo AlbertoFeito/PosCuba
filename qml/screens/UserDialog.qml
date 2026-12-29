@@ -5,7 +5,8 @@ import "../theme"
 import "../components"
 
 // Crear usuario, editar nombre/rol o asignar un PIN nuevo (mode: "create" | "edit" | "pin").
-Dialog {
+AppDialog {
+    section: "usuarios"
     id: dlg
     onAboutToShow: help.enter("usuarios")
     onAboutToHide: help.leave("usuarios")
@@ -90,7 +91,8 @@ Dialog {
             rowSpacing: 10
 
             Label { text: qsTr("Nombre *"); visible: dlg.showIdentity }
-            TextField {
+            AppTextField {
+                tone: Theme.section("usuarios")
                 id: nameField
                 visible: dlg.showIdentity
                 Layout.fillWidth: true
@@ -100,7 +102,8 @@ Dialog {
             }
 
             Label { text: qsTr("Rol"); visible: dlg.showIdentity }
-            ComboBox {
+            AppComboBox {
+                tone: Theme.section("usuarios")
                 id: roleCombo
                 visible: dlg.showIdentity
                 Layout.fillWidth: true
@@ -109,7 +112,8 @@ Dialog {
             }
 
             Label { text: qsTr("PIN *"); visible: dlg.showPin }
-            TextField {
+            AppTextField {
+                tone: Theme.section("usuarios")
                 id: pinField
                 visible: dlg.showPin
                 Layout.fillWidth: true
@@ -122,7 +126,8 @@ Dialog {
             }
 
             Label { text: qsTr("Repetir PIN *"); visible: dlg.showPin }
-            TextField {
+            AppTextField {
+                tone: Theme.section("usuarios")
                 id: confirmField
                 visible: dlg.showPin
                 Layout.fillWidth: true
@@ -143,8 +148,8 @@ Dialog {
 
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Guardar (Enter)"); onClicked: dlg.trySave() }
+            AppButton { tone: Theme.section("usuarios"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("usuarios"); iconName: "save"; text: qsTr("Guardar (Enter)"); onClicked: dlg.trySave() }
         }
     }
 }

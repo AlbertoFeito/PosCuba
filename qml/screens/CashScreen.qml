@@ -14,26 +14,26 @@ Item {
     // Las tarjetas se crean una sola vez y solo cambian sus textos: si este array fuera el modelo del Repeater,
     // se recrearian con cada dato nuevo y el layout podria dejarlas todas apiladas en x = 0.
     readonly property var cards: [
-        { "label": qsTr("Ventas"), "value": String(root.s.salesCount || 0),
+        { "tone": Theme.section("venta"), "label": qsTr("Ventas"), "value": String(root.s.salesCount || 0),
           "tip": qsTr("Cantidad de ventas desde que se abrió la caja.") },
-        { "label": qsTr("Total vendido"), "value": root.s.salesTotalText || "",
+        { "tone": Theme.section("venta"), "label": qsTr("Total vendido"), "value": root.s.salesTotalText || "",
           "tip": qsTr("Suma de las ventas en la moneda base, con los descuentos ya restados.") },
-        { "label": qsTr("Ganancia estimada"), "value": root.s.profitText || "",
+        { "tone": Theme.success, "label": qsTr("Ganancia estimada"), "value": root.s.profitText || "",
           "tip": qsTr("Total vendido menos el costo de los productos vendidos. Sin costo cargado, toda la venta cuenta como ganancia.") },
-        { "label": qsTr("Transferencias"), "value": root.s.transferText || "",
+        { "tone": Theme.section("productos"), "label": qsTr("Transferencias"), "value": root.s.transferText || "",
           "tip": qsTr("Cobrado por transferencia. No está en la gaveta.") },
-        { "label": qsTr("Efectivo por ventas"), "value": root.s.cashSalesText || "",
+        { "tone": Theme.section("caja"), "label": qsTr("Efectivo por ventas"), "value": root.s.cashSalesText || "",
           "tip": qsTr("Cobrado en efectivo (todas las monedas convertidas a la base), ya restado el vuelto.") },
-        { "label": qsTr("Ingresos manuales"), "value": root.s.movementsInText || "",
+        { "tone": Theme.section("inventario"), "label": qsTr("Ingresos manuales"), "value": root.s.movementsInText || "",
           "tip": qsTr("Dinero agregado a la gaveta con el botón Ingreso.") },
-        { "label": qsTr("Retiros"), "value": root.s.movementsOutText || "",
+        { "tone": Theme.section("gastos"), "label": qsTr("Retiros"), "value": root.s.movementsOutText || "",
           "tip": qsTr("Dinero sacado de la gaveta con el botón Retiro.") },
-        { "label": qsTr("Devoluciones"),
+        { "tone": Theme.section("pedidos"), "label": qsTr("Devoluciones"),
           "value": (root.s.refundsCount || 0) > 0 ? root.s.refundsText + "  (" + root.s.refundsCount + ")" : "0.00",
           "tip": qsTr("Dinero devuelto a clientes en esta caja (efectivo y transferencia). Ya está restado del total vendido y del efectivo esperado.") },
-        { "label": qsTr("A crédito (fiado)"), "value": root.s.creditSalesText || "0.00",
+        { "tone": Theme.section("clientes"), "label": qsTr("A crédito (fiado)"), "value": root.s.creditSalesText || "0.00",
           "tip": qsTr("Vendido a crédito en esta caja: está en el total vendido pero no entró dinero.") },
-        { "label": qsTr("Abonos de clientes"), "value": root.s.creditPaymentsText || "0.00",
+        { "tone": Theme.section("compras"), "label": qsTr("Abonos de clientes"), "value": root.s.creditPaymentsText || "0.00",
           "tip": qsTr("Lo que pagaron los clientes de sus deudas en esta caja. Los abonos en efectivo suman al efectivo esperado.")
                  + (root.s.creditPaymentsDetail ? " " + root.s.creditPaymentsDetail : "") }
     ]
@@ -54,25 +54,27 @@ Item {
         anchors.margins: 20
         spacing: 16
 
-        RowLayout {
+        ScreenHeader {
             Layout.fillWidth: true
-            Label {
-                text: qsTr("Caja")
-                font.pixelSize: Theme.fontLarge
-                font.bold: true
-                Layout.fillWidth: true
-            }
+            section: "caja"
+            title: qsTr("Caja")
+            subtitle: cashCtrl.isOpen ? qsTr("Caja abierta") : qsTr("Caja cerrada")
+            subtitleColor: cashCtrl.isOpen ? Theme.success : Theme.warning
             HelpButton { topic: "caja" }
             // Sin hijos que cambien de visible: un RowLayout oculto (otra pantalla) no se reacomoda
             // al volver si un hijo aparecio o desaparecio mientras tanto (Qt 6.4).
-            Button {
+            AppButton {
+                tone: Theme.section("caja")
+                iconName: "download"
                 enabled: cashCtrl.isOpen
                 text: qsTr("Ingreso")
                 focusPolicy: Qt.NoFocus
                 onClicked: movementDialog.openFor(false)
                 HelpTip { text: qsTr("Registra dinero que entra a la gaveta sin ser una venta (por ejemplo, cambio adicional).") }
             }
-            Button {
+            AppButton {
+                tone: Theme.section("caja")
+                iconName: "upload"
                 enabled: cashCtrl.isOpen
                 text: qsTr("Retiro")
                 focusPolicy: Qt.NoFocus
@@ -80,6 +82,7 @@ Item {
                 HelpTip { text: qsTr("Registra dinero que sale de la gaveta: pago a un proveedor, depósito, gasto. Pide el motivo.") }
             }
             PrimaryButton {
+                tone: Theme.section("caja")
                 text: cashCtrl.isOpen ? qsTr("Cerrar caja (F9)") : qsTr("Abrir caja (F8)")
                 focusPolicy: Qt.NoFocus
                 onClicked: cashCtrl.isOpen ? closeDialog.openNew() : openCashDialog.openNew()
@@ -127,20 +130,16 @@ Item {
 
                     Repeater {
                         model: root.cards.length
-                        delegate: Rectangle {
+                        delegate: StatCard {
                             readonly property var card: root.cards[index]
                             Layout.fillWidth: true
-                            implicitHeight: 70
-                            radius: Theme.radius
+                            Layout.preferredWidth: 100
+                            implicitHeight: 66
                             color: Theme.surfaceAlt
-                            Column {
-                                anchors.fill: parent
-                                anchors.margins: 12
-                                spacing: 4
-                                Label { text: card.label; color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
-                                Label { text: card.value; font.pixelSize: Theme.fontSize + 5; font.bold: true }
-                            }
-                            HelpTip { text: card.tip }
+                            tone: card.tone
+                            label: card.label
+                            value: card.value
+                            tip: card.tip
                         }
                     }
                 }
@@ -161,7 +160,8 @@ Item {
                             width: 220
                             height: 64
                             radius: Theme.radius
-                            color: Theme.selection
+                            color: Theme.sectionSoft("caja")
+                            border.color: Theme.section("caja")
                             Column {
                                 anchors.fill: parent
                                 anchors.margins: 10
@@ -190,10 +190,10 @@ Item {
                 anchors.margins: 1
                 spacing: 0
 
-                Rectangle {
+                TableHeader {
+                    section: "caja"
                     Layout.fillWidth: true
                     height: 34
-                    color: Theme.surfaceAlt
                     Row {
                         anchors.fill: parent
                         anchors.leftMargin: 12
@@ -240,11 +240,12 @@ Item {
                         }
                     }
 
-                    Label {
+                    EmptyState {
+                        parent: historyList
+                        iconName: Theme.sectionIcon("caja")
                         anchors.centerIn: parent
                         visible: historyList.count === 0
-                        text: qsTr("Todavía no hay cierres.")
-                        color: Theme.textMuted
+                        hint: qsTr("Todavía no hay cierres.")
                     }
                 }
             }

@@ -5,7 +5,8 @@ import "../theme"
 import "../components"
 
 // Entrada de mercancia (compra) para el producto seleccionado.
-Dialog {
+AppDialog {
+    section: "inventario"
     id: dlg
 
     onAboutToShow: help.enter("inventario")
@@ -81,7 +82,8 @@ Dialog {
 
             Label { text: qsTr("Cantidad *") }
             RowLayout {
-                TextField {
+                AppTextField {
+                    tone: Theme.section("inventario")
                     id: qtyField
                     Layout.preferredWidth: 160
                     inputMethodHints: Qt.ImhFormattedNumbersOnly
@@ -93,7 +95,8 @@ Dialog {
             }
 
             Label { text: qsTr("Costo unitario") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("inventario")
                 id: costField
                 Layout.preferredWidth: 160
                 placeholderText: qsTr("Opcional")
@@ -103,7 +106,8 @@ Dialog {
             }
 
             Item { width: 1; height: 1 }
-            CheckBox {
+            AppCheckBox {
+                tone: Theme.section("inventario")
                 id: updateCost
                 text: qsTr("Actualizar el costo del producto")
                 enabled: costField.text.trim() !== ""
@@ -111,7 +115,8 @@ Dialog {
             }
 
             Label { text: qsTr("Proveedor / nota") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("inventario")
                 id: noteField
                 Layout.fillWidth: true
                 maximumLength: 200
@@ -137,8 +142,8 @@ Dialog {
 
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Registrar entrada (Enter)"); onClicked: dlg.trySave() }
+            AppButton { tone: Theme.section("inventario"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("inventario"); iconName: "check"; text: qsTr("Registrar entrada (Enter)"); onClicked: dlg.trySave() }
         }
     }
 }

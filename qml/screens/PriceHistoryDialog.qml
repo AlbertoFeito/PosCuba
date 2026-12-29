@@ -5,7 +5,8 @@ import "../theme"
 import "../components"
 
 // A como se ha comprado un producto, de la compra mas reciente a la mas antigua.
-Dialog {
+AppDialog {
+    section: "compras"
     id: dlg
     onAboutToShow: help.enter("compras")
     onAboutToHide: help.leave("compras")
@@ -41,10 +42,10 @@ Dialog {
             elide: Text.ElideRight
         }
 
-        Rectangle {
+        TableHeader {
+            section: "compras"
             Layout.fillWidth: true
             height: 34
-            color: Theme.surfaceAlt
             Row {
                 anchors.fill: parent
                 anchors.leftMargin: 10
@@ -90,17 +91,18 @@ Dialog {
                     }
                 }
             }
-            Label {
+            EmptyState {
+                parent: history
+                iconName: Theme.sectionIcon("compras")
                 anchors.centerIn: parent
                 visible: history.count === 0
-                text: qsTr("Este producto todavía no tiene compras con costo.")
-                color: Theme.textMuted
+                hint: qsTr("Este producto todavía no tiene compras con costo.")
             }
         }
 
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cerrar (Esc)"); onClicked: dlg.close() }
+            AppButton { tone: Theme.section("compras"); text: qsTr("Cerrar (Esc)"); onClicked: dlg.close() }
         }
     }
 }
