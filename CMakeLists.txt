@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(PosCuba VERSION 1.4.0 LANGUAGES CXX)
+project(PosCuba VERSION 1.5.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -48,6 +48,8 @@ add_library(poscore OBJECT
     src/core/Session.h
     src/core/TicketFormatter.cpp
     src/core/TicketFormatter.h
+    src/core/TransfermovilQr.cpp
+    src/core/TransfermovilQr.h
     src/core/User.h
     src/core/StockMovement.h
     src/core/services/BackupService.cpp
@@ -128,6 +130,20 @@ target_link_libraries(poscore PUBLIC
     Qt${QT_VERSION_MAJOR}::Sql
 )
 
+# ---- Codigos QR (third_party/README.md) ----
+add_library(posqr STATIC
+    third_party/qrcodegen/qrcodegen.cpp
+    third_party/qrcodegen/qrcodegen.hpp
+    third_party/quirc/decode.c
+    third_party/quirc/identify.c
+    third_party/quirc/quirc.c
+    third_party/quirc/quirc.h
+    third_party/quirc/quirc_internal.h
+    third_party/quirc/version_db.c
+)
+target_include_directories(posqr PUBLIC third_party/qrcodegen third_party/quirc)
+set_target_properties(posqr PROPERTIES AUTOMOC OFF AUTORCC OFF COMPILE_WARNING_AS_ERROR OFF)
+
 # ---- Aplicacion ----
 add_executable(pos
     src/main.cpp
@@ -163,10 +179,16 @@ add_executable(pos
     src/controllers/SaleController.h
     src/controllers/TicketController.cpp
     src/controllers/TicketController.h
+    src/controllers/TransfermovilController.cpp
+    src/controllers/TransfermovilController.h
     src/controllers/UserController.cpp
     src/controllers/UserController.h
     src/printing/TicketPrinter.cpp
     src/printing/TicketPrinter.h
+    src/qr/QrImageReader.cpp
+    src/qr/QrImageReader.h
+    src/qr/QrItem.cpp
+    src/qr/QrItem.h
     qml.qrc
 )
 # El ejecutable se llama PosCuba.exe
@@ -182,6 +204,7 @@ if(WIN32)
 endif()
 target_link_libraries(pos PRIVATE
     poscore
+    posqr
     Qt${QT_VERSION_MAJOR}::Gui
     Qt${QT_VERSION_MAJOR}::Qml
     Qt${QT_VERSION_MAJOR}::Quick
@@ -227,4 +250,16 @@ if(POS_BUILD_TESTS)
         Qt${QT_VERSION_MAJOR}::Gui Qt${QT_VERSION_MAJOR}::PrintSupport)
     add_test(NAME tst_ticketprinter COMMAND tst_ticketprinter)
     set_tests_properties(tst_ticketprinter PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    # QR de Transfermovil: contenido, dibujo y lectura de imagenes, con el controlador.
+    add_executable(tst_transfermovil tests/tst_transfermovil.cpp
+        src/controllers/TransfermovilController.cpp src/controllers/TransfermovilController.h
+        src/qr/QrImageReader.cpp src/qr/QrItem.cpp src/qr/QrItem.h)
+    target_link_libraries(tst_transfermovil PRIVATE poscore posqr Qt${QT_VERSION_MAJOR}::Test
+        Qt${QT_VERSION_MAJOR}::Gui Qt${QT_VERSION_MAJOR}::Quick)
+    if(MSVC)
+        target_compile_options(tst_transfermovil PRIVATE /utf-8)
+    endif()
+    add_test(NAME tst_transfermovil COMMAND tst_transfermovil)
+    set_tests_properties(tst_transfermovil PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
