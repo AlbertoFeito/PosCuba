@@ -361,7 +361,8 @@ Item {
                 Layout.fillWidth: true
                 text: root.market && Theme.compact ? qsTr("F2 buscar · F6 aquí/llevar · F4 cobrar · Esc cancelar")
                       : root.market ? qsTr("F2 buscar · F6 aquí/llevar · +/− ajustar · F3 cantidad · F4 cobrar · F10 reimprimir · Esc cancelar")
-                                  : qsTr("F3 cantidad · +/− ajustar · Ctrl+↑/↓ elegir línea · Supr quitar · F7 descuento · F4 cobrar · F10 reimprimir · Esc cancelar")
+                                  : Theme.compact ? qsTr("F3 cantidad · Supr quitar · F7 descuento · F4 cobrar · Esc cancelar")
+                                  : qsTr("F3 cantidad · +/− ajustar · Supr quitar · F7 descuento · F4 cobrar · F10 reimprimir · Esc cancelar")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall
                 elide: Text.ElideRight

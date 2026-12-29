@@ -24,6 +24,9 @@ class HelpController : public QObject
 public:
     explicit HelpController(QSqlDatabase db, QObject *parent = nullptr);
 
+    // Antes de cargar la interfaz: la edicion Tienda no muestra lo de Mercado.
+    void setMarketEdition(bool market);
+
     QVariantList sections() const;
     bool showTips() const { return m_showTips; }
     void setShowTips(bool on);

@@ -51,13 +51,18 @@ Rectangle {
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: 12
         }
-        Label {
-            width: parent.width
-            visible: text !== ""
-            text: card.hint
-            color: Theme.textMuted
-            font.pixelSize: Theme.fontSmall - 1
-            elide: Text.ElideRight
+        // Una etiqueta por linea: "elide" y el ajuste de tamano no actuan en textos de varias lineas.
+        Repeater {
+            model: card.hint === "" ? [] : card.hint.split("\n")
+            delegate: Label {
+                width: column.width
+                text: modelData
+                color: Theme.textMuted
+                font.pixelSize: Theme.fontSmall - 1
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: 9
+                elide: Text.ElideRight
+            }
         }
     }
 

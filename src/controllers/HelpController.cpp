@@ -32,6 +32,13 @@ HelpController::HelpController(QSqlDatabase db, QObject *parent)
     reloadSettings();
 }
 
+void HelpController::setMarketEdition(bool market)
+{
+    m_sections = HelpCatalog::load();
+    if (!market)
+        m_sections = HelpCatalog::withoutMarket(m_sections);
+}
+
 void HelpController::reloadSettings()
 {
     bool on = true;

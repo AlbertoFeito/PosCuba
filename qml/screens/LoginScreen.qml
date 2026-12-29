@@ -238,7 +238,7 @@ Rectangle {
                 echoMode: TextInput.Password
                 maximumLength: 8
                 inputMethodHints: Qt.ImhDigitsOnly
-                placeholderText: qsTr("PIN de %1").arg(root.selectedUser.name || "")
+                placeholderText: qsTr("PIN")
                 onAccepted: root.tryLogin()
                 // ← → cambian de usuario sin usar el raton
                 Keys.onLeftPressed: root.selectUser((root.selectedIndex + root.users.length - 1) % Math.max(1, root.users.length))

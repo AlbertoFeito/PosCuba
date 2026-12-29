@@ -66,6 +66,31 @@ QVector<HelpSection> HelpCatalog::load(const QString &dir)
     return out;
 }
 
+QVector<HelpSection> HelpCatalog::withoutMarket(const QVector<HelpSection> &sections)
+{
+    static const QRegularExpression marketLink(QStringLiteral("\\[([^\\]]*)\\]\\(ayuda:(?:pedidos|elaboracion)\\)"));
+    QVector<HelpSection> out;
+    for (HelpSection s : sections) {
+        if (s.id == QLatin1String("pedidos") || s.id == QLatin1String("elaboracion"))
+            continue;
+        QStringList kept;
+        bool skipping = false;   // dentro de un apartado "## ... Mercado"
+        const QStringList lines = s.markdown.split(QLatin1Char('\n'));
+        for (const QString &line : lines) {
+            if (line.startsWith(QLatin1String("## ")))
+                skipping = line.contains(QLatin1String("Mercado"));
+            if (skipping || line.contains(QLatin1String("(Mercado)"))
+                || line.startsWith(QLatin1String("En **PosCuba Mercado**")))
+                continue;
+            kept.append(line);
+        }
+        s.markdown = kept.join(QLatin1Char('\n'));
+        s.markdown.replace(marketLink, QStringLiteral("\\1"));
+        out.append(s);
+    }
+    return out;
+}
+
 QString HelpCatalog::fold(const QString &text)
 {
     return foldWithMap(text, nullptr);

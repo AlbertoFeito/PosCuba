@@ -28,6 +28,9 @@ public:
     // Lee las secciones de una carpeta (por defecto, la de recursos).
     static QVector<HelpSection> load(const QString &dir = resourceDir());
 
+    // Manual de la edicion Tienda: sin los temas, apartados y atajos propios de PosCuba Mercado.
+    static QVector<HelpSection> withoutMarket(const QVector<HelpSection> &sections);
+
     // Minusculas y sin tildes: "Configuración" -> "configuracion".
     static QString fold(const QString &text);
     // Markdown -> texto plano aproximado (para buscar y mostrar fragmentos).

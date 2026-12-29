@@ -90,6 +90,7 @@ int main(int argc, char *argv[])
     BackupController backupController(Database::connection(), controller.session());
     CurrencyController currencyController(Database::connection(), controller.session());
     HelpController helpController(Database::connection());
+    helpController.setMarketEdition(market);
     CatalogController catalogController(Database::connection(), controller.session());
     QObject::connect(&catalogController, &CatalogController::catalogChanged, &app, [&]() {
         productController.reloadCategories();

@@ -125,6 +125,22 @@ private slots:
         QVERIFY(HelpCatalog::fold(hits.first().snippet).contains(QLatin1String("configuracion")));
     }
 
+    void storeManualHidesMarket()
+    {
+        const QVector<HelpSection> store = HelpCatalog::withoutMarket(m_sections);
+        QCOMPARE(store.size(), m_sections.size() - 2);
+        QSet<QString> ids;
+        for (const HelpSection &s : store)
+            ids.insert(s.id);
+        QVERIFY(!ids.contains(QStringLiteral("pedidos")) && !ids.contains(QStringLiteral("elaboracion")));
+        for (const HelpSection &s : store) {
+            for (const QString &l : HelpCatalog::links(s.markdown))
+                QVERIFY2(ids.contains(l), qPrintable(s.id + QStringLiteral(" -> ") + l));
+            if (s.id != QLatin1String("ediciones") && s.id != QLatin1String("inicio"))
+                QVERIFY2(!s.markdown.contains(QLatin1String("Mercado")), qPrintable(s.id));
+        }
+    }
+
     void searchRequiresAllWords()
     {
         const QVector<HelpHit> both = HelpCatalog::search(m_sections, QStringLiteral("vuelto moneda"));

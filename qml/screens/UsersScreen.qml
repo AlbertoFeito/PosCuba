@@ -47,7 +47,7 @@ Item {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             color: Theme.textMuted
-            text: qsTr("Administrador: acceso completo. Cajero: solo Venta y Caja. Cada venta y movimiento queda registrado con el usuario que lo hizo.")
+            text: app.marketEdition ? qsTr("Administrador: acceso completo. Cajero: Venta, Pedidos, Elaboración, Caja y Clientes. Cada venta y movimiento queda registrado con el usuario que lo hizo.") : qsTr("Administrador: acceso completo. Cajero: Venta, Caja y Clientes. Cada venta y movimiento queda registrado con el usuario que lo hizo.")
         }
 
         Rectangle {

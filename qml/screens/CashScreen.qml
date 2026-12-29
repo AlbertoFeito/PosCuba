@@ -156,7 +156,7 @@ Item {
                             tone: card.tone
                             label: card.label
                             value: card.value
-                            tip: card.tip
+                            tip: allowed ? card.tip : ""
                         }
                     }
                 }

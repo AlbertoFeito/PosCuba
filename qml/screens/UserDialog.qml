@@ -108,7 +108,7 @@ AppDialog {
                 visible: dlg.showIdentity
                 Layout.fillWidth: true
                 model: [qsTr("Administrador: acceso completo"), qsTr("Cajero: venta y caja")]
-                HelpTip { text: qsTr("Administrador: todo. Cajero: solo Venta y Caja.") }
+                HelpTip { text: app.marketEdition ? qsTr("Administrador: todo. Cajero: Venta, Pedidos, Elaboración, Caja y Clientes.") : qsTr("Administrador: todo. Cajero: Venta, Caja y Clientes.") }
             }
 
             Label { text: qsTr("PIN *"); visible: dlg.showPin }
