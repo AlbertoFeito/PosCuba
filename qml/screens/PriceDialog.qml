@@ -13,7 +13,7 @@ Dialog {
     readonly property var steps: [0, 100, 500, 1000, 5000, 10000]
     property var preview: ({})
     property int appliedCount: 0
-    signal applied()
+    signal pricesApplied()   // no "applied": Dialog ya tiene esa senal
 
     function form() {
         return {
@@ -49,7 +49,7 @@ Dialog {
         }
         appliedCount = r.count
         close()
-        applied()
+        pricesApplied()
     }
 
     title: qsTr("Cambiar precios")

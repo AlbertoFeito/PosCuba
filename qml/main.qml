@@ -88,6 +88,7 @@ ApplicationWindow {
 
     Component.onCompleted: {
         help.pageTopic = pageTopic
+        Theme.compact = Qt.binding(function() { return window.width < 1280 })
         Theme.dark = Qt.binding(function() { return app.darkTheme })
         // placeholderText solo existe en el palette de Qt 6; en Qt 5 Fusion lo deriva del color del texto.
         if (palette.placeholderText !== undefined)
@@ -122,7 +123,7 @@ ApplicationWindow {
 
         Rectangle {
             Layout.fillHeight: true
-            Layout.preferredWidth: 210
+            Layout.preferredWidth: Theme.compact ? 162 : 210
             color: Theme.sidebar
 
             ColumnLayout {
@@ -173,7 +174,7 @@ ApplicationWindow {
                     visible: window.admin
                     text: purchaseCtrl.creditorsCount > 0 ? qsTr("Compras (%1)").arg(purchaseCtrl.creditorsCount) : qsTr("Compras")
                     tip: qsTr("Compras a proveedores y lo que se les debe. El número es a cuántos proveedores se les debe.")
-                    shortcutText: "Ctrl+⇧+P"
+                    shortcutText: "Ctrl+Shift+P"
                     selected: window.currentPage === window.pagePurchases
                     onClicked: window.go(window.pagePurchases)
                 }
@@ -191,7 +192,7 @@ ApplicationWindow {
                     visible: window.working
                     text: customerCtrl.debtorsCount > 0 ? qsTr("Clientes (%1)").arg(customerCtrl.debtorsCount) : qsTr("Clientes")
                     tip: qsTr("Clientes que compran a crédito (fiado): cuánto debe cada uno, su historial y los abonos. El número es cuántos deben.")
-                    shortcutText: "Ctrl+⇧+C"
+                    shortcutText: "Ctrl+Shift+C"
                     selected: window.currentPage === window.pageCustomers
                     onClicked: window.go(window.pageCustomers)
                 }
@@ -200,7 +201,7 @@ ApplicationWindow {
                     visible: window.admin
                     text: qsTr("Gastos")
                     tip: qsTr("Gastos del negocio (alquiler, electricidad, salarios…), gastos fijos mensuales y ganancia neta.")
-                    shortcutText: "Ctrl+⇧+G"
+                    shortcutText: "Ctrl+Shift+G"
                     selected: window.currentPage === window.pageExpenses
                     onClicked: window.go(window.pageExpenses)
                 }

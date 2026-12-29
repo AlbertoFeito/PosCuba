@@ -82,14 +82,14 @@ Item {
                 }
             }
             Item { width: 12 }
-            TextField { id: fromField; Layout.preferredWidth: 110; inputMask: "99/99/9999"; onAccepted: root.applyRange() }
+            TextField { id: fromField; Layout.preferredWidth: Theme.col(110); inputMask: "99/99/9999"; onAccepted: root.applyRange() }
             Label { text: "—" }
-            TextField { id: toField; Layout.preferredWidth: 110; inputMask: "99/99/9999"; onAccepted: root.applyRange() }
+            TextField { id: toField; Layout.preferredWidth: Theme.col(110); inputMask: "99/99/9999"; onAccepted: root.applyRange() }
             Button { text: qsTr("Aplicar"); focusPolicy: Qt.NoFocus; onClicked: root.applyRange() }
             Item { Layout.fillWidth: true }
             ComboBox {
                 id: categoryFilter
-                Layout.preferredWidth: 220
+                Layout.preferredWidth: Theme.compact ? 130 : 220
                 model: root.categoryModel
                 textRole: "name"
                 onActivated: expenseCtrl.categoryFilter = root.categoryModel[currentIndex].id
@@ -104,7 +104,7 @@ Item {
 
             // ---------- Por categoria ----------
             Rectangle {
-                Layout.preferredWidth: 380
+                Layout.preferredWidth: Theme.compact ? 280 : 380
                 Layout.fillHeight: true
                 color: Theme.surface
                 border.color: Theme.border
@@ -183,12 +183,12 @@ Item {
                             anchors.fill: parent
                             anchors.leftMargin: 10
                             anchors.rightMargin: 10
-                            Label { width: 100; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Fecha"); font.bold: true; color: Theme.textMuted }
-                            Label { width: 150; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Categoría"); font.bold: true; color: Theme.textMuted }
+                            Label { width: Theme.col(100); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Fecha"); font.bold: true; color: Theme.textMuted }
+                            Label { width: Theme.col(150); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Categoría"); font.bold: true; color: Theme.textMuted }
                             Label { width: list.descWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Descripción"); font.bold: true; color: Theme.textMuted }
-                            Label { width: 110; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Importe"); font.bold: true; color: Theme.textMuted }
+                            Label { width: Theme.col(110); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Importe"); font.bold: true; color: Theme.textMuted }
                             Label {
-                                width: 90; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
+                                width: Theme.col(90); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
                                 text: qsTr("Pagado"); font.bold: true; color: Theme.textMuted
                                 HelpTip { text: qsTr("«Caja»: salió de la gaveta (retiro en la caja). «Fuera»: se pagó con otro dinero. «Fijo»: lo registró un gasto fijo mensual.") }
                             }
@@ -196,7 +196,7 @@ Item {
                     }
                     ListView {
                         id: list
-                        readonly property int descWidth: Math.max(120, width - 20 - 100 - 150 - 110 - 90)
+                        readonly property int descWidth: Math.max(Theme.compact ? 85 : 120, width - 20 - Theme.col(100) - Theme.col(150) - Theme.col(110) - Theme.col(90))
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
@@ -213,12 +213,12 @@ Item {
                                 anchors.fill: parent
                                 anchors.leftMargin: 10
                                 anchors.rightMargin: 10
-                                Label { width: 100; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.dateText }
-                                Label { width: 150; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.categoryName; elide: Text.ElideRight; color: Theme.textMuted }
+                                Label { width: Theme.col(100); height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.dateText }
+                                Label { width: Theme.col(150); height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.categoryName; elide: Text.ElideRight; color: Theme.textMuted }
                                 Label { width: list.descWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.description; elide: Text.ElideRight }
-                                Label { width: 110; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: modelData.amountText; font.bold: true }
+                                Label { width: Theme.col(110); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: modelData.amountText; font.bold: true }
                                 Label {
-                                    width: 90; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
+                                    width: Theme.col(90); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
                                     text: modelData.recurring ? qsTr("Fijo") : modelData.fromCash ? qsTr("Caja") : qsTr("Fuera")
                                     color: modelData.fromCash ? Theme.warning : Theme.textMuted
                                 }

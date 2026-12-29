@@ -87,7 +87,8 @@ Item {
             }
             HelpButton { topic: "clientes" }
             Button {
-                visible: app.isAdmin
+                // Visible tambien sin sesion: si aparece al entrar, con la pantalla oculta, Qt 6 lo deja en x = 0.
+                visible: app.isAdmin || !app.loggedIn
                 text: qsTr("Exportar deudas")
                 focusPolicy: Qt.NoFocus
                 onClicked: {
@@ -165,18 +166,18 @@ Item {
                                 anchors.leftMargin: 10
                                 anchors.rightMargin: 10
                                 Label { width: list.nameWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Cliente"); font.bold: true; color: Theme.textMuted }
-                                Label { width: 120; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Teléfono"); font.bold: true; color: Theme.textMuted }
+                                Label { width: Theme.col(120); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Teléfono"); font.bold: true; color: Theme.textMuted }
                                 Label {
-                                    width: 110; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
+                                    width: Theme.col(110); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
                                     text: qsTr("Debe"); font.bold: true; color: Theme.textMuted
                                     HelpTip { text: qsTr("Lo que debe hoy. En rojo si pasa de su límite; en verde si tiene saldo a favor.") }
                                 }
-                                Label { width: 110; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Límite"); font.bold: true; color: Theme.textMuted }
+                                Label { width: Theme.col(110); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Límite"); font.bold: true; color: Theme.textMuted }
                             }
                         }
                         ListView {
                             id: list
-                            readonly property int nameWidth: Math.max(140, width - 20 - 120 - 220)
+                            readonly property int nameWidth: Math.max(Theme.compact ? 110 : 140, width - 20 - Theme.col(120) - Theme.col(220))
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             clip: true
@@ -200,15 +201,15 @@ Item {
                                     anchors.leftMargin: 10
                                     anchors.rightMargin: 10
                                     Label { width: list.nameWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.name; elide: Text.ElideRight; font.bold: modelData.balance > 0 }
-                                    Label { width: 120; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.phone; elide: Text.ElideRight; color: Theme.textMuted }
+                                    Label { width: Theme.col(120); height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.phone; elide: Text.ElideRight; color: Theme.textMuted }
                                     Label {
-                                        width: 110; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
+                                        width: Theme.col(110); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
                                         text: modelData.balance === 0 ? "—" : modelData.balanceText
                                         font.bold: true
                                         color: modelData.overLimit ? Theme.danger : modelData.balance < 0 ? Theme.success
                                                : modelData.balance > 0 ? Theme.warning : Theme.textMuted
                                     }
-                                    Label { width: 110; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: modelData.limitText; color: Theme.textMuted }
+                                    Label { width: Theme.col(110); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: modelData.limitText; color: Theme.textMuted }
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -273,6 +274,8 @@ Item {
                             color: !root.current() ? Theme.text : root.current().overLimit ? Theme.danger
                                    : root.current().balance > 0 ? Theme.warning : Theme.success
                             Layout.fillWidth: true
+                            fontSizeMode: Text.HorizontalFit
+                            minimumPixelSize: 14
                         }
                         Label {
                             text: root.current() ? qsTr("Límite: %1").arg(root.current().limitText) : ""

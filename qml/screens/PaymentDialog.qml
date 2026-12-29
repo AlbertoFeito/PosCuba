@@ -328,7 +328,7 @@ Dialog {
                 font.bold: true
             }
             Label {
-                visible: dlg.preview.hasRemaining !== true && dlg.preview.hasCredit !== true
+                visible: dlg.preview.valid === true && dlg.preview.hasCredit !== true
                 text: qsTr("Vuelto: %1").arg(dlg.preview.changeText || "0.00")
                 color: Theme.success
                 font.pixelSize: 24

@@ -9,10 +9,10 @@ Item {
 
     readonly property bool interactive: visible && !productDialog.visible && !confirmDialog.visible
                                        && !priceDialog.visible && !importDialog.visible
-    readonly property int colCode: 120
-    readonly property int colCategory: 170
-    readonly property int colMoney: 110
-    readonly property int colStock: 120
+    readonly property int colCode: Theme.col(120)
+    readonly property int colCategory: Theme.col(170)
+    readonly property int colMoney: Theme.col(110)
+    readonly property int colStock: Theme.col(120)
 
     function notify(message, isError) {
         var w = ApplicationWindow.window
@@ -311,7 +311,7 @@ Item {
 
     PriceDialog {
         id: priceDialog
-        onApplied: root.notify(qsTr("Precios cambiados: %n producto(s).", "", priceDialog.appliedCount), false)
+        onPricesApplied: root.notify(qsTr("Precios cambiados: %n producto(s).", "", priceDialog.appliedCount), false)
         onClosed: list.forceActiveFocus()
     }
 
