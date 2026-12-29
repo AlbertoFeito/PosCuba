@@ -16,6 +16,13 @@ inline QString portions() { return QStringLiteral("portions"); }
 inline QString waste() { return QStringLiteral("waste"); }
 } // namespace MovementDetail
 
+// Salidas a la cocina y traslados del mercado a los insumos (vacio en los demas).
+namespace MovementFlow {
+inline QString used() { return QStringLiteral("used"); }          // sale o vuelve de la cocina
+inline QString movedOut() { return QStringLiteral("moved_out"); } // sale del producto de venta
+inline QString movedIn() { return QStringLiteral("moved_in"); }   // entra al insumo
+} // namespace MovementFlow
+
 struct StockMovement
 {
     int id = 0;
@@ -24,6 +31,7 @@ struct StockMovement
     QString unit;             // solo lectura (JOIN)
     QString type;
     QString detail;           // MovementDetail
+    QString flow;             // MovementFlow
     qint64 qtyMilli = 0;      // con signo
     qint64 costCents = -1;    // -1 = sin costo
     qint64 stockAfterMilli = 0;
@@ -42,6 +50,7 @@ struct StockChange
     qint64 deltaMilli = 0;
     QString type;
     QString detail;
+    QString flow;
     qint64 costCents = -1;
     int saleId = 0;
     int purchaseId = 0;

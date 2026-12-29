@@ -137,9 +137,66 @@ ReportSummary ReportService::summary(const QDate &from, const QDate &to)
     if (q.exec() && q.next())
         s.wasteCost = q.value(0).toLongLong();
     s.netProfit = s.profit - s.expenses - s.wasteCost;
+    areaTotals(from, to, &s);
     s.averageTicket = s.salesCount > 0 ? (s.total + s.salesCount / 2) / s.salesCount : 0;
     s.marginPercent = s.total > 0 ? int((s.profit * 100 + s.total / 2) / s.total) : 0;
     return s;
+}
+
+void ReportService::areaTotals(const QDate &from, const QDate &to, ReportSummary *s)
+{
+    // Cafeteria = lineas de elaboracion (sale_items.prepared). Mercado = el resto, por diferencia,
+    // para que las dos sumen exactamente el total (el redondeo queda en el mercado).
+    AreaTotals cafe;
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral(
+        "SELECT s.discount_cents, SUM(i.line_total_cents), "
+        "SUM(CASE WHEN i.prepared = 1 THEN i.line_total_cents ELSE 0 END), "
+        "SUM(CASE WHEN i.prepared = 1 THEN (i.qty_milli * i.cost_cents + 500) / 1000 ELSE 0 END) "
+        "FROM sales s JOIN sale_items i ON i.sale_id = s.id "
+        "WHERE s.created_at >= :from AND s.created_at < :to GROUP BY s.id"));
+    bindRange(q, from, to);
+    if (q.exec()) {
+        while (q.next()) {
+            const qint64 discount = q.value(0).toLongLong();
+            const qint64 lines = q.value(1).toLongLong();
+            const qint64 food = q.value(2).toLongLong();
+            // Parte proporcional del descuento general de la venta.
+            const qint64 share = lines > 0 ? qRound64(double(discount) * double(food) / double(lines)) : 0;
+            cafe.total += food - share;
+            cafe.cost += q.value(3).toLongLong();
+        }
+    }
+    q.prepare(QStringLiteral(
+        "SELECT r.total_cents, SUM(ri.amount_cents), "
+        "SUM(CASE WHEN i.prepared = 1 THEN ri.amount_cents ELSE 0 END), "
+        "SUM(CASE WHEN i.prepared = 1 THEN ri.cost_cents ELSE 0 END) "
+        "FROM refunds r JOIN refund_items ri ON ri.refund_id = r.id JOIN sale_items i ON i.id = ri.sale_item_id "
+        "WHERE r.created_at >= :from AND r.created_at < :to GROUP BY r.id"));
+    bindRange(q, from, to);
+    if (q.exec()) {
+        while (q.next()) {
+            const qint64 amount = q.value(1).toLongLong();
+            if (amount > 0)
+                cafe.total -= qRound64(double(q.value(0).toLongLong()) * double(q.value(2).toLongLong())
+                                       / double(amount));
+            cafe.cost -= q.value(3).toLongLong();
+        }
+    }
+    cafe.profit = cafe.total - cafe.cost;
+    s->cafe = cafe;
+    s->market.total = s->total - cafe.total;
+    s->market.cost = s->cost - cafe.cost;
+    s->market.profit = s->market.total - s->market.cost;
+
+    // Control: insumos que salieron (netos de devueltos). No restan ganancia otra vez.
+    q.prepare(QStringLiteral(
+        "SELECT COALESCE(SUM(CASE WHEN qty_milli < 0 THEN (-qty_milli * cost_cents + 500) / 1000 "
+        "ELSE -((qty_milli * cost_cents + 500) / 1000) END), 0) "
+        "FROM stock_movements WHERE flow = 'used' AND created_at >= :from AND created_at < :to"));
+    bindRange(q, from, to);
+    if (q.exec() && q.next())
+        s->suppliesUsed = q.value(0).toLongLong();
 }
 
 QVector<PeriodRow> ReportService::byPeriod(const QDate &from, const QDate &to, ReportGroup group)
@@ -225,15 +282,18 @@ QVector<PeriodRow> ReportService::byPeriod(const QDate &from, const QDate &to, R
     return out;
 }
 
-QVector<ProductRow> ReportService::topProducts(const QDate &from, const QDate &to, TopOrder order, int limit)
+QVector<ProductRow> ReportService::topProducts(const QDate &from, const QDate &to, TopOrder order, int limit,
+                                                TopArea area)
 {
     QMap<int, ProductRow> byId;
     QSqlQuery q(m_db);
-    q.prepare(QStringLiteral(
+    q.prepare(QString::fromLatin1(
         "SELECT i.product_id, MAX(i.product_name), COALESCE(p.unit, 'u'), SUM(i.qty_milli), "
         "SUM(i.line_total_cents), SUM((i.qty_milli * i.cost_cents + 500) / 1000) "
         "FROM sale_items i JOIN sales s ON s.id = i.sale_id LEFT JOIN products p ON p.id = i.product_id "
-        "WHERE s.created_at >= :from AND s.created_at < :to GROUP BY i.product_id"));
+        "WHERE s.created_at >= :from AND s.created_at < :to %1GROUP BY i.product_id")
+                  .arg(area == TopArea::Cafe ? QStringLiteral("AND i.prepared = 1 ")
+                       : area == TopArea::Market ? QStringLiteral("AND i.prepared = 0 ") : QString()));
     bindRange(q, from, to);
     if (q.exec()) {
         while (q.next()) {
@@ -247,11 +307,13 @@ QVector<ProductRow> ReportService::topProducts(const QDate &from, const QDate &t
         }
     }
     // Lo devuelto en el periodo se resta (importe de linea proporcional, antes del descuento general).
-    q.prepare(QStringLiteral(
+    q.prepare(QString::fromLatin1(
         "SELECT ri.product_id, SUM(ri.qty_milli), "
         "SUM(CAST(ROUND(1.0 * i.line_total_cents * ri.qty_milli / i.qty_milli) AS INTEGER)), SUM(ri.cost_cents) "
         "FROM refund_items ri JOIN refunds r ON r.id = ri.refund_id JOIN sale_items i ON i.id = ri.sale_item_id "
-        "WHERE r.created_at >= :from AND r.created_at < :to GROUP BY ri.product_id"));
+        "WHERE r.created_at >= :from AND r.created_at < :to %1GROUP BY ri.product_id")
+                  .arg(area == TopArea::Cafe ? QStringLiteral("AND i.prepared = 1 ")
+                       : area == TopArea::Market ? QStringLiteral("AND i.prepared = 0 ") : QString()));
     bindRange(q, from, to);
     if (q.exec()) {
         while (q.next()) {

@@ -7,6 +7,26 @@ import "../components"
 Item {
     id: root
     readonly property var s: reportCtrl.summary
+    // Mercado/Cafeteria e insumos: solo PosCuba Mercado.
+    readonly property bool hasAreas: app.marketEdition === true
+    readonly property var areas: [ { "key": "", "text": qsTr("Todo") }, { "key": "market", "text": qsTr("Mercado") },
+                                   { "key": "cafe", "text": qsTr("Cafetería") } ]
+    readonly property var orders: [ { "key": "qty", "text": qsTr("Cantidad") }, { "key": "revenue", "text": qsTr("Importe") },
+                                    { "key": "profit", "text": qsTr("Ganancia") } ]
+
+    // Con el filtro de area no caben los tres botones de orden: van en una lista.
+    readonly property bool orderCombo: hasAreas
+
+    // Ventana baja con el bloque de areas: el grafico se pliega para dejar sitio a las tablas.
+    readonly property bool noChart: hasAreas && height < 660
+
+    function indexOfKey(list, key) {
+        for (var i = 0; i < list.length; ++i) {
+            if (list[i].key === key)
+                return i
+        }
+        return 0
+    }
 
     // Alto segun la fuente del sistema (en Windows es mas alta que en Linux), con una o dos lineas de detalle.
     readonly property int cardHeight: Math.ceil(24 + labelMetrics.height + valueMetrics.height
@@ -161,17 +181,107 @@ Item {
             }
         }
 
+        // ---- Mercado / Cafeteria y control de insumos ----
+        RowLayout {
+            visible: root.hasAreas
+            Layout.fillWidth: true
+            Layout.fillHeight: false   // un layout anidado crece solo si no se dice
+            spacing: 10
+
+            Repeater {
+                model: 2
+                delegate: Rectangle {
+                    readonly property bool cafe: index === 1
+                    readonly property color areaTone: Theme.section(cafe ? "elaboracion" : "venta")
+                    Layout.preferredWidth: Theme.compact ? 215 : 290
+                    Layout.fillHeight: true
+                    implicitHeight: areaColumn.implicitHeight + 10
+                    color: Theme.surface
+                    border.color: Theme.border
+                    radius: Theme.radius
+                    Rectangle { width: 4; height: parent.height - 12; anchors.verticalCenter: parent.verticalCenter; x: 4; radius: 2; color: parent.areaTone }
+                    Column {
+                        id: areaColumn
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 14
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        Label { text: parent.parent.cafe ? qsTr("Cafetería") : qsTr("Mercado"); color: parent.parent.areaTone; font.bold: true; font.pixelSize: Theme.fontSmall }
+                        Label {
+                            width: parent.width
+                            text: qsTr("Vendido %1").arg((parent.parent.cafe ? root.s.cafeTotalText : root.s.marketTotalText) || "")
+                            font.bold: true
+                            elide: Text.ElideRight
+                        }
+                        Label {
+                            width: parent.width
+                            text: qsTr("Ganancia %1").arg((parent.parent.cafe ? root.s.cafeProfitText : root.s.marketProfitText) || "")
+                            color: Theme.success
+                            elide: Text.ElideRight
+                        }
+                    }
+                    MouseArea {
+                        id: areaHover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.NoButton
+                        ToolTip.visible: containsMouse
+                        ToolTip.delay: 500
+                        ToolTip.text: qsTr("Ya restados los descuentos y las devoluciones. Costo de lo vendido: %1")
+                                          .arg((parent.cafe ? root.s.cafeCostText : root.s.marketCostText) || "")
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                implicitHeight: controlColumn.implicitHeight + 10
+                color: Theme.surface
+                border.color: Theme.border
+                radius: Theme.radius
+                Rectangle { width: 4; height: parent.height - 12; anchors.verticalCenter: parent.verticalCenter; x: 4; radius: 2; color: Theme.section("insumos") }
+                Column {
+                    id: controlColumn
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: 14
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    Label { text: qsTr("Control de insumos (a costo)"); color: Theme.section("insumos"); font.bold: true; font.pixelSize: Theme.fontSmall }
+                    Label {
+                        width: parent.width
+                        text: root.s.controlText || ""
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 3
+                        elide: Text.ElideRight
+                        color: root.s.differenceMore === true ? Theme.warning : Theme.text
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    acceptedButtons: Qt.NoButton
+                    ToolTip.visible: containsMouse
+                    ToolTip.delay: 500
+                    ToolTip.text: qsTr("Es un control aproximado: compara lo que salió para la cocina con el costo de lo vendido y botado. No se resta otra vez de la ganancia.")
+                }
+            }
+        }
+
         // ---- Grafico ----
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: root.height < 700 ? 112 : 190
+            Layout.preferredHeight: !root.hasAreas ? (root.height < 700 ? 112 : 190)
+                                    : root.noChart ? 46 : root.height < 700 ? 88 : root.height < 800 ? 130 : 190
             color: Theme.surface
             border.color: Theme.border
             radius: Theme.radius
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: root.height < 700 ? Theme.sp2 : 12
+                anchors.margins: root.noChart ? 4 : root.height < 700 ? Theme.sp2 : 12
                 spacing: root.height < 700 ? 2 : 6
 
                 RowLayout {
@@ -198,6 +308,7 @@ Item {
 
                 Item {
                     id: chart
+                    visible: !root.noChart
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     readonly property int n: Math.max(1, reportCtrl.periods.length)
@@ -357,9 +468,29 @@ Item {
                         Layout.fillWidth: true
                         Layout.margins: 6
                         Label { text: Theme.compact ? qsTr("Más vendidos") : qsTr("Productos más vendidos"); font.bold: true; elide: Text.ElideRight; Layout.leftMargin: 4; Layout.fillWidth: true; HelpTip { text: qsTr("Productos vendidos en el período. Importes antes del descuento general de cada venta.") } }
-                        Label { visible: !Theme.compact; text: qsTr("Ordenar:"); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
+                        AppComboBox {
+                            visible: root.hasAreas
+                            tone: Theme.section("reportes")
+                            Layout.preferredWidth: Theme.compact ? 120 : 140
+                            focusPolicy: Qt.NoFocus
+                            model: root.areas.map(function(a) { return a.text })
+                            currentIndex: root.indexOfKey(root.areas, reportCtrl.topArea)
+                            onActivated: reportCtrl.setTopArea(root.areas[currentIndex].key)
+                            HelpTip { text: qsTr("Muestra todo, solo el mercado o solo la cafetería.") }
+                        }
+                        AppComboBox {
+                            visible: root.orderCombo
+                            tone: Theme.section("reportes")
+                            Layout.preferredWidth: 125
+                            focusPolicy: Qt.NoFocus
+                            model: root.orders.map(function(o) { return o.text })
+                            currentIndex: root.indexOfKey(root.orders, reportCtrl.topOrder)
+                            onActivated: reportCtrl.setTopOrder(root.orders[currentIndex].key)
+                            HelpTip { text: qsTr("Ordena la lista por cantidad vendida, por importe o por ganancia.") }
+                        }
+                        Label { visible: !Theme.compact && !root.orderCombo; text: qsTr("Ordenar:"); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
                         Repeater {
-                            model: [ { "key": "qty", "text": qsTr("Cantidad") }, { "key": "revenue", "text": qsTr("Importe") }, { "key": "profit", "text": qsTr("Ganancia") } ]
+                            model: root.orderCombo ? [] : root.orders
                             delegate: AppButton {
                                 tone: Theme.section("reportes")
                                 text: modelData.text
@@ -456,7 +587,7 @@ Item {
             }
         }
         Label {
-            visible: root.height >= 700   // tambien lo dice la ayuda de "Mas vendidos"
+            visible: root.height >= (root.hasAreas ? 800 : 700)   // tambien lo dice la ayuda de "Mas vendidos"
             text: qsTr("Los importes por producto son antes de los descuentos aplicados a la venta completa.")
             color: Theme.textMuted
             font.pixelSize: Theme.fontSmall - 1

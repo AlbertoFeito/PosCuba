@@ -116,7 +116,7 @@ QVector<PurchaseItem> PurchaseRepository::items(int purchaseId)
     QSqlQuery q(m_db);
     q.prepare(QStringLiteral(
         "SELECT i.product_id, i.product_name, p.unit, i.qty_milli, i.cost_cents, i.line_total_cents, "
-        "i.previous_cost_cents, i.cost_updated "
+        "i.previous_cost_cents, i.cost_updated, p.area "
         "FROM purchase_items i JOIN products p ON p.id = i.product_id WHERE i.purchase_id = :p ORDER BY i.id"));
     q.bindValue(QStringLiteral(":p"), purchaseId);
     if (!q.exec()) {
@@ -133,6 +133,7 @@ QVector<PurchaseItem> PurchaseRepository::items(int purchaseId)
         i.lineTotalCents = q.value(5).toLongLong();
         i.previousCostCents = q.value(6).toLongLong();
         i.costUpdated = q.value(7).toInt() != 0;
+        i.supply = q.value(8).toString() == QLatin1String("kitchen");
         out.append(i);
     }
     return out;

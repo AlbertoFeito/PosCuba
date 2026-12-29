@@ -21,12 +21,20 @@ class ProductController : public QObject
     Q_PROPERTY(QString searchText READ searchText WRITE setSearchText NOTIFY filterChanged)
     Q_PROPERTY(int categoryFilter READ categoryFilter WRITE setCategoryFilter NOTIFY filterChanged)
     Q_PROPERTY(bool showInactive READ showInactive WRITE setShowInactive NOTIFY filterChanged)
+    // "" todos | "closed" | "prepared" | "supply" (pestanas de Productos)
+    Q_PROPERTY(QString kindFilter READ kindFilter WRITE setKindFilter NOTIFY filterChanged)
 
 public:
     ProductController(QSqlDatabase db, const Session *session, QObject *parent = nullptr);
 
-    // La edicion Tienda no muestra los productos de elaboracion.
-    void setMarketEdition(bool market) { m_filter.kind = market ? ProductFilter::All : ProductFilter::Closed; }
+    // La edicion Tienda no muestra los productos de elaboracion ni los insumos.
+    void setMarketEdition(bool market)
+    {
+        m_market = market;
+        m_filter.kind = market ? ProductFilter::All : ProductFilter::Closed;
+    }
+    QString kindFilter() const { return m_kindFilter; }
+    void setKindFilter(const QString &kind);
 
     QAbstractItemModel *products() { return &m_products; }
     QAbstractItemModel *categoryFilterModel() { return &m_categoryFilter; }
@@ -44,7 +52,8 @@ public:
     Q_INVOKABLE void reloadCategories();
     // Mapa con los campos del formulario como texto; vacio si no existe.
     Q_INVOKABLE QVariantMap get(int id);
-    // Entrada: id, code, barcode, name, categoryId, cost, price, unit, minStock (textos), kind, inMenu (bool).
+    // Entrada: id, code, barcode, name, categoryId, cost, price, unit, minStock (textos), kind ("closed"|"prepared"|"supply"),
+    // inMenu (bool). El insumo no lleva precio.
     // Salida: { ok, error, id }
     Q_INVOKABLE QVariantMap save(const QVariantMap &form);
     // Salida: { ok, error, id }
@@ -66,4 +75,6 @@ private:
     CategoryListModel m_categoryFilter;
     CategoryListModel m_categoryForm;
     ProductFilter m_filter;
+    QString m_kindFilter;
+    bool m_market = true;
 };

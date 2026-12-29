@@ -9,6 +9,8 @@
 namespace ProductKind {
 inline QString closed() { return QStringLiteral("closed"); }
 inline QString prepared() { return QStringLiteral("prepared"); }
+// Insumo de elaboracion. En la base es kind='closed' y area='kitchen' (solo ProductRepository lo sabe).
+inline QString supply() { return QStringLiteral("supply"); }
 } // namespace ProductKind
 
 namespace ServiceType {

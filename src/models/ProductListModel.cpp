@@ -35,6 +35,7 @@ QVariant ProductListModel::data(const QModelIndex &index, int role) const
     case ActiveRole: return p.active;
     case PreparedRole: return p.isPrepared();
     case InMenuRole: return p.inMenu;
+    case SupplyRole: return p.isSupply();
     default: return QVariant();
     }
 }
@@ -57,6 +58,7 @@ QHash<int, QByteArray> ProductListModel::roleNames() const
         {ActiveRole, "active"},
         {PreparedRole, "prepared"},
         {InMenuRole, "inMenu"},
+        {SupplyRole, "supply"},
     };
 }
 

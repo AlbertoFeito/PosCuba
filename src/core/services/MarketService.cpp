@@ -58,7 +58,7 @@ QVector<MenuItem> MarketService::menu(bool withPrepared)
     QString sql = QStringLiteral(
         "SELECT p.id, p.name, p.price_cents, p.kind, p.stock_milli, p.min_stock_milli, "
         "COALESCE(p.category_id, 0), c.name FROM products p LEFT JOIN categories c ON c.id = p.category_id "
-        "WHERE p.active = 1 AND p.in_menu = 1 ");
+        "WHERE p.active = 1 AND p.in_menu = 1 AND p.area = 'sale' ");
     if (!withPrepared)
         sql += QStringLiteral("AND p.kind = 'closed' ");
     sql += QStringLiteral("ORDER BY c.name IS NULL, c.name COLLATE NOCASE, p.name COLLATE NOCASE");

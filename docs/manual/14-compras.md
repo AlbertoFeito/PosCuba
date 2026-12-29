@@ -28,6 +28,12 @@ No registres la misma mercancía de las dos formas: entraría dos veces al inven
 
 Al guardar, la mercancía entra al inventario y en el historial aparece como *Compra #N · proveedor*.
 
+## En PosCuba Mercado: para vender o para elaborar
+
+Junto al buscador de productos se elige el destino: **Para vender** busca en el mercado y **Para elaborar** busca en los [insumos](ayuda:elaboracion). Cada línea lleva su etiqueta de color y una compra puede tener de los dos: si 50 panes se reparten, anota 30 *para vender* y 20 *para elaborar*, en dos líneas.
+
+Con *Para elaborar*, **Nuevo insumo** crea uno sin salir de la compra.
+
 ## A deber, parcial o pagada
 
 | Pago ahora | Qué pasa |

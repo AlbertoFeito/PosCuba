@@ -55,5 +55,5 @@ public:
 private:
     QSqlDatabase m_db;
     ProductRepository m_products;
-    ProductFilter::Kind m_kind = ProductFilter::All;
+    ProductFilter::Kind m_kind = ProductFilter::ForSale;
 };

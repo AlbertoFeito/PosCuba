@@ -52,7 +52,10 @@ public:
                                             const QString &note);
     Q_INVOKABLE QVariantMap removePayment(int entryId);
     Q_INVOKABLE QVariantList pickSuppliers(const QString &text);
-    Q_INVOKABLE QVariantList searchProducts(const QString &text);
+    // destination: "sale" (para vender) o "kitchen" (insumos). [{ id, code, name, unit, costText, stockText, supply }]
+    Q_INVOKABLE QVariantList searchProducts(const QString &text, const QString &destination = QStringLiteral("sale"));
+    // La Tienda no compra insumos.
+    void setMarketEdition(bool market) { m_market = market; }
     Q_INVOKABLE QVariantMap lineTotals(const QVariantList &lines);
     Q_INVOKABLE QVariantMap savePurchase(const QVariantMap &form);
     Q_INVOKABLE QVariantMap purchase(int id);
@@ -83,6 +86,7 @@ private:
     QString m_purchaseSearch;
     int m_purchaseSupplierId = 0;
     bool m_onlyOwed = false;
+    bool m_market = true;
     bool m_includeInactive = false;
     qint64 m_payables = 0;
     int m_creditors = 0;

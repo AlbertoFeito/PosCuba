@@ -65,6 +65,7 @@ class ProductImportService
 {
 public:
     // La edicion Tienda no exporta productos de elaboracion.
+    // Closed = edicion Tienda: tampoco se importan cambios a productos de elaboracion.
     void setExportKind(ProductFilter::Kind kind) { m_exportKind = kind; }
     explicit ProductImportService(QSqlDatabase db);
 
@@ -85,6 +86,6 @@ public:
 private:
     QSqlDatabase m_db;
     ProductService m_products;
-    ProductFilter::Kind m_exportKind = ProductFilter::All;
+    ProductFilter::Kind m_exportKind = ProductFilter::ForSale;
     InventoryService m_inventory;
 };

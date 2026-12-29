@@ -8,7 +8,8 @@
 
 struct ProductFilter
 {
-    enum Kind { All, Closed, Prepared };
+    // Closed = cerrados de venta (sin insumos); ForSale = todo lo vendible (cerrados y elaborados).
+    enum Kind { All, Closed, Prepared, Supply, ForSale };
 
     QString text;          // nombre (contiene), codigo (prefijo) o codigo de barras (exacto)
     int categoryId = 0;    // 0 = todas
@@ -42,7 +43,10 @@ public:
     bool setStock(int id, qint64 stockMilli);
     bool setCost(int id, qint64 costCents);
     bool setPrice(int id, qint64 priceCents);
-    int countLowStock();                     // solo productos cerrados
+    bool hasSales(int id);
+    bool setSupplyId(int productId, int supplyId);
+    int countLowStock();                     // solo cerrados de venta
+    int countLowSupplies();                  // solo insumos
 
     QString lastError() const { return m_lastError; }
 

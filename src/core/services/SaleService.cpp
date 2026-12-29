@@ -78,6 +78,15 @@ CheckoutResult SaleService::checkout(const QVector<CartLine> &lines, qint64 disc
     for (const CartLine &l : lines)
         qtyByProduct[l.productId] += l.qtyMilli;
 
+    // Un insumo nunca se vende, lo pida quien lo pida.
+    for (const CartLine &l : lines) {
+        Product product;
+        if (!m_inventory.products().get(l.productId, &product))
+            return fail(tr("Un producto de la venta ya no existe."));
+        if (product.isSupply())
+            return fail(tr("«%1» es un insumo de elaboración: no se vende.").arg(product.name));
+    }
+
     QStringList issues;
     for (auto it = qtyByProduct.constBegin(); it != qtyByProduct.constEnd(); ++it) {
         qint64 stock = 0;

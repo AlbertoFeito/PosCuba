@@ -31,6 +31,14 @@ public:
     // Manual de la edicion Tienda: sin los temas, apartados y atajos propios de PosCuba Mercado.
     static QVector<HelpSection> withoutMarket(const QVector<HelpSection> &sections);
 
+    // Manual segun el usuario. role: "admin", "cashier" u otro (sin sesion).
+    //  - El cajero no ve los temas de administrador; sin sesion solo "inicio" y "sesion".
+    //  - Apartados de administrador dentro de un tema comun (no se ven en pantalla en ningun caso):
+    //      <!-- admin -->  ... lineas ...  <!-- /admin -->     (cada marca sola en su linea)
+    //      una linea (p. ej. fila de tabla) terminada en <!-- solo-admin -->
+    //  - Los enlaces a temas ocultos quedan como texto.
+    static QVector<HelpSection> forRole(const QVector<HelpSection> &sections, const QString &role);
+
     // Minusculas y sin tildes: "Configuración" -> "configuracion".
     static QString fold(const QString &text);
     // Markdown -> texto plano aproximado (para buscar y mostrar fragmentos).

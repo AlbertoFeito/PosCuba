@@ -6,7 +6,7 @@ Solo en **PosCuba Mercado**. La pantalla **Pedidos** (Ctrl+Shift+O) muestra lo q
 
 Al cobrar una venta que lleva al menos un producto de [elaboración](ayuda:elaboracion), el programa crea un pedido. Las ventas de productos cerrados solamente **no** crean pedido.
 
-El número empieza en 1 cada día. Antes de cobrar se elige **Para aquí** o **Para llevar** (F6) y, si hace falta, se escribe una nota para la cocina.
+El número empieza en 1 cada día. Con comida en la cuenta, antes de cobrar se elige **Para aquí** o **Para llevar** (F6) y, si hace falta, se escribe una nota para la cocina.
 
 Al cobrar sale en grande el número: díselo al cliente para que recoja.
 

@@ -28,7 +28,7 @@ Genera `dist\PosCuba\` (Release, sin consola, con `windeployqt`), un `.zip` y, s
 El CI de GitHub publica los dos: `PosCuba-windows-mingw` (carpeta) y `PosCuba-instalador` (Setup.exe).
 Si en una PC vieja la ventana sale en negro, usar `PosCuba (modo compatible).bat` (o el de Mercado).
 
-## Dos ediciones (1.6)
+## Dos ediciones (1.6 en adelante)
 - **PosCuba** (Tienda): solo productos cerrados.
 - **PosCuba Mercado**: además productos de elaboración, con menú, pedidos (para aquí / para llevar), comanda, raciones y mermas.
 

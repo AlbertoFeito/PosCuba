@@ -19,6 +19,8 @@ class MarketController : public QObject
     Q_PROPERTY(QAbstractItemModel *menu READ menu CONSTANT)
     Q_PROPERTY(QVariantList menuCategories READ menuCategories NOTIFY menuChanged)
     Q_PROPERTY(int menuCategory READ menuCategory WRITE setMenuCategory NOTIFY menuCategoryChanged)
+    // "market" (cerrados del menu) o "cafe" (elaboracion): pestanas de Venta. Se recuerda en la sesion.
+    Q_PROPERTY(QString menuArea READ menuArea WRITE setMenuArea NOTIFY menuAreaChanged)
     Q_PROPERTY(QVariantList pendingOrders READ pendingOrders NOTIFY ordersChanged)
     Q_PROPERTY(int pendingCount READ pendingCount NOTIFY ordersChanged)
     Q_PROPERTY(QVariantList deliveredOrders READ deliveredOrders NOTIFY ordersChanged)
@@ -37,6 +39,8 @@ public:
     QVariantList menuCategories() const { return m_menuCategories; }
     int menuCategory() const { return m_menuCategory; }
     void setMenuCategory(int id);
+    QString menuArea() const { return m_menuArea; }
+    void setMenuArea(const QString &area);
     QVariantList pendingOrders() const { return m_pending; }
     int pendingCount() const { return m_pending.size(); }
     QVariantList deliveredOrders() const { return m_delivered; }
@@ -59,10 +63,13 @@ public:
 
 public slots:
     void refresh();
+    // Al entrar otro usuario se vuelve a la pestana Mercado.
+    void resetMenuArea();
 
 signals:
     void menuChanged();
     void menuCategoryChanged();
+    void menuAreaChanged();
     void ordersChanged();
     void portionsChanged();
     void settingsChanged();
@@ -86,6 +93,8 @@ private:
     QVector<MenuItem> m_allMenu;
     QVariantList m_menuCategories;
     int m_menuCategory = 0;
+    QString m_menuArea = QStringLiteral("market");
+    int m_otherCategory = 0;   // categoria de la otra pestana
     QVariantList m_pending;
     QVariantList m_delivered;
     QVariantList m_portions;

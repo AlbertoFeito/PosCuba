@@ -73,13 +73,15 @@ QtObject {
         "usuarios": ["#5eead4", "#0f766e"],
         "respaldos": ["#a3e635", "#47700d"],
         "estado": ["#c3c9d4", "#55606e"],
-        "ayuda": ["#7dd3fc", "#0369a1"]
+        "ayuda": ["#7dd3fc", "#0369a1"],
+        // Insumos de elaboracion (distinto de la comida que se vende)
+        "insumos": ["#d8b36a", "#7a5710"]
     })
     readonly property var sectionIcons: ({
         "venta": "sale", "pedidos": "orders", "elaboracion": "kitchen", "productos": "products",
         "inventario": "inventory", "compras": "purchases", "caja": "cash", "clientes": "customers",
         "gastos": "expenses", "reportes": "reports", "configuracion": "settings", "usuarios": "users",
-        "respaldos": "backups", "estado": "status", "ayuda": "help"
+        "respaldos": "backups", "estado": "status", "ayuda": "help", "insumos": "container"
     })
 
     function section(key) {

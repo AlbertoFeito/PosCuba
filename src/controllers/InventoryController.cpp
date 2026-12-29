@@ -17,6 +17,38 @@ InventoryController::InventoryController(QSqlDatabase db, const Session *session
     m_filter.kind = ProductFilter::Closed;   // las raciones se manejan en Elaboracion
 }
 
+void InventoryController::setMarketEdition(bool market)
+{
+    m_market = market;
+    if (!market)
+        m_filter.kind = ProductFilter::Closed;
+}
+
+QString InventoryController::area() const
+{
+    return m_filter.kind == ProductFilter::Supply ? QStringLiteral("kitchen") : QStringLiteral("sale");
+}
+
+void InventoryController::setArea(const QString &value)
+{
+    const ProductFilter::Kind kind = m_market && value == QLatin1String("kitchen") ? ProductFilter::Supply
+                                                                                   : ProductFilter::Closed;
+    if (m_filter.kind == kind)
+        return;
+    m_filter.kind = kind;
+    m_selectedId = 0;
+    emit filterChanged();
+    reloadProducts();
+    reloadSelection();
+    reloadMovements();
+}
+
+bool InventoryController::editable(int productId)
+{
+    Product p;
+    return m_service.products().get(productId, &p) && !p.isPrepared() && (m_market || !p.isSupply());
+}
+
 void InventoryController::setSearchText(const QString &text)
 {
     if (m_filter.text == text)
@@ -70,7 +102,8 @@ void InventoryController::reloadProducts()
 void InventoryController::reloadSelection()
 {
     Product p;
-    if (m_selectedId > 0 && m_service.products().get(m_selectedId, &p) && !p.isPrepared()) {
+    if (m_selectedId > 0 && m_service.products().get(m_selectedId, &p) && !p.isPrepared()
+        && p.isSupply() == (m_filter.kind == ProductFilter::Supply)) {
         m_selected = {
             {QStringLiteral("id"), p.id},
             {QStringLiteral("code"), p.code},
@@ -84,6 +117,7 @@ void InventoryController::reloadSelection()
             {QStringLiteral("costText"), Money::formatCents(p.costCents)},
             {QStringLiteral("lowStock"), p.isLowStock()},
             {QStringLiteral("active"), p.active},
+            {QStringLiteral("supply"), p.isSupply()},
         };
     } else {
         m_selected.clear();
@@ -98,14 +132,16 @@ void InventoryController::reloadMovements()
         m_movements.setMovements({});
         return;
     }
-    m_movements.setMovements(m_service.history(productId, m_showAll ? 500 : 300));
+    m_movements.setMovements(m_service.history(productId, m_showAll ? 500 : 300, area()));
 }
 
 void InventoryController::reloadLowStockCount()
 {
     const int n = m_service.products().countLowStock();
-    if (n != m_lowStockCount) {
+    const int supplies = m_market ? m_service.products().countLowSupplies() : 0;
+    if (n != m_lowStockCount || supplies != m_lowSupplyCount) {
         m_lowStockCount = n;
+        m_lowSupplyCount = supplies;
         emit lowStockCountChanged();
     }
 }
@@ -118,6 +154,9 @@ QVariantMap InventoryController::registerPurchase(const QVariantMap &form)
     qint64 qty = 0;
     if (!Money::parseMilli(form.value(QStringLiteral("qty")).toString(), &qty) || qty <= 0)
         return result(false, tr("Cantidad no válida (mayor que cero, hasta 3 decimales)."));
+
+    if (!editable(productId))
+        return result(false, tr("Ese producto no admite entradas aquí."));
 
     qint64 cost = -1;
     const QString costText = form.value(QStringLiteral("cost")).toString().trimmed();
@@ -144,6 +183,8 @@ QVariantMap InventoryController::adjust(const QVariantMap &form)
     if (!Money::parseMilli(form.value(QStringLiteral("counted")).toString(), &counted))
         return result(false, tr("Stock contado no válido (0 o más, hasta 3 decimales)."));
 
+    if (!m_market && !editable(productId))
+        return result(false, tr("Ese producto no admite ajustes aquí."));
     QString error;
     if (!m_service.adjustToCounted(productId, counted, form.value(QStringLiteral("reason")).toString(),
                                    form.value(QStringLiteral("note")).toString(),

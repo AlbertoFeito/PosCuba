@@ -216,8 +216,10 @@ ApplicationWindow {
                             visible: window.working && window.market
                             section: "elaboracion"
                             text: qsTr("Elaboración")
-                            tip: qsTr("Raciones de los productos de elaboración: sumar lo que se preparó y anotar lo que se botó.")
+                            tip: qsTr("Raciones preparadas e insumos de la cocina. El número es cuántos insumos quedan en poco.")
                             shortcutText: "Ctrl+Shift+E"
+                            badge: supplyCtrl.lowCount > 0 ? String(supplyCtrl.lowCount) : ""
+                            badgeTone: Theme.warning
                             selected: window.shownPage === window.pageKitchen
                             onClicked: window.go(window.pageKitchen)
                         }

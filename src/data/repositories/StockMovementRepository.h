@@ -13,7 +13,10 @@ public:
 
     int insert(const StockMovement &m);  // id, o -1 si falla
     // productId 0 = todos los productos. Mas recientes primero.
-    QVector<StockMovement> list(int productId, int limit);
+    // Une los dos movimientos de un traslado (moved_with).
+    bool link(int first, int second);
+    // productId 0 = todos; area "" = todas ("sale" | "kitchen").
+    QVector<StockMovement> list(int productId, int limit, const QString &area = QString());
     QString lastError() const { return m_lastError; }
 
 private:

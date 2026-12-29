@@ -4,11 +4,13 @@
 #include <QSqlQuery>
 #include <QVariant>
 
+#include "core/Market.h"
+
 namespace {
 
 const char *kSelect =
     "SELECT p.id, p.code, p.barcode, p.name, p.category_id, c.name, p.cost_cents, "
-    "p.price_cents, p.unit, p.stock_milli, p.min_stock_milli, p.active, p.kind, p.in_menu "
+    "p.price_cents, p.unit, p.stock_milli, p.min_stock_milli, p.active, p.kind, p.in_menu, p.area, p.supply_id "
     "FROM products p LEFT JOIN categories c ON c.id = p.category_id ";
 
 Product readRow(const QSqlQuery &q)
@@ -28,6 +30,10 @@ Product readRow(const QSqlQuery &q)
     p.active = q.value(11).toBool();
     p.kind = q.value(12).toString();
     p.inMenu = q.value(13).toBool();
+    // Unico sitio que traduce kind + area al tipo logico (y de vuelta en kindColumn/areaColumn).
+    if (q.value(14).toString() == QLatin1String("kitchen"))
+        p.kind = ProductKind::supply();
+    p.supplyId = q.value(15).toInt();
     return p;
 }
 
@@ -41,11 +47,20 @@ QString escapeLike(QString s)
 
 QString kindClause(ProductFilter::Kind kind)
 {
-    if (kind == ProductFilter::Closed)
-        return QStringLiteral("AND p.kind = 'closed' ");
-    if (kind == ProductFilter::Prepared)
-        return QStringLiteral("AND p.kind = 'prepared' ");
+    switch (kind) {
+    case ProductFilter::Closed: return QStringLiteral("AND p.kind = 'closed' AND p.area = 'sale' ");
+    case ProductFilter::Prepared: return QStringLiteral("AND p.kind = 'prepared' ");
+    case ProductFilter::Supply: return QStringLiteral("AND p.area = 'kitchen' ");
+    case ProductFilter::ForSale: return QStringLiteral("AND p.area = 'sale' ");
+    case ProductFilter::All: break;
+    }
     return QString();
+}
+
+QString kindColumn(const Product &p) { return p.isSupply() ? ProductKind::closed() : p.kind; }
+QString areaColumn(const Product &p)
+{
+    return p.isSupply() ? QStringLiteral("kitchen") : QStringLiteral("sale");
 }
 
 QVariant nullIfEmpty(const QString &s) { return s.isEmpty() ? QVariant() : QVariant(s); }
@@ -164,8 +179,8 @@ int ProductRepository::insert(const Product &p)
     QSqlQuery q(m_db);
     q.prepare(QStringLiteral(
         "INSERT INTO products (code, barcode, name, category_id, cost_cents, price_cents, "
-        "unit, min_stock_milli, active, kind, in_menu) "
-        "VALUES (:code, :barcode, :name, :cat, :cost, :price, :unit, :min, :active, :kind, :menu)"));
+        "unit, min_stock_milli, active, kind, in_menu, area) "
+        "VALUES (:code, :barcode, :name, :cat, :cost, :price, :unit, :min, :active, :kind, :menu, :area)"));
     q.bindValue(QStringLiteral(":code"), p.code);
     q.bindValue(QStringLiteral(":barcode"), nullIfEmpty(p.barcode));
     q.bindValue(QStringLiteral(":name"), p.name);
@@ -175,7 +190,8 @@ int ProductRepository::insert(const Product &p)
     q.bindValue(QStringLiteral(":unit"), p.unit);
     q.bindValue(QStringLiteral(":min"), p.minStockMilli);
     q.bindValue(QStringLiteral(":active"), p.active ? 1 : 0);
-    q.bindValue(QStringLiteral(":kind"), p.kind);
+    q.bindValue(QStringLiteral(":kind"), kindColumn(p));
+    q.bindValue(QStringLiteral(":area"), areaColumn(p));
     q.bindValue(QStringLiteral(":menu"), p.inMenu ? 1 : 0);
     if (!q.exec()) {
         m_lastError = q.lastError().text();
@@ -190,7 +206,7 @@ bool ProductRepository::update(const Product &p)
     q.prepare(QStringLiteral(
         "UPDATE products SET code = :code, barcode = :barcode, name = :name, category_id = :cat, "
         "cost_cents = :cost, price_cents = :price, unit = :unit, min_stock_milli = :min, "
-        "kind = :kind, in_menu = :menu, "
+        "kind = :kind, in_menu = :menu, area = :area, "
         "updated_at = datetime('now','localtime') WHERE id = :id"));
     q.bindValue(QStringLiteral(":code"), p.code);
     q.bindValue(QStringLiteral(":barcode"), nullIfEmpty(p.barcode));
@@ -200,7 +216,8 @@ bool ProductRepository::update(const Product &p)
     q.bindValue(QStringLiteral(":price"), p.priceCents);
     q.bindValue(QStringLiteral(":unit"), p.unit);
     q.bindValue(QStringLiteral(":min"), p.minStockMilli);
-    q.bindValue(QStringLiteral(":kind"), p.kind);
+    q.bindValue(QStringLiteral(":kind"), kindColumn(p));
+    q.bindValue(QStringLiteral(":area"), areaColumn(p));
     q.bindValue(QStringLiteral(":menu"), p.inMenu ? 1 : 0);
     q.bindValue(QStringLiteral(":id"), p.id);
     if (!q.exec()) {
@@ -292,10 +309,40 @@ bool ProductRepository::setPrice(int id, qint64 priceCents)
     return q.numRowsAffected() == 1;
 }
 
+bool ProductRepository::setSupplyId(int productId, int supplyId)
+{
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral("UPDATE products SET supply_id = :s WHERE id = :id"));
+    q.bindValue(QStringLiteral(":s"), nullIfZero(supplyId));
+    q.bindValue(QStringLiteral(":id"), productId);
+    if (!q.exec()) {
+        m_lastError = q.lastError().text();
+        return false;
+    }
+    return q.numRowsAffected() == 1;
+}
+
+bool ProductRepository::hasSales(int id)
+{
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral("SELECT 1 FROM sale_items WHERE product_id = :id LIMIT 1"));
+    q.bindValue(QStringLiteral(":id"), id);
+    return q.exec() && q.next();
+}
+
+int ProductRepository::countLowSupplies()
+{
+    QSqlQuery q(m_db);
+    if (q.exec(QStringLiteral("SELECT COUNT(*) FROM products WHERE active = 1 AND area = 'kitchen' AND min_stock_milli > 0 "
+                              "AND stock_milli <= min_stock_milli")) && q.next())
+        return q.value(0).toInt();
+    return 0;
+}
+
 int ProductRepository::countLowStock()
 {
     QSqlQuery q(m_db);
-    if (q.exec(QStringLiteral("SELECT COUNT(*) FROM products WHERE active = 1 AND kind = 'closed' AND min_stock_milli > 0 "
+    if (q.exec(QStringLiteral("SELECT COUNT(*) FROM products WHERE active = 1 AND kind = 'closed' AND area = 'sale' AND min_stock_milli > 0 "
                               "AND stock_milli <= min_stock_milli")) && q.next())
         return q.value(0).toInt();
     return 0;

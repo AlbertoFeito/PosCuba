@@ -197,6 +197,9 @@
         <file>qml/screens/UsersScreen.qml</file>
         <file>qml/screens/OrdersScreen.qml</file>
         <file>qml/screens/KitchenScreen.qml</file>
+        <file>qml/screens/SuppliesView.qml</file>
+        <file>qml/screens/SupplyDialog.qml</file>
+        <file>qml/screens/MoveToSupplyDialog.qml</file>
         <file>qml/screens/LeftoversDialog.qml</file>
         <file>qml/screens/MarketPanel.qml</file>
     </qresource>

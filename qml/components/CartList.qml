@@ -72,11 +72,12 @@ Rectangle {
                 height: root.compactRows ? 66 : 46
                 color: ListView.isCurrentItem ? Theme.selected("venta") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
 
+                // Franja coral: linea de cafeteria; verde: linea elegida del mercado.
                 Rectangle {
-                    width: 4
-                    height: parent.height
-                    color: Theme.section("venta")
-                    visible: line.ListView.isCurrentItem
+                    width: model.prepared ? 6 : 4
+                    height: parent.height - (model.prepared ? 2 : 0)
+                    color: Theme.section(model.prepared ? "elaboracion" : "venta")
+                    visible: model.prepared || line.ListView.isCurrentItem
                 }
 
                 MouseArea {
@@ -121,6 +122,12 @@ Rectangle {
                     RowLayout {
                         Layout.fillWidth: true
                         Label { Layout.fillWidth: true; text: model.name; elide: Text.ElideRight; font.pixelSize: Theme.fontSize + 1 }
+                        Badge {
+                            visible: model.prepared
+                            text: qsTr("Cafetería")
+                            tone: Theme.section("elaboracion")
+                            implicitHeight: 18
+                        }
                         Label { text: model.totalText; font.bold: true; font.pixelSize: Theme.fontSize + 1 }
                     }
                     RowLayout {

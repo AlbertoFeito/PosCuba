@@ -25,6 +25,7 @@
 #include "controllers/RefundController.h"
 #include "controllers/ReportController.h"
 #include "controllers/SaleController.h"
+#include "controllers/SupplyController.h"
 #include "controllers/TicketController.h"
 #include "controllers/TransfermovilController.h"
 #include "controllers/UserController.h"
@@ -91,6 +92,8 @@ int main(int argc, char *argv[])
     CurrencyController currencyController(Database::connection(), controller.session());
     HelpController helpController(Database::connection());
     helpController.setMarketEdition(market);
+    helpController.setSession(controller.session());
+    QObject::connect(&controller, &AppController::sessionChanged, &helpController, &HelpController::sessionChanged);
     CatalogController catalogController(Database::connection(), controller.session());
     QObject::connect(&catalogController, &CatalogController::catalogChanged, &app, [&]() {
         productController.reloadCategories();
@@ -136,6 +139,27 @@ int main(int argc, char *argv[])
     productController.setMarketEdition(market);
     catalogController.setMarketEdition(market);
     saleController.setMarketEdition(market);
+    inventoryController.setMarketEdition(market);
+    purchaseController.setMarketEdition(market);
+    reportController.setMarketEdition(market);
+
+    // Insumos: se releen con compras, inventario, catalogo y sesion; al moverlos se relee el resto.
+    SupplyController supplyController(Database::connection(), controller.session());
+    supplyController.setMarketEdition(market);
+    QObject::connect(&purchaseController, &PurchaseController::stockChanged, &supplyController, &SupplyController::refresh);
+    QObject::connect(&inventoryController, &InventoryController::stockChanged, &supplyController, &SupplyController::refresh);
+    QObject::connect(&productController, &ProductController::productsChanged, &supplyController, &SupplyController::refresh);
+    QObject::connect(&catalogController, &CatalogController::catalogChanged, &supplyController, &SupplyController::refresh);
+    QObject::connect(&saleController, &SaleController::saleCompleted, &supplyController, &SupplyController::refresh);
+    QObject::connect(&controller, &AppController::sessionChanged, &supplyController, &SupplyController::refresh);
+    QObject::connect(&controller, &AppController::sessionChanged, &marketController, &MarketController::resetMenuArea);
+    QObject::connect(&supplyController, &SupplyController::stockChanged, &app, [&]() {
+        inventoryController.reload();
+        productController.reload();
+        saleController.refreshResults();
+        marketController.refresh();
+        reportController.refresh();
+    });
     // Menu, pedidos y raciones se releen con cualquier cambio de ventas, productos, stock o sesion.
     QObject::connect(&saleController, &SaleController::saleCompleted, &marketController, &MarketController::refresh);
     QObject::connect(&refundController, &RefundController::refunded, &marketController, &MarketController::refresh);
@@ -165,6 +189,7 @@ int main(int argc, char *argv[])
         ticketController.reloadSettings();
         transfermovilController.reload();
         marketController.refresh();
+        supplyController.refresh();
         backupController.autoBackupIfDue();
     }
     QObject::connect(&cashController, &CashController::sessionClosed, &backupController, &BackupController::autoBackupNow);
@@ -183,6 +208,7 @@ int main(int argc, char *argv[])
         currencyController.refresh();
         helpController.reloadSettings();
         marketController.refresh();
+        supplyController.refresh();
         controller.reloadAfterRestore();
     });
     QObject::connect(&cashController, &CashController::sessionOpenedOrClosed,
@@ -219,6 +245,7 @@ int main(int argc, char *argv[])
     ctx->setContextProperty(QStringLiteral("expenseCtrl"), &expenseController);
     ctx->setContextProperty(QStringLiteral("purchaseCtrl"), &purchaseController);
     ctx->setContextProperty(QStringLiteral("marketCtrl"), &marketController);
+    ctx->setContextProperty(QStringLiteral("supplyCtrl"), &supplyController);
     engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
     if (engine.rootObjects().isEmpty())
         return -1;

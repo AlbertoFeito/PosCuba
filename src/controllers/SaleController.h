@@ -38,7 +38,7 @@ public:
     SaleController(QSqlDatabase db, const Session *session, QObject *parent = nullptr);
 
     // La edicion Tienda no vende productos de elaboracion.
-    void setMarketEdition(bool market) { m_kind = market ? ProductFilter::All : ProductFilter::Closed; }
+    void setMarketEdition(bool market) { m_kind = market ? ProductFilter::ForSale : ProductFilter::Closed; }
 
     QString service() const { return m_service; }
     void setService(const QString &service);
@@ -117,7 +117,7 @@ private:
     bool m_hasOpenSession = false;
     QVariantList m_currencies;
     QString m_baseCurrency;
-    ProductFilter::Kind m_kind = ProductFilter::All;
+    ProductFilter::Kind m_kind = ProductFilter::ForSale;
     QString m_service = ServiceType::here();
     QString m_orderNote;
 };

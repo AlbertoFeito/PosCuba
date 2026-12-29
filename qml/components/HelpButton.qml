@@ -34,5 +34,6 @@ Button {
         border.color: control.hovered ? Theme.section("ayuda") : Theme.borderStrong
     }
 
-    HelpTip { text: qsTr("Manual: %1 (F1)").arg(help.title(control.topic)) }
+    // help.sections en la expresion: el titulo se relee cuando cambia el usuario.
+    HelpTip { text: qsTr("Manual: %1 (F1)").arg(help.sections.length ? help.title(control.topic) : "") }
 }

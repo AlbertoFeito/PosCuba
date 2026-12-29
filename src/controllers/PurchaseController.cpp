@@ -282,7 +282,7 @@ QVariantList PurchaseController::pickSuppliers(const QString &text)
     return out;
 }
 
-QVariantList PurchaseController::searchProducts(const QString &text)
+QVariantList PurchaseController::searchProducts(const QString &text, const QString &destination)
 {
     QVariantList out;
     if (!isAdmin())
@@ -290,10 +290,12 @@ QVariantList PurchaseController::searchProducts(const QString &text)
     ProductFilter f;
     f.text = text;
     f.limit = 30;
-    f.kind = ProductFilter::Closed;
+    const bool kitchen = m_market && destination == QLatin1String("kitchen");
+    f.kind = kitchen ? ProductFilter::Supply : ProductFilter::Closed;
     QVector<Product> found = m_products.find(f);
     Product exact;
-    if (m_products.getByBarcode(text.trimmed(), &exact) && exact.active && !exact.isPrepared()) {
+    if (m_products.getByBarcode(text.trimmed(), &exact) && exact.active
+        && (kitchen ? exact.isSupply() : exact.isClosed())) {
         for (int i = found.size() - 1; i >= 0; --i) {
             if (found.at(i).id == exact.id)
                 found.remove(i);
@@ -310,6 +312,7 @@ QVariantList PurchaseController::searchProducts(const QString &text)
             {QStringLiteral("unit"), p.unit},
             {QStringLiteral("costText"), Money::formatCents(p.costCents)},
             {QStringLiteral("stockText"), stockText(p.stockMilli)},
+            {QStringLiteral("supply"), p.isSupply()},
         });
     }
     return out;
@@ -356,6 +359,9 @@ QVariantMap PurchaseController::savePurchase(const QVariantMap &form)
         PurchaseLine l;
         if (!parseLine(items.at(i).toMap(), &l))
             return result(false, tr("Línea %1: cantidad o costo no válido.").arg(i + 1));
+        Product product;
+        if (!m_market && m_products.get(l.productId, &product) && product.isSupply())
+            return result(false, tr("Línea %1: los insumos solo se compran en PosCuba Mercado.").arg(i + 1));
         d.lines.append(l);
     }
     const QString paid = form.value(QStringLiteral("paid")).toString().trimmed();
@@ -392,6 +398,7 @@ QVariantMap PurchaseController::purchase(int id)
         items.append(QVariantMap{
             {QStringLiteral("name"), i.name},
             {QStringLiteral("unit"), i.unit},
+            {QStringLiteral("supply"), i.supply},
             {QStringLiteral("qtyText"), Money::formatMilli(i.qtyMilli)},
             {QStringLiteral("costText"), Money::formatCents(i.costCents)},
             {QStringLiteral("totalText"), Money::formatCents(i.lineTotalCents)},

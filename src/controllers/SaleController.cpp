@@ -114,7 +114,8 @@ QVariantMap SaleController::addProduct(int productId, const QString &qtyText)
     if (!Money::parseMilli(qtyText, &qty))
         return addResult(false, -1, tr("Cantidad no válida."));
     Product p;
-    if (!m_productsRepo.get(productId, &p) || !p.active || (m_kind == ProductFilter::Closed && p.isPrepared()))
+    if (!m_productsRepo.get(productId, &p) || !p.active || p.isSupply()
+        || (m_kind == ProductFilter::Closed && p.isPrepared()))
         return addResult(false, -1, tr("El producto no está disponible."));
     return addLine(p, qty);
 }
@@ -145,7 +146,7 @@ QString SaleController::qtyTextAt(int row) const
 void SaleController::removeLine(int row)
 {
     m_cart.remove(row);
-    if (m_cart.count() == 0)
+    if (!hasPrepared())   // sin comida no hay pedido: se olvida el servicio y la nota
         resetOrder();
     if (m_cart.count() == 0 && m_discountValue != 0) {
         m_discountValue = 0;

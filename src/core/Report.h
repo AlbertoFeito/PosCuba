@@ -7,6 +7,15 @@
 
 enum class ReportGroup { Day, Week, Month };
 enum class TopOrder { Quantity, Revenue, Profit };
+enum class TopArea { All, Market, Cafe };
+
+// Ventas de un area (mercado o cafeteria), ya restados descuentos y devoluciones.
+struct AreaTotals
+{
+    qint64 total = 0;
+    qint64 cost = 0;
+    qint64 profit = 0;
+};
 
 struct PeriodRow
 {
@@ -51,6 +60,9 @@ struct ReportSummary
     int refundsCount = 0;
     qint64 averageTicket = 0;
     int marginPercent = 0;  // ganancia / total
+    AreaTotals market;      // market + cafe = total, costo y ganancia exactos
+    AreaTotals cafe;
+    qint64 suppliesUsed = 0;    // insumos que salieron para la cocina, a costo (netos de devueltos)
 };
 
 struct SaleReportRow

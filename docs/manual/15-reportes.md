@@ -26,6 +26,15 @@ La venta a crédito cuenta en el total y en la ganancia **el día que se vende**
 
 La **ganancia** usa el costo que tenía cada producto **en el momento de la venta**. Si un producto no tiene costo, toda su venta cuenta como ganancia: carga los costos para que este número sea real.
 
+## En PosCuba Mercado: mercado, cafetería e insumos
+
+Debajo del resumen:
+
+- **Mercado** y **Cafetería**: lo vendido y la ganancia de cada uno, ya restados descuentos y devoluciones. Las dos sumadas dan el total. El descuento de una venta se reparte según el importe de cada línea.
+- **Control de insumos**: cuánto salió para la cocina (a costo, menos lo devuelto) frente al costo aproximado de lo vendido y botado en cafetería, y la diferencia. Es **aproximado** (no hay recetas) y sirve para detectar descuidos. **No se resta otra vez** de la ganancia: el costo de la comida ya está en lo vendido.
+
+En *Más vendidos* se puede elegir **Todo**, **Mercado** o **Cafetería**.
+
 ## Ventas por período
 
 El gráfico de barras muestra el total por **Día**, **Semana** o **Mes** (botones a la derecha). Deja el mouse sobre una barra para ver el total, la cantidad de ventas y la ganancia de ese período.

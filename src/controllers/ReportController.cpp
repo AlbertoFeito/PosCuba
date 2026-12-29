@@ -117,6 +117,21 @@ void ReportController::setTopOrder(const QString &key)
     refresh();
 }
 
+void ReportController::setTopArea(const QString &key)
+{
+    if (!key.isEmpty() && key != QLatin1String("market") && key != QLatin1String("cafe"))
+        return;
+    m_topArea = key;
+    refresh();
+}
+
+TopArea ReportController::area() const
+{
+    if (!m_market || m_topArea.isEmpty())
+        return TopArea::All;
+    return m_topArea == QLatin1String("cafe") ? TopArea::Cafe : TopArea::Market;
+}
+
 void ReportController::setCsvFormat(const QString &key)
 {
     m_csvFormat = key == QLatin1String("std") ? QStringLiteral("std") : QStringLiteral("es");
@@ -168,6 +183,34 @@ void ReportController::refresh()
         {QStringLiteral("netNegative"), s.netProfit < 0},
         {QStringLiteral("days"), int(days)},
     };
+    if (m_market) {
+        const qint64 consumed = s.cafe.cost + s.wasteCost;
+        const qint64 difference = s.suppliesUsed - consumed;
+        const QString used = Money::formatCents(s.suppliesUsed);
+        const QString spent = Money::formatCents(consumed);
+        QString sentence;
+        if (s.suppliesUsed == 0 && consumed == 0)
+            sentence = tr("Sin salidas de insumos ni ventas de cafetería.");
+        else if (difference == 0)
+            sentence = tr("Salieron insumos por %1; lo vendido y botado cuesta aprox. %2: cuadra.").arg(used, spent);
+        else
+            sentence = (difference > 0
+                            ? tr("Salieron insumos por %1; lo vendido y botado cuesta aprox. %2: %3 de más.")
+                            : tr("Salieron insumos por %1; lo vendido y botado cuesta aprox. %2: %3 de menos."))
+                           .arg(used, spent, Money::formatCents(qAbs(difference)));
+        m_summary.insert(QStringLiteral("hasAreas"), true);
+        m_summary.insert(QStringLiteral("marketTotalText"), Money::formatCents(s.market.total));
+        m_summary.insert(QStringLiteral("marketCostText"), Money::formatCents(s.market.cost));
+        m_summary.insert(QStringLiteral("marketProfitText"), Money::formatCents(s.market.profit));
+        m_summary.insert(QStringLiteral("cafeTotalText"), Money::formatCents(s.cafe.total));
+        m_summary.insert(QStringLiteral("cafeCostText"), Money::formatCents(s.cafe.cost));
+        m_summary.insert(QStringLiteral("cafeProfitText"), Money::formatCents(s.cafe.profit));
+        m_summary.insert(QStringLiteral("suppliesText"), used);
+        m_summary.insert(QStringLiteral("consumedText"), spent);
+        m_summary.insert(QStringLiteral("differenceText"), Money::formatCents(qAbs(difference)));
+        m_summary.insert(QStringLiteral("differenceMore"), difference > 0);
+        m_summary.insert(QStringLiteral("controlText"), sentence);
+    }
 
     m_periods.clear();
     m_maxPeriodTotal = 0;
@@ -185,7 +228,7 @@ void ReportController::refresh()
     }
 
     m_products.clear();
-    for (const ProductRow &r : m_service.topProducts(m_from, m_to, order(), 50)) {
+    for (const ProductRow &r : m_service.topProducts(m_from, m_to, order(), 50, area())) {
         m_products.append(QVariantMap{
             {QStringLiteral("name"), r.name},
             {QStringLiteral("qtyText"), Money::formatMilli(r.qtyMilli)},
@@ -236,7 +279,7 @@ QVariantMap ReportController::exportProducts()
         return result(false, tr("Solo un administrador puede hacer esto."));
     const CsvWriter csv(m_csvFormat == QLatin1String("std") ? CsvWriter::Standard : CsvWriter::Spanish);
     QVector<QStringList> rows;
-    for (const ProductRow &r : m_service.topProducts(m_from, m_to, order(), 100000)) {
+    for (const ProductRow &r : m_service.topProducts(m_from, m_to, order(), 100000, area())) {
         rows.append({r.name, csv.number(Money::formatMilli(r.qtyMilli)), r.unit,
                      csv.number(Money::formatCents(r.revenue)), csv.number(Money::formatCents(r.cost)),
                      csv.number(Money::formatCents(r.profit))});

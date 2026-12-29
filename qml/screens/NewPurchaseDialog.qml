@@ -19,6 +19,8 @@ AppDialog {
     property var totals: ({ "valid": true, "total": 0, "totalText": "0.00" })
     property string errorText: ""
     property var savedInfo: ({})
+    readonly property bool market: app.marketEdition === true
+    property string destination: "sale"  // "sale" para vender | "kitchen" para elaborar
     readonly property real paidCents: payField.text.trim() === "" ? 0 : fmt.parseMoney(payField.text)
     signal saved()
 
@@ -31,6 +33,7 @@ AppDialog {
         dateField.text = Qt.formatDate(new Date(), "dd/MM/yyyy")
         noteField.text = ""
         lines.clear()
+        destination = "sale"
         productField.text = ""
         productResults = []
         payField.text = ""
@@ -87,7 +90,7 @@ AppDialog {
 
     function showProducts(text) {
         productQuery = text
-        productResults = text === "" ? [] : purchaseCtrl.searchProducts(text)
+        productResults = text === "" ? [] : purchaseCtrl.searchProducts(text, destination)
         productList.currentIndex = Math.max(0, codeMatch(text))
     }
 
@@ -110,7 +113,9 @@ AppDialog {
         }
         showProducts(text)
         if (productResults.length === 0) {
-            errorText = qsTr("No se encontró «%1». Créalo primero en Productos.").arg(text)
+            errorText = destination === "kitchen"
+                    ? qsTr("No hay ningún insumo «%1». Créalo con «Nuevo insumo».").arg(text)
+                    : qsTr("No se encontró «%1». Créalo primero en Productos.").arg(text)
             productField.selectAll()
             return
         }
@@ -138,13 +143,35 @@ AppDialog {
             lines.append({
                 "productId": p.id, "code": String(p.code), "name": p.name, "unit": p.unit,
                 "stockText": p.stockText, "currentCost": p.costText,
-                "qty": "1", "cost": p.costText, "updateCost": true,
+                "qty": "1", "cost": p.costText, "updateCost": true, "supply": p.supply === true,
                 "lineText": "", "lineOk": true
             })
             row = lines.count - 1
             recalc()
         }
         focusLine(row)
+    }
+
+    function setDestination(value) {
+        destination = value
+        errorText = ""
+        productResults = []
+        focusProductSearch()
+        if (productField.text.trim() !== "")
+            showProducts(productField.text.trim())
+    }
+
+    function addNewSupply(productId) {
+        var p = productCtrl.get(productId)
+        if (!p.id)
+            return
+        var found = purchaseCtrl.searchProducts(p.code, "kitchen")
+        for (var i = 0; i < found.length; ++i) {
+            if (found[i].id === productId) {
+                addProduct(found[i])
+                return
+            }
+        }
     }
 
     function focusLine(row) {
@@ -208,6 +235,7 @@ AppDialog {
     }
 
     readonly property bool shortcutsActive: visible && !supplierDialog.visible && !confirmDiscard.visible
+                                            && !supplyDialog.visible
 
     title: qsTr("Nueva compra")
     modal: true
@@ -344,6 +372,35 @@ AppDialog {
             font.pixelSize: Theme.fontSmall
         }
 
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+
+            AppButton {
+                visible: dlg.market
+                implicitHeight: 44
+                keepIcon: true
+                iconName: "sale"
+                text: qsTr("Para vender")
+                tone: Theme.section("venta")
+                kind: dlg.destination === "sale" ? "primary" : "secondary"
+                focusPolicy: Qt.NoFocus
+                onClicked: dlg.setDestination("sale")
+                HelpTip { text: qsTr("El buscador muestra los productos que se venden.") }
+            }
+            AppButton {
+                visible: dlg.market
+                implicitHeight: 44
+                keepIcon: true
+                iconName: "container"
+                text: qsTr("Para elaborar")
+                tone: Theme.section("insumos")
+                kind: dlg.destination === "kitchen" ? "primary" : "secondary"
+                focusPolicy: Qt.NoFocus
+                onClicked: dlg.setDestination("kitchen")
+                HelpTip { text: qsTr("El buscador muestra los insumos de la cocina. Van a su propia existencia.") }
+            }
+
         AppTextField {
             tone: Theme.section("compras")
             id: productField
@@ -395,6 +452,19 @@ AppDialog {
                         }
                     }
                 }
+            }
+        }
+
+            AppButton {
+                visible: dlg.market && dlg.destination === "kitchen"
+                implicitHeight: 44
+                tone: Theme.section("insumos")
+                iconName: "add"
+                keepIcon: true
+                text: qsTr("Nuevo insumo")
+                focusPolicy: Qt.NoFocus
+                onClicked: supplyDialog.openNew()
+                HelpTip { text: qsTr("Crea un insumo y lo añade a esta compra.") }
             }
         }
 
@@ -459,7 +529,22 @@ AppDialog {
                             Column {
                                 width: linesView.nameWidth
                                 anchors.verticalCenter: parent.verticalCenter
-                                Label { width: parent.width; text: model.name; elide: Text.ElideRight }
+                                Row {
+                                    width: parent.width
+                                    spacing: 6
+                                    Badge {
+                                        id: areaBadge
+                                        visible: dlg.market
+                                        text: model.supply ? qsTr("Para elaborar") : qsTr("Para vender")
+                                        tone: Theme.section(model.supply ? "insumos" : "venta")
+                                        implicitHeight: 18
+                                    }
+                                    Label {
+                                        width: parent.width - (areaBadge.visible ? areaBadge.width + 6 : 0)
+                                        text: model.name
+                                        elide: Text.ElideRight
+                                    }
+                                }
                                 Label {
                                     width: parent.width
                                     text: qsTr("%1 · stock %2 %3 · costo actual %4").arg(model.code).arg(model.stockText).arg(model.unit).arg(model.currentCost)
@@ -636,6 +721,13 @@ AppDialog {
             AppButton { tone: Theme.section("compras"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.requestClose() }
             PrimaryButton { tone: Theme.section("compras"); iconName: "save"; text: qsTr("Guardar compra (Ctrl+S)"); onClicked: dlg.save() }
         }
+    }
+
+    SupplyDialog {
+        id: supplyDialog
+        helpTopic: "compras"
+        onSaved: dlg.addNewSupply(supplyDialog.savedId)
+        onClosed: if (lines.count === 0) dlg.focusProductSearch()
     }
 
     SupplierDialog {

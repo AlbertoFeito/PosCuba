@@ -34,7 +34,13 @@ bool ProductService::save(Product &p, QString *error)
 
     if (p.id != 0) {
         Product old;
-        if (m_products.get(p.id, &old) && old.kind != p.kind && old.stockMilli != 0) {
+        const bool found = m_products.get(p.id, &old);
+        if (found && old.kind != p.kind && p.isSupply() && m_products.hasSales(p.id)) {
+            setErr(error, tr("«%1» ya tiene ventas: no puede pasar a insumo. Crea el insumo como otro producto.")
+                              .arg(old.name));
+            return false;
+        }
+        if (found && old.kind != p.kind && old.stockMilli != 0) {
             setErr(error, tr("No se puede cambiar el tipo de «%1» mientras tenga existencias (%2). "
                              "Déjalo en cero primero.")
                               .arg(old.name, (old.stockMilli < 0 ? QStringLiteral("-") : QString())

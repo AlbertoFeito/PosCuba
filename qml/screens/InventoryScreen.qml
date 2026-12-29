@@ -8,8 +8,22 @@ Item {
     id: root
 
     readonly property bool interactive: visible && !purchaseDialog.visible && !adjustDialog.visible
-                                        && !priceHistoryDialog.visible
+                                        && !priceHistoryDialog.visible && !moveDialog.visible
     readonly property bool hasSelection: inventoryCtrl.selectedProduct.id !== undefined
+    readonly property bool market: app.marketEdition === true
+    readonly property bool supplies: inventoryCtrl.area === "kitchen"
+
+    function showArea(area) {
+        inventoryCtrl.area = area
+        list.currentIndex = -1
+        list.currentIndex = list.count > 0 ? 0 : -1
+        root.syncSelection()
+    }
+
+    function openMove() {
+        if (root.market && !root.supplies && hasSelection && inventoryCtrl.selectedProduct.stockMilli > 0)
+            moveDialog.openFor(inventoryCtrl.selectedProduct.id)
+    }
 
     function notify(message, isError) {
         var w = ApplicationWindow.window
@@ -89,6 +103,36 @@ Item {
                 HelpButton { topic: "inventario" }
             }
 
+            RowLayout {
+                visible: root.market
+                Layout.fillWidth: true
+                spacing: Theme.sp2
+                AppButton {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 100
+                    keepIcon: true
+                    iconName: "sale"
+                    text: inventoryCtrl.lowStockCount > 0 ? qsTr("Mercado · %1 en poco").arg(inventoryCtrl.lowStockCount) : qsTr("Mercado")
+                    tone: Theme.section("venta")
+                    kind: root.supplies ? "secondary" : "primary"
+                    focusPolicy: Qt.NoFocus
+                    onClicked: root.showArea("sale")
+                    HelpTip { text: qsTr("Existencias de lo que se vende cerrado.") }
+                }
+                AppButton {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 100
+                    keepIcon: true
+                    iconName: "container"
+                    text: inventoryCtrl.lowSupplyCount > 0 ? qsTr("Insumos · %1 en poco").arg(inventoryCtrl.lowSupplyCount) : qsTr("Insumos")
+                    tone: Theme.section("insumos")
+                    kind: root.supplies ? "primary" : "secondary"
+                    focusPolicy: Qt.NoFocus
+                    onClicked: root.showArea("kitchen")
+                    HelpTip { text: qsTr("Existencias de lo que se usa para elaborar. Van aparte de las del mercado.") }
+                }
+            }
+
             AppTextField {
                 tone: Theme.section("inventario")
                 id: searchField
@@ -111,8 +155,8 @@ Item {
 
             AppCheckBox {
                 tone: Theme.section("inventario")
-                text: inventoryCtrl.lowStockCount > 0 ? qsTr("Solo stock bajo (%1)").arg(inventoryCtrl.lowStockCount)
-                                                      : qsTr("Solo stock bajo")
+                readonly property int lows: root.supplies ? inventoryCtrl.lowSupplyCount : inventoryCtrl.lowStockCount
+                text: lows > 0 ? qsTr("Solo stock bajo (%1)").arg(lows) : qsTr("Solo stock bajo")
                 focusPolicy: Qt.NoFocus
                 checked: inventoryCtrl.lowStockOnly
                 onToggled: {
@@ -307,6 +351,17 @@ Item {
                         visible: root.hasSelection
                         Layout.fillWidth: true
                         spacing: 8
+                        AppButton {
+                            visible: root.market && !root.supplies
+                            tone: Theme.section("insumos")
+                            iconName: "kitchen"
+                            keepIcon: true
+                            text: qsTr("Pasar a elaboración")
+                            enabled: root.hasSelection && inventoryCtrl.selectedProduct.stockMilli > 0
+                            focusPolicy: Qt.NoFocus
+                            onClicked: root.openMove()
+                            HelpTip { text: qsTr("Baja del mercado y entra como insumo para la cocina.") }
+                        }
                         PrimaryButton { tone: Theme.section("inventario"); text: qsTr("Entrada (F5)"); focusPolicy: Qt.NoFocus; onClicked: root.openPurchase(); HelpTip { text: qsTr("Registra mercancía que llega: suma al stock y puede actualizar el costo.") } }
                         AppButton { tone: Theme.section("inventario"); text: qsTr("Ajuste (F6)"); focusPolicy: Qt.NoFocus; onClicked: root.openAdjust(); HelpTip { text: qsTr("Corrige el stock con la cantidad real contada (merma, rotura, conteo físico…).") } }
                         AppButton { tone: Theme.section("inventario"); text: qsTr("Precios de compra"); focusPolicy: Qt.NoFocus; onClicked: priceHistoryDialog.openFor(inventoryCtrl.selectedProduct.id, inventoryCtrl.selectedProduct.name); HelpTip { text: qsTr("A cómo se ha comprado este producto, a quién y cuánto cambió el costo.") } }
@@ -436,6 +491,15 @@ Item {
         onDone: {
             root.restoreSelection(purchaseDialog.product.id)
             root.notify(qsTr("Entrada registrada."), false)
+        }
+        onClosed: list.forceActiveFocus()
+    }
+
+    MoveToSupplyDialog {
+        id: moveDialog
+        onDone: {
+            root.restoreSelection(inventoryCtrl.selectedProductId)
+            root.notify(lastSummary, false)
         }
         onClosed: list.forceActiveFocus()
     }

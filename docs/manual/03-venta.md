@@ -52,15 +52,21 @@ Al terminar, el carrito queda vacío y en el centro se muestra el número de la 
 
 ## En PosCuba Mercado
 
-A la izquierda, debajo del buscador, están las **categorías** y los **botones del menú**: toca uno para agregarlo. El botón muestra el precio y, en elaboración, cuántas raciones quedan (amarillo si quedan pocas, *Agotado* si no hay).
+Debajo del buscador hay dos pestañas grandes: **Mercado** (productos cerrados) y **Cafetería** (lo que se elabora aquí). **F5** cambia de una a otra. Cada una tiene sus **categorías** y sus **botones**: toca uno para agregarlo. El buscador y el lector encuentran los de las dos, y todo va a **una sola cuenta** con un solo cobro.
 
-A la derecha, el pedido:
+En Cafetería, el botón muestra cuántas raciones quedan (amarillo si quedan pocas, *Agotado* si no hay). En el carrito, las líneas de comida llevan una franja coral y la etiqueta **Cafetería**.
+
+**Solo cuando hay comida en la cuenta** aparecen:
 
 - **Para aquí** o **Para llevar** (F6).
-- **Nota para cocina**, cuando hay productos de elaboración.
+- **Nota para cocina**.
 - **Envase**: agrega el envase configurado y lo cobra.
 
-Al cobrar sale en grande el número del [pedido](ayuda:pedidos) y el vuelto. El cliente paga antes; si quiere algo más, es otra venta.
+Al quitar la última línea de comida desaparecen. Una venta solo de mercado no tiene pedido.
+
+Al cobrar una cuenta con comida sale en grande el número del [pedido](ayuda:pedidos) y el vuelto. El cliente paga antes; si quiere algo más, es otra venta.
+
+Los [insumos](ayuda:elaboracion) no se venden: no aparecen en el buscador.
 
 ## Atajos de esta pantalla
 
@@ -73,7 +79,8 @@ Al cobrar sale en grande el número del [pedido](ayuda:pedidos) y el vuelto. El 
 | Supr | Quitar la línea elegida |
 | F7 | Descuento |
 | F4 | Cobrar |
-| F6 | Para aquí / para llevar (Mercado) |
+| F5 | Pestaña Mercado / Cafetería (Mercado) |
+| F6 | Para aquí / para llevar, con comida en la cuenta (Mercado) |
 | F10 | Ventas recientes: reimprimir, devolver o anular |
 | F8 | Abrir caja (si está cerrada) |
 | Esc | Limpiar el buscador o cancelar la venta |

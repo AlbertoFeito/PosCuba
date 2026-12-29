@@ -20,7 +20,7 @@ public:
     // La edicion Tienda deja fuera la elaboracion al cambiar precios y exportar.
     void setMarketEdition(bool market)
     {
-        const ProductFilter::Kind kind = market ? ProductFilter::All : ProductFilter::Closed;
+        const ProductFilter::Kind kind = market ? ProductFilter::ForSale : ProductFilter::Closed;
         m_pricing.setKind(kind);
         m_import.setExportKind(kind);
     }

@@ -267,6 +267,12 @@ ImportPlan ProductImportService::plan(const QString &csvText, bool updateStock)
         if (p.isPrepared())
             p.unit = QStringLiteral("u");
 
+        // Importar no convierte ni modifica insumos; la Tienda tampoco los de elaboracion.
+        if (found && existing.isSupply())
+            fail(tr("«%1» es un insumo de elaboración: no se cambia al importar.").arg(existing.name));
+        else if (found && existing.isPrepared() && m_exportKind == ProductFilter::Closed)
+            fail(tr("«%1» es de elaboración: solo se cambia en PosCuba Mercado.").arg(existing.name));
+
         if (ir.status == ImportRow::Error && !ir.error.isEmpty()) {
             ir.product = p;
             plan.rows.append(ir);

@@ -17,9 +17,13 @@ struct Product
     qint64 stockMilli = 0;    // solo lectura aqui; lo cambia Inventario
     qint64 minStockMilli = 0;
     bool active = true;
-    QString kind = QStringLiteral("closed");   // ProductKind: "closed" | "prepared"
+    QString kind = QStringLiteral("closed");   // ProductKind: "closed" | "prepared" | "supply"
     bool inMenu = false;      // sale en los botones del menu
 
+    int supplyId = 0;         // insumo al que se pasa (solo lectura aqui)
+
+    bool isSupply() const { return kind == QLatin1String("supply"); }
+    bool isClosed() const { return kind == QLatin1String("closed"); }   // cerrado de venta
     bool isPrepared() const { return kind == QLatin1String("prepared"); }
     bool isLowStock() const { return minStockMilli > 0 && stockMilli <= minStockMilli; }
 };

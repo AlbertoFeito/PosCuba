@@ -29,6 +29,7 @@ Si la ventana sale en negro o parpadea (pasa en PCs viejas), usa **PosCuba (modo
 
 Se puede instalar **PosCuba** (tienda), **PosCuba Mercado** (con comida preparada) o las dos. Comparten los datos. Ver [PosCuba y PosCuba Mercado](ayuda:ediciones).
 
+<!-- admin -->
 ## La primera vez
 
 Al abrir el programa por primera vez te pide crear el **PIN del Administrador** (de 4 a 8 dígitos). Ese usuario puede hacer todo: no olvides el PIN. Ver [Inicio de sesión y PIN](ayuda:sesion).
@@ -41,6 +42,7 @@ Después, en este orden:
 4. **Productos** (Ctrl+2): crea el catálogo con precios y costos, a mano o desde un Excel. Ver [Productos](ayuda:productos) e [Importar productos](ayuda:importar).
 5. **Inventario** (Ctrl+3): registra la mercancía que tienes con una **entrada** por producto. Ver [Inventario](ayuda:inventario).
 6. **Respaldos** (Ctrl+8): haz un primer respaldo en una memoria USB. Ver [Respaldos](ayuda:respaldos).
+<!-- /admin -->
 
 ## El día a día
 
@@ -49,8 +51,8 @@ Después, en este orden:
 3. **Vende** (Ctrl+1): escanea o escribe el código, cobra con F4. Ver [Vender](ayuda:venta) y [Cobrar](ayuda:cobro). Si el cliente se lleva fiado, F9 en el cobro: ver [Clientes y fiado](ayuda:clientes).
 4. Si sale o entra dinero que no es una venta (un depósito, cambio adicional), regístralo en **Caja** como retiro o ingreso.
 5. Al terminar, **cierra la caja** (F9): cuenta el dinero y el programa te dice si sobra o falta.
-6. Cuando llega mercancía, el administrador registra la **compra** en [Compras](ayuda:compras) (o una entrada rápida en Inventario).
-7. El administrador anota los **gastos** del negocio (alquiler, electricidad…) en Gastos para ver la **ganancia neta** en Reportes. Ver [Gastos](ayuda:gastos).
+6. Cuando llega mercancía, el administrador registra la **compra** en [Compras](ayuda:compras) (o una entrada rápida en Inventario). <!-- solo-admin -->
+7. El administrador anota los **gastos** del negocio (alquiler, electricidad…) en Gastos para ver la **ganancia neta** en Reportes. Ver [Gastos](ayuda:gastos). <!-- solo-admin -->
 
 ## La pantalla
 

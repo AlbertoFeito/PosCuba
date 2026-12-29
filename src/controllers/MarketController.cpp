@@ -68,7 +68,12 @@ void MarketController::refresh()
 
 void MarketController::reloadMenu()
 {
-    m_allMenu = m_service.menu(m_market);
+    m_allMenu.clear();
+    const bool cafe = m_menuArea == QLatin1String("cafe");
+    for (const MenuItem &m : m_service.menu(m_market)) {
+        if (m.prepared == cafe)
+            m_allMenu.append(m);
+    }
 
     QVariantList categories{QVariantMap{{QStringLiteral("id"), 0}, {QStringLiteral("name"), tr("Todo")},
                                         {QStringLiteral("count"), m_allMenu.size()}}};
@@ -109,6 +114,25 @@ void MarketController::setMenuCategory(int id)
     m_menuCategory = id;
     emit menuCategoryChanged();
     reloadMenu();
+}
+
+void MarketController::setMenuArea(const QString &area)
+{
+    const QString value = m_market && area == QLatin1String("cafe") ? area : QStringLiteral("market");
+    if (m_menuArea == value)
+        return;
+    m_menuArea = value;
+    qSwap(m_menuCategory, m_otherCategory);
+    emit menuAreaChanged();
+    emit menuCategoryChanged();
+    reloadMenu();
+}
+
+void MarketController::resetMenuArea()
+{
+    setMenuArea(QStringLiteral("market"));
+    m_otherCategory = 0;
+    setMenuCategory(0);
 }
 
 void MarketController::reloadOrders()
@@ -241,7 +265,7 @@ void MarketController::reloadSettings()
     int containerId = m_settingsRepo.value(QStringLiteral("container_product_id")).toInt();
     Product p;
     // Un envase desactivado (o que ya no es cerrado) es como no tener envase.
-    if (containerId > 0 && (!m_productsRepo.get(containerId, &p) || !p.active || p.isPrepared())) {
+    if (containerId > 0 && (!m_productsRepo.get(containerId, &p) || !p.active || !p.isClosed())) {
         containerId = 0;
         p = Product();
     }
@@ -267,7 +291,7 @@ QVariantMap MarketController::saveSettings(const QVariantMap &values)
     if (values.contains(containerKey)) {
         const int id = values.value(containerKey).toInt();
         Product p;
-        if (id != 0 && (!m_productsRepo.get(id, &p) || !p.active || p.isPrepared()))
+        if (id != 0 && (!m_productsRepo.get(id, &p) || !p.active || !p.isClosed()))
             return result(false, tr("El envase debe ser un producto cerrado activo."));
         if (!m_settingsRepo.setValue(QStringLiteral("container_product_id"), QString::number(id)))
             return result(false, tr("No se pudo guardar la configuración."));

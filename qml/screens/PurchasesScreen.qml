@@ -401,6 +401,12 @@ Item {
                                         spacing: 0
                                         RowLayout {
                                             Layout.fillWidth: true
+                                            Badge {
+                                                visible: app.marketEdition && modelData.supply === true
+                                                text: qsTr("Para elaborar")
+                                                tone: Theme.section("insumos")
+                                                implicitHeight: 18
+                                            }
                                             Label { text: modelData.name; Layout.fillWidth: true; elide: Text.ElideRight }
                                             Label { text: modelData.totalText; font.bold: true }
                                         }

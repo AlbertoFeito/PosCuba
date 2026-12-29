@@ -8,11 +8,33 @@ Item {
     id: root
 
     readonly property bool interactive: visible && !productDialog.visible && !confirmDialog.visible
-                                       && !priceDialog.visible && !importDialog.visible
+                                       && !priceDialog.visible && !importDialog.visible && !supplyDialog.visible
     readonly property int colCode: Theme.compact ? 66 : 120
     readonly property int colCategory: Theme.compact ? 110 : 170
     readonly property int colMoney: Theme.col(110)
     readonly property int colStock: Theme.col(120)
+
+    // Pestanas (solo Mercado): "closed" Mercado, "prepared" Menu, "supply" Insumos.
+    readonly property bool market: app.marketEdition === true
+    readonly property string view: market ? productCtrl.kindFilter : "closed"
+    readonly property bool supplyView: view === "supply"
+    readonly property bool menuView: view === "prepared"
+    readonly property int widthCategory: supplyView ? 0 : colCategory
+    readonly property int widthPrice: supplyView ? 0 : colMoney
+    readonly property int widthMin: supplyView ? colStock : 0
+
+    function newProduct() {
+        if (supplyView)
+            supplyDialog.openNew()
+        else
+            productDialog.openNew(menuView ? "prepared" : "closed")
+    }
+
+    function showTab(kind) {
+        productCtrl.kindFilter = kind
+        list.currentIndex = list.count > 0 ? 0 : -1
+        focusSearch()
+    }
 
     function notify(message, isError) {
         var w = ApplicationWindow.window
@@ -31,7 +53,11 @@ Item {
 
     function editCurrent() {
         var id = currentId()
-        if (id > 0)
+        if (id <= 0)
+            return
+        if (list.currentItem && list.currentItem.isSupply)
+            supplyDialog.openEdit(id)
+        else
             productDialog.openEdit(id)
     }
 
@@ -57,15 +83,20 @@ Item {
         list.forceActiveFocus()
     }
 
-    onVisibleChanged: if (visible) focusSearch()
+    onVisibleChanged: {
+        if (visible && market && productCtrl.kindFilter === "")
+            productCtrl.kindFilter = "closed"
+        if (visible)
+            focusSearch()
+    }
 
     Shortcut {
         sequence: "Ctrl+N"
         enabled: root.interactive
-        onActivated: productDialog.openNew()
+        onActivated: root.newProduct()
     }
-    Shortcut { sequence: "Ctrl+P"; enabled: root.interactive; onActivated: priceDialog.openNew() }
-    Shortcut { sequence: "Ctrl+I"; enabled: root.interactive; onActivated: importDialog.openNew() }
+    Shortcut { sequence: "Ctrl+P"; enabled: root.interactive && !root.supplyView; onActivated: priceDialog.openNew() }
+    Shortcut { sequence: "Ctrl+I"; enabled: root.interactive && !root.supplyView; onActivated: importDialog.openNew() }
     Shortcut {
         sequence: "F2"
         enabled: root.interactive
@@ -95,6 +126,7 @@ Item {
             subtitle: qsTr("Catálogo, precios y costos")
             HelpButton { topic: "productos" }
             AppButton {
+                visible: !root.supplyView
                 tone: Theme.section("productos")
                 iconName: "price"
                 text: qsTr("Cambiar precios…")
@@ -103,6 +135,7 @@ Item {
                 HelpTip { text: qsTr("Sube o baja precios en lote (todos o una categoría) con un porcentaje y redondeo. Muestra la lista antes de aplicar. Atajo: Ctrl+P.") }
             }
             AppButton {
+                visible: !root.supplyView
                 tone: Theme.section("productos")
                 iconName: "upload"
                 text: qsTr("Importar / exportar…")
@@ -111,13 +144,55 @@ Item {
                 HelpTip { text: qsTr("Carga productos desde un archivo de Excel (CSV) o guarda el catálogo completo en uno. Atajo: Ctrl+I.") }
             }
             PrimaryButton {
-                tone: Theme.section("productos")
+                tone: Theme.section(root.supplyView ? "insumos" : root.menuView ? "elaboracion" : "productos")
                 iconName: "add"
-                text: qsTr("Nuevo producto (Ctrl+N)")
+                text: root.supplyView ? qsTr("Nuevo insumo (Ctrl+N)")
+                      : root.menuView ? qsTr("Nuevo del menú (Ctrl+N)") : qsTr("Nuevo producto (Ctrl+N)")
                 focusPolicy: Qt.NoFocus
-                onClicked: productDialog.openNew()
-                HelpTip { text: qsTr("Crea un producto. El código se propone solo; nombre, código y precio de venta son obligatorios.") }
+                onClicked: root.newProduct()
+                HelpTip { text: root.supplyView ? qsTr("Crea un insumo: no lleva precio de venta porque no se vende.")
+                                : qsTr("Crea un producto. El código se propone solo; nombre, código y precio de venta son obligatorios.") }
             }
+        }
+
+        RowLayout {
+            visible: root.market
+            Layout.fillWidth: true
+            spacing: Theme.sp2
+            AppButton {
+                Layout.preferredWidth: 150
+                keepIcon: true
+                iconName: "sale"
+                text: qsTr("Mercado")
+                tone: Theme.section("venta")
+                kind: root.view === "closed" ? "primary" : "secondary"
+                focusPolicy: Qt.NoFocus
+                onClicked: root.showTab("closed")
+                HelpTip { text: qsTr("Productos cerrados que se venden tal como llegan.") }
+            }
+            AppButton {
+                Layout.preferredWidth: 150
+                keepIcon: true
+                iconName: "kitchen"
+                text: qsTr("Menú")
+                tone: Theme.section("elaboracion")
+                kind: root.menuView ? "primary" : "secondary"
+                focusPolicy: Qt.NoFocus
+                onClicked: root.showTab("prepared")
+                HelpTip { text: qsTr("Lo que se elabora aquí y se vende por raciones.") }
+            }
+            AppButton {
+                Layout.preferredWidth: 150
+                keepIcon: true
+                iconName: "container"
+                text: qsTr("Insumos")
+                tone: Theme.section("insumos")
+                kind: root.supplyView ? "primary" : "secondary"
+                focusPolicy: Qt.NoFocus
+                onClicked: root.showTab("supply")
+                HelpTip { text: qsTr("Lo que se usa para elaborar: tiene existencia y costo, no se vende.") }
+            }
+            Item { Layout.fillWidth: true }
         }
 
         RowLayout {
@@ -154,6 +229,7 @@ Item {
             }
 
             AppComboBox {
+                visible: !root.supplyView
                 tone: Theme.section("productos")
                 id: categoryFilter
                 Layout.preferredWidth: 230
@@ -199,17 +275,18 @@ Item {
                         anchors.rightMargin: 12
                         Label { width: root.colCode; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Código"); font.bold: true; color: Theme.textMuted }
                         Label { width: list.nameWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Nombre"); font.bold: true; color: Theme.textMuted }
-                        Label { width: root.colCategory; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Categoría"); font.bold: true; color: Theme.textMuted }
-                        Label { width: root.colMoney; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Costo"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Precio de costo: lo que te cuesta a ti. Se usa para calcular la ganancia.") } }
-                        Label { width: root.colMoney; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Precio"); font.bold: true; color: Theme.textMuted }
-                        Label { width: root.colStock; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Stock"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Existencia actual. En rojo si está en el stock mínimo o por debajo. Se cambia en Inventario.") } }
+                        Label { visible: !root.supplyView; width: root.widthCategory; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Categoría"); font.bold: true; color: Theme.textMuted }
+                        Label { width: root.colMoney; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: root.menuView ? qsTr("Costo/ración") : qsTr("Costo"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Precio de costo: lo que te cuesta a ti. Se usa para calcular la ganancia.") } }
+                        Label { visible: !root.supplyView; width: root.widthPrice; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Precio"); font.bold: true; color: Theme.textMuted }
+                        Label { width: root.colStock; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: root.menuView ? qsTr("Raciones") : root.supplyView ? qsTr("Queda") : qsTr("Stock"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Existencia actual. En rojo si está en el stock mínimo o por debajo.") } }
+                        Label { visible: root.supplyView; width: root.widthMin; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Avisar en"); font.bold: true; color: Theme.textMuted }
                     }
                 }
 
                 ListView {
                     id: list
-                    readonly property int nameWidth: Math.max(160, width - 24 - root.colCode - root.colCategory
-                                                                  - 2 * root.colMoney - root.colStock)
+                    readonly property int nameWidth: Math.max(160, width - 24 - root.colCode - root.widthCategory
+                                                                  - root.colMoney - root.widthPrice - root.colStock - root.widthMin)
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
@@ -234,6 +311,7 @@ Item {
                         id: row
                         readonly property bool isActive: model.active
                         readonly property string productName: model.name
+                        readonly property bool isSupply: model.supply
 
                         width: list.width
                         height: Theme.rowHeight
@@ -265,7 +343,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     spacing: Theme.sp1
                                     Badge {
-                                        visible: app.marketEdition && model.prepared
+                                        visible: app.marketEdition && model.prepared && !root.menuView
                                         text: Theme.compact ? qsTr("Elab.") : qsTr("Elaboración")
                                         tone: Theme.section("elaboracion")
                                     }
@@ -276,14 +354,20 @@ Item {
                                     }
                                 }
                             }
-                            Label { width: root.colCategory; height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.categoryName; color: Theme.textMuted; elide: Text.ElideRight }
+                            Label { visible: !root.supplyView; width: root.widthCategory; height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.categoryName; color: Theme.textMuted; elide: Text.ElideRight }
                             Label { width: root.colMoney; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.costText; color: Theme.textMuted }
-                            Label { width: root.colMoney; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.priceText; font.bold: true }
+                            Label { visible: !root.supplyView; width: root.widthPrice; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.priceText; font.bold: true }
                             Label {
                                 width: root.colStock; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
                                 text: model.stockText + " " + model.unit
                                 color: model.lowStock ? Theme.danger : Theme.text
                                 font.bold: model.lowStock
+                            }
+                            Label {
+                                visible: root.supplyView
+                                width: root.widthMin; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
+                                text: model.minStockText === "0" ? "—" : model.minStockText + " " + model.unit
+                                color: Theme.textMuted
                             }
                         }
 
@@ -306,7 +390,8 @@ Item {
                         anchors.centerIn: parent
                         visible: list.count === 0
                         hint: productCtrl.searchText !== "" ? qsTr("Sin resultados para «%1».").arg(productCtrl.searchText)
-                                                            : qsTr("No hay productos. Crea el primero con Ctrl+N.")
+                                                            : root.supplyView ? qsTr("No hay insumos. Crea el primero con Ctrl+N.")
+                                                                              : qsTr("No hay productos. Crea el primero con Ctrl+N.")
                     }
                 }
             }
@@ -352,6 +437,16 @@ Item {
     ImportDialog {
         id: importDialog
         onImported: root.notify(importDialog.resultText, false)
+        onClosed: list.forceActiveFocus()
+    }
+
+    SupplyDialog {
+        id: supplyDialog
+        helpTopic: "productos"
+        onSaved: {
+            root.notify(qsTr("Insumo guardado."), false)
+            root.selectId(supplyDialog.savedId)
+        }
         onClosed: list.forceActiveFocus()
     }
 

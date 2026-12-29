@@ -9,6 +9,12 @@ La pantalla **Inventario** (Ctrl+3, solo administrador) controla cuánto hay de 
 - **Derecha**: el producto elegido con su stock actual en grande y su historial de **movimientos**.
 - **Todos los productos**: el historial muestra los movimientos de todos, no solo del elegido.
 
+## En PosCuba Mercado
+
+El interruptor de arriba, **Mercado** / **Insumos**, separa las dos existencias, cada una con su propio aviso de stock bajo. Las entradas, ajustes e historial funcionan igual en las dos.
+
+**Pasar a elaboración** (en Mercado) baja un producto de venta y lo sube a un insumo: cantidad que sale, a qué insumo (o uno nuevo con el mismo nombre) y cantidad que entra con su unidad. El valor no se pierde: el costo del insumo queda promediado. En el historial se ve *A elaborar* y *Del mercado*. Lo mismo se puede hacer desde [Elaboración](ayuda:elaboracion) → *Insumos* → **Traer del mercado**.
+
 ## Entrada de mercancía (F5)
 
 Es la entrada **rápida**, de un solo producto y sin proveedor ni deuda (donación, producción propia, algo comprado al paso). Para una factura de un proveedor usa [Compras](ayuda:compras).

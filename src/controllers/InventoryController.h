@@ -23,9 +23,18 @@ class InventoryController : public QObject
     Q_PROPERTY(int selectedProductId READ selectedProductId WRITE setSelectedProductId NOTIFY selectionChanged)
     Q_PROPERTY(QVariantMap selectedProduct READ selectedProduct NOTIFY selectionChanged)
     Q_PROPERTY(int lowStockCount READ lowStockCount NOTIFY lowStockCountChanged)
+    // "sale" (Mercado) o "kitchen" (Insumos): existencias separadas.
+    Q_PROPERTY(QString area READ area WRITE setArea NOTIFY filterChanged)
+    Q_PROPERTY(int lowSupplyCount READ lowSupplyCount NOTIFY lowStockCountChanged)
 
 public:
     InventoryController(QSqlDatabase db, const Session *session, QObject *parent = nullptr);
+
+    // La Tienda no ve insumos.
+    void setMarketEdition(bool market);
+    QString area() const;
+    void setArea(const QString &area);
+    int lowSupplyCount() const { return m_lowSupplyCount; }
 
     QAbstractItemModel *products() { return &m_products; }
     QAbstractItemModel *movements() { return &m_movements; }
@@ -72,4 +81,9 @@ private:
     int m_selectedId = 0;
     QVariantMap m_selected;
     int m_lowStockCount = 0;
+    int m_lowSupplyCount = 0;
+    bool m_market = true;
+
+    // El producto existe y es del area que se ve (nunca de elaboracion).
+    bool editable(int productId);
 };

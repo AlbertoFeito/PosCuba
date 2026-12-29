@@ -45,6 +45,12 @@ QVariant MovementListModel::data(const QModelIndex &index, int role) const
             return tr("Raciones");
         if (m.detail == MovementDetail::waste())
             return tr("Merma");
+        if (m.flow == MovementFlow::used())
+            return m.qtyMilli < 0 ? tr("A cocina") : tr("Devuelto");
+        if (m.flow == MovementFlow::movedOut())
+            return tr("A elaborar");
+        if (m.flow == MovementFlow::movedIn())
+            return tr("Del mercado");
         return typeText(m.type);
     case QtyTextRole:
         return (m.qtyMilli > 0 ? QStringLiteral("+") : QStringLiteral("-")) + Money::formatMilli(qAbs(m.qtyMilli));

@@ -1,5 +1,6 @@
 #include "ProductController.h"
 
+#include "core/Market.h"
 #include "core/Money.h"
 #include "core/ProductValidator.h"
 
@@ -51,6 +52,18 @@ void ProductController::setShowInactive(bool show)
     reload();
 }
 
+void ProductController::setKindFilter(const QString &kind)
+{
+    if (!m_market || m_kindFilter == kind)
+        return;
+    m_kindFilter = kind;
+    m_filter.kind = kind == ProductKind::closed() ? ProductFilter::Closed
+                    : kind == ProductKind::prepared() ? ProductFilter::Prepared
+                    : kind == ProductKind::supply() ? ProductFilter::Supply : ProductFilter::All;
+    reload();
+    emit filterChanged();
+}
+
 void ProductController::reload()
 {
     m_products.setProducts(m_service.products().find(m_filter));
@@ -66,7 +79,7 @@ void ProductController::reloadCategories()
 QVariantMap ProductController::get(int id)
 {
     Product p;
-    if (!m_service.products().get(id, &p))
+    if (!m_service.products().get(id, &p) || (!m_market && p.isSupply()))
         return QVariantMap();
     return {
         {QStringLiteral("id"), p.id},
@@ -105,13 +118,16 @@ QVariantMap ProductController::save(const QVariantMap &form)
     p.inMenu = form.contains(QStringLiteral("inMenu")) ? form.value(QStringLiteral("inMenu")).toBool()
                                                        : (exists ? old.inMenu : p.isPrepared());
 
+    if (!m_market && (p.isSupply() || (exists && old.isSupply())))
+        return result(false, tr("Los insumos solo se manejan en PosCuba Mercado."));
+
     const QString cost = form.value(QStringLiteral("cost")).toString().trimmed();
     const QString price = form.value(QStringLiteral("price")).toString().trimmed();
     const QString minStock = form.value(QStringLiteral("minStock")).toString().trimmed();
 
     if (!cost.isEmpty() && !Money::parseCents(cost, &p.costCents))
         return result(false, tr("Precio de costo no válido (ej.: 125.50)."));
-    if (!Money::parseCents(price, &p.priceCents))
+    if (!p.isSupply() && !Money::parseCents(price, &p.priceCents))
         return result(false, tr("Precio de venta no válido (ej.: 150 o 150.00)."));
     if (!minStock.isEmpty() && !Money::parseMilli(minStock, &p.minStockMilli))
         return result(false, tr("Stock mínimo no válido (hasta 3 decimales)."));
@@ -129,6 +145,9 @@ QVariantMap ProductController::setActive(int id, bool active)
 {
     if (!isAdmin())
         return result(false, tr("Solo un administrador puede hacer esto."), id);
+    Product p;
+    if (!m_market && m_service.products().get(id, &p) && p.isSupply())
+        return result(false, tr("Los insumos solo se manejan en PosCuba Mercado."), id);
     QString error;
     if (!m_service.setActive(id, active, &error))
         return result(false, error, id);

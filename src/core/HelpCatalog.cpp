@@ -79,6 +79,10 @@ QVector<HelpSection> HelpCatalog::withoutMarket(const QVector<HelpSection> &sect
         for (const QString &line : lines) {
             if (line.startsWith(QLatin1String("## ")))
                 skipping = line.contains(QLatin1String("Mercado"));
+            if (line.trimmed() == QLatin1String("<!-- admin -->") || line.trimmed() == QLatin1String("<!-- /admin -->")) {
+                kept.append(line);
+                continue;
+            }
             if (skipping || line.contains(QLatin1String("(Mercado)"))
                 || line.startsWith(QLatin1String("En **PosCuba Mercado**")))
                 continue;
@@ -87,6 +91,62 @@ QVector<HelpSection> HelpCatalog::withoutMarket(const QVector<HelpSection> &sect
         s.markdown = kept.join(QLatin1Char('\n'));
         s.markdown.replace(marketLink, QStringLiteral("\\1"));
         out.append(s);
+    }
+    return out;
+}
+
+QVector<HelpSection> HelpCatalog::forRole(const QVector<HelpSection> &sections, const QString &role)
+{
+    static const QStringList adminOnly = {
+        QStringLiteral("productos"), QStringLiteral("precios"), QStringLiteral("importar"),
+        QStringLiteral("inventario"), QStringLiteral("compras"), QStringLiteral("gastos"),
+        QStringLiteral("reportes"), QStringLiteral("configuracion"), QStringLiteral("monedas"),
+        QStringLiteral("usuarios"), QStringLiteral("respaldos"), QStringLiteral("transfermovil"),
+        QStringLiteral("ediciones")};
+    static const QRegularExpression anyLink(QStringLiteral("\\[([^\\]]*)\\]\\(ayuda:([A-Za-z0-9_-]+)\\)"));
+    const bool admin = role == QLatin1String("admin");
+    const bool session = admin || role == QLatin1String("cashier");
+
+    QVector<HelpSection> out;
+    QStringList visible;
+    for (const HelpSection &s : sections) {
+        const bool show = admin || (session ? !adminOnly.contains(s.id)
+                                            : s.id == QLatin1String("inicio") || s.id == QLatin1String("sesion"));
+        if (show) {
+            out.append(s);
+            visible << s.id;
+        }
+    }
+    for (HelpSection &s : out) {
+        QStringList kept;
+        bool hidden = false;
+        const QStringList lines = s.markdown.split(QLatin1Char('\n'));
+        for (QString line : lines) {
+            const QString mark = line.trimmed();
+            if (mark == QLatin1String("<!-- admin -->") || mark == QLatin1String("<!-- /admin -->")) {
+                hidden = !admin && !mark.contains(QLatin1Char('/'));
+                continue;
+            }
+            const int tag = line.indexOf(QLatin1String("<!-- solo-admin -->"));
+            if (hidden || (tag >= 0 && !admin))
+                continue;
+            if (tag >= 0)
+                line = line.left(tag).trimmed();
+            kept.append(line);
+        }
+        QString text = kept.join(QLatin1Char('\n'));
+        // Enlaces a temas que este usuario no ve: queda solo el texto.
+        QString result;
+        int last = 0;
+        auto it = anyLink.globalMatch(text);
+        while (it.hasNext()) {
+            const QRegularExpressionMatch m = it.next();
+            if (visible.contains(m.captured(2)))
+                continue;
+            result += text.mid(last, m.capturedStart() - last) + m.captured(1);
+            last = m.capturedEnd();
+        }
+        s.markdown = result + text.mid(last);
     }
     return out;
 }

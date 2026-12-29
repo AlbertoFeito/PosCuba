@@ -268,10 +268,13 @@ private slots:
         MarketController ctrl(Database::connection(), &m_admin);
         ctrl.refresh();
         QAbstractItemModel *menu = ctrl.menu();
-        QCOMPARE(menu->rowCount(), 2);
+        // Cada pestana con lo suyo: mercado y cafeteria.
+        QCOMPARE(menu->rowCount(), 1);
         QCOMPARE(role(menu, 0, "name").toString(), QStringLiteral("Cola"));
         QCOMPARE(role(menu, 0, "portionsText").toString(), QString());
-        QCOMPARE(role(menu, 1, "portionsText").toString(), QStringLiteral("20"));
+        ctrl.setMenuArea(QStringLiteral("cafe"));
+        QCOMPARE(menu->rowCount(), 1);
+        QCOMPARE(role(menu, 0, "portionsText").toString(), QStringLiteral("20"));
         QSignalSpy resets(menu, &QAbstractItemModel::modelReset);
         QSignalSpy changes(menu, &QAbstractItemModel::dataChanged);
         QVERIFY(ctrl.addPortions(m_pizza.id, QStringLiteral("1"), QString()).value(QStringLiteral("ok")).toBool());
@@ -455,7 +458,7 @@ private slots:
                                     "VALUES (1, 'sale', -1000, 1)")));
 
         QVERIFY2(Migrator::run(Database::connection(), &error), qPrintable(error));
-        QCOMPARE(Migrator::currentVersion(Database::connection()), 8);
+        QCOMPARE(Migrator::currentVersion(Database::connection()), Migrator::latestVersion());
         QCOMPARE(text(QStringLiteral("SELECT kind || in_menu || stock_milli FROM products")), QStringLiteral("closed04000"));
         QCOMPARE(scalar(QStringLiteral("SELECT prepared FROM sale_items")), qint64(0));
         QCOMPARE(scalar(QStringLiteral("SELECT COUNT(*) FROM stock_movements WHERE detail IS NULL")), qint64(1));

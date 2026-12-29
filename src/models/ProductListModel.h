@@ -27,6 +27,7 @@ public:
         ActiveRole,
         PreparedRole,
         InMenuRole,
+        SupplyRole,
     };
 
     explicit ProductListModel(QObject *parent = nullptr);

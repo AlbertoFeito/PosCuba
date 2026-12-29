@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(PosCuba VERSION 1.6.0 LANGUAGES C CXX)
+project(PosCuba VERSION 1.7.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -69,6 +69,9 @@ add_library(poscore OBJECT
     src/core/services/OrderService.cpp
     src/core/services/OrderService.h
     src/core/Market.h
+    src/core/Supply.h
+    src/core/services/SupplyService.cpp
+    src/core/services/SupplyService.h
     src/data/repositories/OrderRepository.cpp
     src/data/repositories/OrderRepository.h
     src/core/services/PricingService.cpp
@@ -188,6 +191,8 @@ add_library(posapp OBJECT
     src/controllers/ReportController.h
     src/controllers/SaleController.cpp
     src/controllers/SaleController.h
+    src/controllers/SupplyController.cpp
+    src/controllers/SupplyController.h
     src/controllers/TicketController.cpp
     src/controllers/TicketController.h
     src/controllers/TransfermovilController.cpp
@@ -275,6 +280,15 @@ if(POS_BUILD_TESTS)
     endif()
     add_test(NAME tst_market COMMAND tst_market)
     set_tests_properties(tst_market PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    # Insumos de elaboracion (separados de lo que se vende).
+    add_executable(tst_supplies tests/tst_supplies.cpp)
+    target_link_libraries(tst_supplies PRIVATE posapp poscore posqr Qt${QT_VERSION_MAJOR}::Test)
+    if(MSVC)
+        target_compile_options(tst_supplies PRIVATE /utf-8)
+    endif()
+    add_test(NAME tst_supplies COMMAND tst_supplies)
+    set_tests_properties(tst_supplies PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     # Impresion: necesita GUI (fuentes), se ejecuta con la plataforma offscreen.
     add_executable(tst_ticketprinter tests/tst_ticketprinter.cpp src/printing/TicketPrinter.cpp)

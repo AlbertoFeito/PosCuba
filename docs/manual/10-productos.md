@@ -14,7 +14,17 @@ Los productos con stock igual o menor que su **stock mínimo** se ven en rojo.
 
 ## En PosCuba Mercado
 
-Cada producto es **cerrado** o **de elaboración** (ver [Elaboración](ayuda:elaboracion)). La casilla **Mostrar en el menú de botones** lo pone como botón en Venta: los de elaboración vienen marcados; marca también los cerrados que se venden mucho, como los refrescos. En la lista se ven con los distintivos *Elaboración* y *Menú*.
+Arriba hay tres pestañas, cada una con sus columnas y su botón para crear:
+
+| Pestaña | Qué contiene |
+|---|---|
+| **Mercado** | Productos cerrados, que se venden tal como llegan |
+| **Menú** | Lo que se elabora y se vende por raciones (ver [Elaboración](ayuda:elaboracion)) |
+| **Insumos** | Lo que se usa para elaborar: tiene existencia y costo, pero **no precio de venta** porque no se vende |
+
+La casilla **Mostrar en el menú de botones** pone el producto como botón en Venta: los de elaboración vienen marcados; marca también los cerrados que se venden mucho.
+
+La **clase** de un producto solo se puede cambiar con existencia en cero, y uno que ya tiene ventas no puede pasar a insumo: crea el insumo aparte, con otro código. El código de barras queda en el de venta.
 
 ## Crear un producto (Ctrl+N)
 

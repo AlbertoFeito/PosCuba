@@ -399,7 +399,8 @@ AppDialog {
                 text: ticketCtrl.usesPdf ? qsTr("Agregar ticket al PDF del día") : qsTr("Imprimir ticket")
                 focusPolicy: Qt.NoFocus
                 Layout.fillWidth: true
-                HelpTip { text: qsTr("Genera el ticket de esta venta. El valor inicial se cambia en Configuración → Al cobrar.") }
+                HelpTip { text: app.isAdmin ? qsTr("Genera el ticket de esta venta. El valor inicial se cambia en Configuración → Al cobrar.")
+                                        : qsTr("Genera el ticket de esta venta.") }
             }
             AppButton { tone: Theme.section("venta"); text: qsTr("Volver (Esc)"); onClicked: dlg.close(); HelpTip { text: qsTr("Regresa al carrito sin cobrar.") } }
             PrimaryButton {
@@ -464,7 +465,8 @@ AppDialog {
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                text: qsTr("¿Vender igual? Corrige el stock luego en Inventario.")
+                text: app.isAdmin ? qsTr("¿Vender igual? Corrige el stock luego en Inventario.")
+                                  : qsTr("¿Vender igual? Avisa al administrador para que corrija el stock.")
                 color: Theme.textMuted
             }
             RowLayout {
@@ -477,7 +479,8 @@ AppDialog {
                     onClicked: { stockConfirm.close(); dlg.tryCheckout(true) }
                     Keys.onReturnPressed: { stockConfirm.close(); dlg.tryCheckout(true) }
                     Keys.onEnterPressed: { stockConfirm.close(); dlg.tryCheckout(true) }
-                    HelpTip { text: qsTr("Registra la venta y el stock queda negativo. Corrígelo después en Inventario.") }
+                    HelpTip { text: app.isAdmin ? qsTr("Registra la venta y el stock queda negativo. Corrígelo después en Inventario.")
+                                            : qsTr("Registra la venta y el stock queda negativo. Avisa al administrador.") }
                 }
             }
         }

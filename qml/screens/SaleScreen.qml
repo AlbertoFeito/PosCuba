@@ -15,6 +15,12 @@ Item {
     // Edicion Mercado: menu de botones a la izquierda y pedido a la derecha.
     readonly property bool market: app.marketEdition === true
     readonly property color tone: Theme.section("venta")
+    // Pestana de botones: mercado (cerrados) o cafeteria (elaboracion). Una sola cuenta.
+    readonly property bool cafe: market && marketCtrl.menuArea === "cafe"
+    readonly property color areaTone: Theme.section(cafe ? "elaboracion" : "venta")
+    // Aqui/llevar, nota y envase solo cuando hay comida en la cuenta.
+    readonly property bool hasOrder: market && saleCtrl.hasPrepared
+    onHasOrderChanged: if (!hasOrder && visible && noteField.activeFocus) focusSearch()
     readonly property var marketSettings: marketCtrl.settings
     readonly property int containerId: market && marketSettings.containerProductId ? marketSettings.containerProductId : 0
 
@@ -108,6 +114,12 @@ Item {
         paymentDialog.openNew()
     }
 
+    function showArea(area) {
+        marketCtrl.menuArea = area
+        menuGrid.positionViewAtBeginning()
+        focusSearch()
+    }
+
     function toggleService() {
         saleCtrl.service = saleCtrl.service === "here" ? "takeaway" : "here"
     }
@@ -139,7 +151,8 @@ Item {
 
     Shortcut { sequence: "F2"; enabled: root.interactive; onActivated: root.focusSearch() }
     Shortcut { sequence: "F3"; enabled: root.interactive; onActivated: root.editQty() }
-    Shortcut { sequence: "F6"; enabled: root.interactive && root.market; onActivated: root.toggleService() }
+    Shortcut { sequence: "F5"; enabled: root.interactive && root.market; onActivated: root.showArea(root.cafe ? "market" : "cafe") }
+    Shortcut { sequence: "F6"; enabled: root.interactive && root.hasOrder; onActivated: root.toggleService() }
     Shortcut { sequence: "F4"; enabled: root.interactive; onActivated: root.pay() }
     Shortcut { sequence: "F7"; enabled: root.interactive && saleCtrl.itemCount > 0; onActivated: discountDialog.openNew() }
     Shortcut { sequence: "Esc"; enabled: root.interactive; onActivated: root.cancelOrClear() }
@@ -277,6 +290,43 @@ Item {
                 HelpButton { topic: "venta"; visible: root.market }
             }
 
+            // ---- Mercado / Cafeteria ----
+            RowLayout {
+                visible: root.market
+                Layout.fillWidth: true
+                spacing: Theme.sp2
+                AppButton {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 100
+                    implicitHeight: 46
+                    keepIcon: true
+                    iconName: "sale"
+                    text: qsTr("Mercado")
+                    font.pixelSize: Theme.fontMedium
+                    font.bold: true
+                    tone: Theme.section("venta")
+                    kind: root.cafe ? "secondary" : "primary"
+                    focusPolicy: Qt.NoFocus
+                    onClicked: root.showArea("market")
+                    HelpTip { text: qsTr("Productos cerrados del mercado (F5 cambia de pestaña).") }
+                }
+                AppButton {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 100
+                    implicitHeight: 46
+                    keepIcon: true
+                    iconName: "kitchen"
+                    text: qsTr("Cafetería")
+                    font.pixelSize: Theme.fontMedium
+                    font.bold: true
+                    tone: Theme.section("elaboracion")
+                    kind: root.cafe ? "primary" : "secondary"
+                    focusPolicy: Qt.NoFocus
+                    onClicked: root.showArea("cafe")
+                    HelpTip { text: qsTr("Lo que se prepara aquí: con pedido, para aquí o para llevar (F5 cambia de pestaña).") }
+                }
+            }
+
             // ---- Categorias del menu ----
             ListView {
                 id: chips
@@ -292,7 +342,7 @@ Item {
 
                 delegate: AppButton {
                     id: chip
-                    readonly property color chipTone: modelData.id ? Theme.category(modelData.id) : root.tone
+                    readonly property color chipTone: modelData.id ? Theme.category(modelData.id) : root.areaTone
                     height: 38
                     tone: chipTone
                     text: modelData.name + "  " + modelData.count
@@ -349,18 +399,22 @@ Item {
                 EmptyState {
                     anchors.centerIn: parent
                     visible: root.market && menuGrid.count === 0
-                    iconName: Theme.sectionIcon("venta")
-                    title: qsTr("El menú está vacío.")
-                    hint: app.isAdmin
-                          ? qsTr("Entra en Productos (Ctrl+2), abre un producto y marca «Mostrar en el menú de botones». También puedes crear productos de elaboración en Elaboración.")
-                          : qsTr("Pide a un administrador que añada productos al menú. Mientras tanto, usa el buscador.")
+                    iconName: Theme.sectionIcon(root.cafe ? "elaboracion" : "venta")
+                    title: root.cafe ? qsTr("No hay nada en Cafetería.") : qsTr("No hay botones en Mercado.")
+                    hint: !app.isAdmin
+                          ? qsTr("Pide a un administrador que añada productos. Mientras tanto, usa el buscador.")
+                          : root.cafe ? qsTr("Crea los productos del menú en Productos (Ctrl+2), pestaña «Menú», o en Elaboración.")
+                                      : qsTr("Entra en Productos (Ctrl+2), abre un producto y marca «Mostrar en el menú de botones».")
                 }
             }
 
             Label {
                 Layout.fillWidth: true
-                text: root.market && Theme.compact ? qsTr("F2 buscar · F6 aquí/llevar · F4 cobrar · Esc cancelar")
-                      : root.market ? qsTr("F2 buscar · F6 aquí/llevar · +/− ajustar · F3 cantidad · F4 cobrar · F10 reimprimir · Esc cancelar")
+                text: root.market && Theme.compact ? (root.hasOrder ? qsTr("F5 pestaña · F6 aquí/llevar · F4 cobrar · Esc cancelar")
+                                                                     : qsTr("F2 buscar · F5 pestaña · F4 cobrar · Esc cancelar"))
+                      : root.market ? (root.hasOrder
+                            ? qsTr("F2 buscar · F5 Mercado/Cafetería · F6 aquí/llevar · F3 cantidad · F4 cobrar · F10 reimprimir · Esc cancelar")
+                            : qsTr("F2 buscar · F5 Mercado/Cafetería · +/− ajustar · F3 cantidad · F4 cobrar · F10 reimprimir · Esc cancelar"))
                                   : Theme.compact ? qsTr("F3 cantidad · Supr quitar · F7 descuento · F4 cobrar · Esc cancelar")
                                   : qsTr("F3 cantidad · +/− ajustar · Supr quitar · F7 descuento · F4 cobrar · F10 reimprimir · Esc cancelar")
                 color: Theme.textMuted
@@ -386,7 +440,7 @@ Item {
 
                 // Mercado: donde se come, carrito, nota y envase
                 RowLayout {
-                    visible: root.market
+                    visible: root.hasOrder
                     Layout.fillWidth: true
                     spacing: Theme.sp2
                     AppButton {
@@ -430,7 +484,7 @@ Item {
                 AppTextField {
                     id: noteField
                     tone: root.tone
-                    visible: root.market && saleCtrl.hasPrepared
+                    visible: root.hasOrder
                     Layout.fillWidth: true
                     maximumLength: 80
                     selectByMouse: true
@@ -446,7 +500,7 @@ Item {
                     spacing: Theme.sp2
                     AppButton {
                         tone: root.tone
-                        visible: root.containerId > 0
+                        visible: root.containerId > 0 && root.hasOrder
                         Layout.fillWidth: true
                         iconName: "container"
                         text: qsTr("Envase")

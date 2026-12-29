@@ -11,8 +11,11 @@ Abre la caja con **F8** y el fondo inicial. Ver [Caja](ayuda:caja).
 ## «No existe un producto con el código …»
 
 - Revisa que el código esté bien escrito.
+- Si el producto está desactivado o el código de barras es nuevo, avisa al administrador.
+<!-- admin -->
 - El producto puede estar **desactivado**: búscalo en Productos con *Mostrar inactivos*.
 - Si es un código de barras nuevo, agrégalo al producto en Productos → Editar → *Código de barras*.
+<!-- /admin -->
 
 ## El lector de barras no hace nada
 
@@ -39,13 +42,17 @@ En Windows: Panel de control → Dispositivos e impresoras → clic derecho en l
 
 Instala su driver de Windows, enciéndela y pulsa **Actualizar** junto a la lista de impresoras.
 
+<!-- admin -->
 ## Un producto tiene stock negativo
 
 Se vendió más de lo registrado. Corrígelo con una entrada o un ajuste en [Inventario](ayuda:inventario).
+<!-- /admin -->
 
+<!-- admin -->
 ## No puedo anular una compra
 
 Parte de esa mercancía ya se vendió o se ajustó y algún producto quedaría en negativo. Corrige el stock con un ajuste en [Inventario](ayuda:inventario) o deja la compra como está. Ver [Compras](ayuda:compras).
+<!-- /admin -->
 
 ## La caja no cuadra al cerrar
 
@@ -59,30 +66,41 @@ Parte de esa mercancía ya se vendió o se ajustó y algún producto quedaría e
 - ¿Un abono se registró como efectivo pero llegó por transferencia?
 - Un gasto pagado de la caja con *Pagado con dinero de la caja* sin marcar no se resta de la gaveta: bórralo y regístralo de nuevo marcado.
 
+<!-- admin -->
 ## La ganancia sale muy alta
 
 Hay productos sin **precio de costo**: toda su venta cuenta como ganancia. Carga los costos en Productos o al registrar las entradas.
+<!-- /admin -->
 
+<!-- admin -->
 ## La ganancia neta sale negativa
 
 Los gastos del período superan la ganancia bruta. Revisa en [Gastos](ayuda:gastos) que no haya compras de mercancía anotadas como gasto (esas van en [Compras](ayuda:compras) o en Inventario) ni gastos repetidos.
+<!-- /admin -->
 
+<!-- admin -->
 ## El CSV se abre en una sola columna en Excel
 
 Expórtalo con el otro formato (*Excel en español* o *Estándar*). Ver [Reportes](ayuda:reportes).
+<!-- /admin -->
 
+<!-- admin -->
 ## «El respaldo es de una versión más nueva del programa»
 
 Ese respaldo se hizo con un PosCuba más nuevo. Actualiza el programa en esta PC y vuelve a restaurar.
+<!-- /admin -->
 
+<!-- admin -->
 ## «No se pudo restaurar; los datos actuales no cambiaron»
 
 El respaldo está dañado o incompleto. Prueba con otro más antiguo. Tus datos actuales no se tocaron.
+<!-- /admin -->
 
 ## La pantalla Estado (Ctrl+9)
 
 Muestra dónde está la base de datos, su versión, la de SQLite y la de Qt. Si el programa no puede abrir la base, se abre directamente esta pantalla con el error: anótalo para pedir soporte.
 
+<!-- admin -->
 ## Dónde están los datos
 
 | Qué | Dónde |
@@ -95,3 +113,4 @@ Muestra dónde está la base de datos, su versión, la de SQLite y la de Qt. Si 
 | Este manual en PDF | `Documentos\PosCuba\Manual_PosCuba.pdf` |
 
 No copies ni borres `pos.db` con el programa abierto. Para copias de seguridad usa siempre [Respaldos](ayuda:respaldos).
+<!-- /admin -->

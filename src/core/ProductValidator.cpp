@@ -39,10 +39,15 @@ QString ProductValidator::validate(Product &p)
         return tr("El nombre es obligatorio.");
     if (p.name.size() > 120)
         return tr("El nombre no puede tener más de 120 caracteres.");
-    if (p.kind != ProductKind::closed() && p.kind != ProductKind::prepared())
+    if (p.kind != ProductKind::closed() && p.kind != ProductKind::prepared() && p.kind != ProductKind::supply())
         return tr("Tipo de producto no válido.");
     if (p.isPrepared())
         p.unit = QStringLiteral("u");   // las raciones se cuentan por unidades
+    if (p.isSupply()) {   // no se vende: sin precio, sin boton y sin codigo de barras
+        p.priceCents = 0;
+        p.inMenu = false;
+        p.barcode.clear();
+    }
     if (!units().contains(p.unit))
         return tr("Unidad no válida.");
     if (p.costCents < 0 || p.priceCents < 0)

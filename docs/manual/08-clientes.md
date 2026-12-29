@@ -55,6 +55,7 @@ En [Devoluciones](ayuda:devoluciones), si la venta fue fiada, aparece la opción
 
 **Desactivar** lo quita de la lista y del cobro, sin borrar su historial. Solo se puede si **no debe nada**. Con **Inactivos** marcado se ve y se puede reactivar.
 
+<!-- admin -->
 ## Exportar deudas
 
 **Exportar deudas** (administrador) guarda un CSV para Excel con cada cliente que debe, su teléfono, lo que debe, su límite y la fecha del último movimiento. Se guarda en `Documentos\PosCuba\Reportes`.
@@ -64,6 +65,7 @@ En [Devoluciones](ayuda:devoluciones), si la venta fue fiada, aparece la opción
 - Lo fiado cuenta como venta y como ganancia **el día que se vende**.
 - [Reportes](ayuda:reportes) muestra el recuadro **A crédito** con lo vendido fiado y, debajo, los abonos cobrados en el período.
 - El detalle de ventas en CSV incluye las columnas *A crédito* y *Cliente*.
+<!-- /admin -->
 
 ## Mensajes frecuentes
 

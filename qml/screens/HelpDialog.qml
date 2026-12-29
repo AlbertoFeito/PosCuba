@@ -13,7 +13,8 @@ Popup {
     property var history: []
     readonly property bool searching: searchField.text.trim() !== ""
     readonly property var results: searching ? help.search(searchField.text) : []
-    readonly property int currentIndex: help.indexOf(currentId)
+    // Depende de help.sections: cambia al entrar otro usuario.
+    readonly property int currentIndex: help.sections.length ? help.indexOf(currentId) : -1
 
     function openAt(id) {
         searchField.text = ""
@@ -126,7 +127,7 @@ Popup {
             Layout.fillWidth: true
             spacing: 10
             IconTile { name: "help"; tone: Theme.section("ayuda"); size: 34 }
-            Label { text: qsTr("Manual de usuario"); font.pixelSize: Theme.fontLarge; font.bold: true }
+            Label { text: help.manualTitle; font.pixelSize: Theme.fontLarge; font.bold: true }
             Label { text: qsTr("PosCuba %1").arg(app.appVersion); color: Theme.textMuted; Layout.fillWidth: true }
             AppCheckBox {
                 tone: Theme.section("ayuda")
@@ -148,7 +149,8 @@ Popup {
                     var r = help.exportPdf()
                     dlg.notify(r.ok ? qsTr("Manual guardado en %1").arg(r.path) : r.error, !r.ok)
                 }
-                HelpTip { text: qsTr("Guarda el manual completo en un PDF para imprimirlo o leerlo en otra PC.") }
+                HelpTip { text: app.isAdmin ? qsTr("Guarda el manual completo en un PDF para imprimirlo o leerlo en otra PC.")
+                                        : qsTr("Guarda en un PDF la ayuda de lo que tú puedes hacer.") }
             }
             AppButton { tone: Theme.section("ayuda"); text: qsTr("Cerrar (Esc)"); focusPolicy: Qt.NoFocus; onClicked: dlg.close() }
         }
