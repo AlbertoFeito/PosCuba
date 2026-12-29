@@ -120,5 +120,11 @@ jobs:
           (cd instalador && sha256sum "PosCuba-$version-Setup.exe" > SHA256.txt)
           notas="docs/versiones/$version.md"
           if [ -f "$notas" ]; then set -- --notes-file "$notas"; else set -- --generate-notes; fi
-          gh release create "$GITHUB_REF_NAME" "$exe" instalador/SHA256.txt \
-            --verify-tag --title "PosCuba $version" "$@"
+          # La etiqueta pudo crearse desde la web de GitHub, que ya deja hecha la version sin archivos.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$exe" instalador/SHA256.txt --clobber
+            if [ -f "$notas" ]; then gh release edit "$GITHUB_REF_NAME" --title "PosCuba $version" --notes-file "$notas"; fi
+          else
+            gh release create "$GITHUB_REF_NAME" "$exe" instalador/SHA256.txt \
+              --verify-tag --title "PosCuba $version" "$@"
+          fi
