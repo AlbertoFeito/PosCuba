@@ -29,10 +29,15 @@ void SaleController::setSearchText(const QString &text)
         return;
     m_searchText = text;
     emit searchTextChanged();
+    refreshResults();
+}
+
+void SaleController::refreshResults()
+{
     ProductFilter f;
-    f.text = text;
+    f.text = m_searchText;
     f.limit = 30;
-    m_results.setProducts(text.trimmed().isEmpty() ? QVector<Product>() : m_productsRepo.find(f));
+    m_results.setProducts(m_searchText.trimmed().isEmpty() ? QVector<Product>() : m_productsRepo.find(f));
 }
 
 qint64 SaleController::subtotal() const

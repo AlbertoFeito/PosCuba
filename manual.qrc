@@ -13,12 +13,13 @@
         <file>docs/manual/11-precios.md</file>
         <file>docs/manual/12-importar.md</file>
         <file>docs/manual/13-inventario.md</file>
-        <file>docs/manual/14-reportes.md</file>
-        <file>docs/manual/15-configuracion.md</file>
-        <file>docs/manual/16-monedas.md</file>
-        <file>docs/manual/17-usuarios.md</file>
-        <file>docs/manual/18-respaldos.md</file>
-        <file>docs/manual/19-atajos.md</file>
-        <file>docs/manual/20-problemas.md</file>
+        <file>docs/manual/14-compras.md</file>
+        <file>docs/manual/15-reportes.md</file>
+        <file>docs/manual/16-configuracion.md</file>
+        <file>docs/manual/17-monedas.md</file>
+        <file>docs/manual/18-usuarios.md</file>
+        <file>docs/manual/19-respaldos.md</file>
+        <file>docs/manual/20-atajos.md</file>
+        <file>docs/manual/21-problemas.md</file>
     </qresource>
 </RCC>

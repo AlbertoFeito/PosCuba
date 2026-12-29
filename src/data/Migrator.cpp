@@ -20,6 +20,7 @@ const Migration kMigrations[] = {
     {4, ":/sql/004_users.sql"},
     {5, ":/sql/005_refunds.sql"},
     {6, ":/sql/006_credit_expenses.sql"},
+    {7, ":/sql/007_suppliers_purchases.sql"},
 };
 
 } // namespace

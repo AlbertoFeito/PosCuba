@@ -21,6 +21,7 @@ struct StockMovement
     qint64 costCents = -1;    // -1 = sin costo
     qint64 stockAfterMilli = 0;
     int saleId = 0;
+    int purchaseId = 0;
     int userId = 0;
     QString userName;         // solo lectura (JOIN)
     QString note;
@@ -35,6 +36,7 @@ struct StockChange
     QString type;
     qint64 costCents = -1;
     int saleId = 0;
+    int purchaseId = 0;
     int userId = 0;
     QString note;
 };

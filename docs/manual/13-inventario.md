@@ -11,7 +11,9 @@ La pantalla **Inventario** (Ctrl+3, solo administrador) controla cuánto hay de 
 
 ## Entrada de mercancía (F5)
 
-Cuando llega mercancía (compra, donación, producción propia):
+Es la entrada **rápida**, de un solo producto y sin proveedor ni deuda (donación, producción propia, algo comprado al paso). Para una factura de un proveedor usa [Compras](ayuda:compras).
+
+Cuando llega mercancía:
 
 1. Elige el producto y pulsa **F5**, **Enter**, doble clic o *Entrada*.
 2. **Cantidad**: lo que entra (acepta decimales para kg, lb, l, m).
@@ -19,6 +21,10 @@ Cuando llega mercancía (compra, donación, producción propia):
 4. **Actualizar el costo del producto**: si está marcado, el nuevo costo pasa a ser el costo del producto (afecta la ganancia de las ventas siguientes).
 5. **Proveedor / nota**: opcional, por ejemplo el nombre del proveedor o el número de factura.
 6. **Enter** registra la entrada. Antes se muestra cuánto quedará en stock.
+
+## Precios de compra
+
+El botón **Precios de compra** del producto elegido muestra a cómo se ha comprado cada vez y cuánto cambió. Ver [Compras y proveedores](ayuda:compras).
 
 ## Ajuste de stock (F6)
 

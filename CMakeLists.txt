@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(PosCuba VERSION 1.3.0 LANGUAGES CXX)
+project(PosCuba VERSION 1.4.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -28,6 +28,7 @@ message(STATUS "Compilando con Qt ${QT_VERSION}")
 add_library(poscore OBJECT
     src/core/Money.cpp
     src/core/Money.h
+    src/core/Purchase.h
     src/core/Product.h
     src/core/ProductValidator.cpp
     src/core/ProductValidator.h
@@ -63,6 +64,10 @@ add_library(poscore OBJECT
     src/core/services/InventoryService.h
     src/core/services/PricingService.cpp
     src/core/services/PricingService.h
+    src/core/services/PurchaseService.cpp
+    src/core/services/PurchaseService.h
+    src/core/services/SupplierService.cpp
+    src/core/services/SupplierService.h
     src/core/services/ProductImportService.cpp
     src/core/services/ProductImportService.h
     src/core/services/ProductService.cpp
@@ -91,6 +96,10 @@ add_library(poscore OBJECT
     src/data/repositories/ExpenseRepository.h
     src/data/repositories/ProductRepository.cpp
     src/data/repositories/ProductRepository.h
+    src/data/repositories/PurchaseRepository.cpp
+    src/data/repositories/PurchaseRepository.h
+    src/data/repositories/SupplierRepository.cpp
+    src/data/repositories/SupplierRepository.h
     src/data/Transaction.h
     src/data/repositories/StockMovementRepository.cpp
     src/data/repositories/StockMovementRepository.h
@@ -144,6 +153,8 @@ add_executable(pos
     src/controllers/InventoryController.h
     src/controllers/ProductController.cpp
     src/controllers/ProductController.h
+    src/controllers/PurchaseController.cpp
+    src/controllers/PurchaseController.h
     src/controllers/RefundController.cpp
     src/controllers/RefundController.h
     src/controllers/ReportController.cpp
@@ -200,6 +211,15 @@ if(POS_BUILD_TESTS)
     endforeach()
     # tst_help revisa que los temas de ayuda usados en la interfaz existan en el manual.
     target_compile_definitions(tst_help PRIVATE POS_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+
+    # Compras: incluye el controlador para comprobar el contrato con QML.
+    add_executable(tst_purchases tests/tst_purchases.cpp
+        src/controllers/PurchaseController.cpp src/controllers/PurchaseController.h)
+    target_link_libraries(tst_purchases PRIVATE poscore Qt${QT_VERSION_MAJOR}::Test)
+    if(MSVC)
+        target_compile_options(tst_purchases PRIVATE /utf-8)
+    endif()
+    add_test(NAME tst_purchases COMMAND tst_purchases)
 
     # Impresion: necesita GUI (fuentes), se ejecuta con la plataforma offscreen.
     add_executable(tst_ticketprinter tests/tst_ticketprinter.cpp src/printing/TicketPrinter.cpp)

@@ -10,7 +10,11 @@ ItemDelegate {
     property bool alert: false
     property string tip: ""
 
-    implicitHeight: 40
+    // En ventanas bajas los 15 botones del menu se aprietan (28 a 40 px) para que quepa todo.
+    readonly property real windowHeight: ApplicationWindow.window ? ApplicationWindow.window.height : 768
+    implicitHeight: Math.max(28, Math.min(40, Math.floor((windowHeight - 215) / 15)))
+    topPadding: 2
+    bottomPadding: 2
     focusPolicy: Qt.NoFocus
 
     contentItem: RowLayout {

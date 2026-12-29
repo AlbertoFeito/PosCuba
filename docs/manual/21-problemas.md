@@ -43,9 +43,14 @@ Instala su driver de Windows, enciéndela y pulsa **Actualizar** junto a la list
 
 Se vendió más de lo registrado. Corrígelo con una entrada o un ajuste en [Inventario](ayuda:inventario).
 
+## No puedo anular una compra
+
+Parte de esa mercancía ya se vendió o se ajustó y algún producto quedaría en negativo. Corrige el stock con un ajuste en [Inventario](ayuda:inventario) o deja la compra como está. Ver [Compras](ayuda:compras).
+
 ## La caja no cuadra al cerrar
 
-- ¿Se registraron todos los retiros (pagos a proveedores, gastos)?
+- ¿Se registraron todos los retiros (gastos, pagos a proveedores)?
+- ¿Un pago a proveedor salió de la gaveta pero se registró como *Transferencia* u *Otro dinero*? ¿O se anotó además como retiro a mano? Ver [Compras](ayuda:compras).
 - ¿Algún pago por transferencia se cobró como efectivo, o al revés?
 - ¿El vuelto de un pago en USD/MLC se dio bien? El vuelto siempre es en la moneda base.
 - ¿El fondo inicial se contó bien al abrir?
@@ -60,7 +65,7 @@ Hay productos sin **precio de costo**: toda su venta cuenta como ganancia. Carga
 
 ## La ganancia neta sale negativa
 
-Los gastos del período superan la ganancia bruta. Revisa en [Gastos](ayuda:gastos) que no haya compras de mercancía anotadas como gasto (esas van en Inventario) ni gastos repetidos.
+Los gastos del período superan la ganancia bruta. Revisa en [Gastos](ayuda:gastos) que no haya compras de mercancía anotadas como gasto (esas van en [Compras](ayuda:compras) o en Inventario) ni gastos repetidos.
 
 ## El CSV se abre en una sola columna en Excel
 

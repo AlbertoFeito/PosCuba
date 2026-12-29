@@ -13,13 +13,14 @@ int StockMovementRepository::insert(const StockMovement &m)
 {
     QSqlQuery q(m_db);
     q.prepare(QStringLiteral(
-        "INSERT INTO stock_movements (product_id, type, qty_milli, cost_cents, sale_id, user_id, "
-        "note, stock_after_milli) VALUES (:p, :t, :q, :c, :s, :u, :n, :after)"));
+        "INSERT INTO stock_movements (product_id, type, qty_milli, cost_cents, sale_id, purchase_id, user_id, "
+        "note, stock_after_milli) VALUES (:p, :t, :q, :c, :s, :pu, :u, :n, :after)"));
     q.bindValue(QStringLiteral(":p"), m.productId);
     q.bindValue(QStringLiteral(":t"), m.type);
     q.bindValue(QStringLiteral(":q"), m.qtyMilli);
     q.bindValue(QStringLiteral(":c"), m.costCents >= 0 ? QVariant(m.costCents) : QVariant());
     q.bindValue(QStringLiteral(":s"), m.saleId > 0 ? QVariant(m.saleId) : QVariant());
+    q.bindValue(QStringLiteral(":pu"), m.purchaseId > 0 ? QVariant(m.purchaseId) : QVariant());
     q.bindValue(QStringLiteral(":u"), m.userId);
     q.bindValue(QStringLiteral(":n"), m.note.isEmpty() ? QVariant() : QVariant(m.note));
     q.bindValue(QStringLiteral(":after"), m.stockAfterMilli);

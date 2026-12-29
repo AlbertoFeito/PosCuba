@@ -47,7 +47,7 @@ Elige el gasto y pulsa **Supr** o **Borrar gasto**. Un gasto pagado de la caja s
 
 Vienen creadas: Alquiler, Electricidad, Agua y gas, Salarios, Transporte, Impuestos y tasas, Mantenimiento, Compras menores y Otros. Se agregan más con **+** al registrar un gasto.
 
-La **compra de mercancía para vender no es un gasto**: se registra como entrada en [Inventario](ayuda:inventario) y su costo ya se descuenta en la ganancia bruta. Registrarla también aquí la contaría dos veces.
+La **compra de mercancía para vender no es un gasto**: se registra en [Compras](ayuda:compras) (o como entrada rápida en [Inventario](ayuda:inventario)) y su costo ya se descuenta en la ganancia bruta. Tampoco son gastos los pagos a proveedores. Registrarlos también aquí los contaría dos veces.
 
 ## Ganancia neta
 
