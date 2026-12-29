@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(PosCuba VERSION 1.5.0 LANGUAGES C CXX)
+project(PosCuba VERSION 1.6.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -64,6 +64,13 @@ add_library(poscore OBJECT
     src/core/services/ExpenseService.h
     src/core/services/InventoryService.cpp
     src/core/services/InventoryService.h
+    src/core/services/MarketService.cpp
+    src/core/services/MarketService.h
+    src/core/services/OrderService.cpp
+    src/core/services/OrderService.h
+    src/core/Market.h
+    src/data/repositories/OrderRepository.cpp
+    src/data/repositories/OrderRepository.h
     src/core/services/PricingService.cpp
     src/core/services/PricingService.h
     src/core/services/PurchaseService.cpp
@@ -117,6 +124,8 @@ add_library(poscore OBJECT
     src/models/CartModel.h
     src/models/CategoryListModel.cpp
     src/models/CategoryListModel.h
+    src/models/MenuModel.cpp
+    src/models/MenuModel.h
     src/models/MovementListModel.cpp
     src/models/MovementListModel.h
     src/models/ProductListModel.cpp
@@ -145,8 +154,8 @@ target_include_directories(posqr PUBLIC third_party/qrcodegen third_party/quirc)
 set_target_properties(posqr PROPERTIES AUTOMOC OFF AUTORCC OFF COMPILE_WARNING_AS_ERROR OFF)
 
 # ---- Aplicacion ----
-add_executable(pos
-    src/main.cpp
+# Todo lo de la app menos main.cpp, compartido por las dos ediciones (y por tst_market).
+add_library(posapp OBJECT
     src/app/AppController.cpp
     src/app/AppController.h
     src/app/Formatter.cpp
@@ -167,6 +176,8 @@ add_executable(pos
     src/controllers/HelpController.h
     src/controllers/InventoryController.cpp
     src/controllers/InventoryController.h
+    src/controllers/MarketController.cpp
+    src/controllers/MarketController.h
     src/controllers/ProductController.cpp
     src/controllers/ProductController.h
     src/controllers/PurchaseController.cpp
@@ -191,18 +202,7 @@ add_executable(pos
     src/qr/QrItem.h
     qml.qrc
 )
-# El ejecutable se llama PosCuba.exe
-set_target_properties(pos PROPERTIES OUTPUT_NAME PosCuba)
-if(POS_GUI_ONLY)
-    set_target_properties(pos PROPERTIES WIN32_EXECUTABLE ON)
-endif()
-if(WIN32)
-    # Icono e informacion de version del .exe (barras normales: valen para windres y rc.exe)
-    set(POS_ICON_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/poscuba.ico")
-    configure_file(resources/app.rc.in ${CMAKE_CURRENT_BINARY_DIR}/app.rc @ONLY)
-    target_sources(pos PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/app.rc)
-endif()
-target_link_libraries(pos PRIVATE
+target_link_libraries(posapp PUBLIC
     poscore
     posqr
     Qt${QT_VERSION_MAJOR}::Gui
@@ -212,7 +212,30 @@ target_link_libraries(pos PRIVATE
     Qt${QT_VERSION_MAJOR}::PrintSupport
 )
 
-foreach(t poscore pos)
+# Un ejecutable por edicion: PosCuba.exe (Tienda) y PosCubaMercado.exe (Mercado).
+function(pos_add_edition target exe market icon description)
+    add_executable(${target} src/main.cpp)
+    set_target_properties(${target} PROPERTIES OUTPUT_NAME ${exe})
+    target_compile_definitions(${target} PRIVATE POS_MARKET_EDITION=${market})
+    if(POS_GUI_ONLY)
+        set_target_properties(${target} PROPERTIES WIN32_EXECUTABLE ON)
+    endif()
+    if(WIN32)
+        # Icono e informacion de version del .exe (barras normales: valen para windres y rc.exe)
+        set(POS_EXE_NAME "${exe}")
+        set(POS_FILE_DESCRIPTION "${description}")
+        set(POS_ICON_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/${icon}")
+        configure_file(resources/app.rc.in ${CMAKE_CURRENT_BINARY_DIR}/${target}.rc @ONLY)
+        target_sources(${target} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/${target}.rc)
+    endif()
+    # Las librerias OBJECT se enlazan todas directamente (sus objetos no pasan de una a otra).
+    target_link_libraries(${target} PRIVATE posapp poscore posqr)
+endfunction()
+
+pos_add_edition(pos PosCuba 0 poscuba.ico "PosCuba - Punto de venta")
+pos_add_edition(posmercado PosCubaMercado 1 poscuba-mercado.ico "PosCuba Mercado - Punto de venta")
+
+foreach(t poscore posapp pos posmercado)
     target_compile_definitions(${t} PRIVATE QT_DEPRECATED_WARNINGS POS_VERSION="${PROJECT_VERSION}")
     if(MSVC)
         target_compile_options(${t} PRIVATE /W4 /utf-8)
@@ -243,6 +266,15 @@ if(POS_BUILD_TESTS)
         target_compile_options(tst_purchases PRIVATE /utf-8)
     endif()
     add_test(NAME tst_purchases COMMAND tst_purchases)
+
+    # Mercado: pedidos, raciones, mermas y controladores.
+    add_executable(tst_market tests/tst_market.cpp)
+    target_link_libraries(tst_market PRIVATE posapp poscore posqr Qt${QT_VERSION_MAJOR}::Test)
+    if(MSVC)
+        target_compile_options(tst_market PRIVATE /utf-8)
+    endif()
+    add_test(NAME tst_market COMMAND tst_market)
+    set_tests_properties(tst_market PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     # Impresion: necesita GUI (fuentes), se ejecuta con la plataforma offscreen.
     add_executable(tst_ticketprinter tests/tst_ticketprinter.cpp src/printing/TicketPrinter.cpp)

@@ -77,6 +77,27 @@ jobs:
           $mingw = Join-Path $env:IQTA_TOOLS "mingw1310_64\bin"
           .\scripts\deploy.ps1 -QtDir $env:QT_ROOT_DIR -MingwBin $mingw
 
+      - name: Probar el instalador (solo Mercado y las dos)
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dist\*-Setup.exe | Select-Object -First 1).FullName
+          $silent = @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART")
+          $cases = @(
+            @{ type = "mercado"; present = @("PosCubaMercado.exe"); absent = @("PosCuba.exe") },
+            @{ type = "ambas"; present = @("PosCubaMercado.exe", "PosCuba.exe"); absent = @() }
+          )
+          foreach ($c in $cases) {
+            $dir = Join-Path $env:RUNNER_TEMP "instalado-$($c.type)"
+            $p = Start-Process -FilePath $setup -Wait -PassThru `
+                   -ArgumentList ($silent + @("/CURRENTUSER", "/TYPE=$($c.type)", "/DIR=`"$dir`""))
+            if ($p.ExitCode -ne 0) { throw "El instalador ($($c.type)) terminó con código $($p.ExitCode)" }
+            foreach ($f in $c.present) { if (-not (Test-Path (Join-Path $dir $f))) { throw "$($c.type): falta $f" } }
+            foreach ($f in $c.absent) { if (Test-Path (Join-Path $dir $f)) { throw "$($c.type): sobra $f" } }
+            if (-not (Test-Path (Join-Path $dir "sqldrivers\qsqlite.dll"))) { throw "$($c.type): faltan las DLL" }
+            $u = Start-Process -FilePath (Join-Path $dir "unins000.exe") -ArgumentList $silent -Wait -PassThru
+            if ($u.ExitCode -ne 0) { throw "La desinstalación ($($c.type)) terminó con código $($u.ExitCode)" }
+          }
+
       - name: Publicar artefacto
         uses: actions/upload-artifact@v4
         with:

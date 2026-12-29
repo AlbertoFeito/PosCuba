@@ -8,6 +8,7 @@
 #include "core/services/InventoryService.h"
 #include "data/repositories/CashRepository.h"
 #include "data/repositories/CustomerRepository.h"
+#include "data/repositories/OrderRepository.h"
 #include "data/repositories/RefundRepository.h"
 
 // Devoluciones parciales y anulaciones de ventas.
@@ -15,6 +16,8 @@
 //   Si la devolucion deja la venta sin nada, se devuelve exactamente lo que falta del total.
 // - El dinero sale de la caja abierta (efectivo en moneda base) o se devuelve por transferencia.
 // - Lo devuelto puede volver al inventario (restock) o no (producto danado).
+// - La elaboracion de un pedido entregado no vuelve a raciones (la comida ya salio).
+// - Un pedido pendiente se anula si no le queda nada de elaboracion.
 // - Si ya no queda nada vendido, la venta pasa a 'voided' (anulada).
 class RefundService
 {
@@ -37,4 +40,5 @@ private:
     CashService m_cash;
     InventoryService m_inventory;
     CustomerRepository m_customers;
+    OrderRepository m_orders;
 };

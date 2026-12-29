@@ -41,32 +41,40 @@ if ($LASTEXITCODE -ne 0) { throw "Falló la configuración de CMake" }
 cmake --build $buildDir --config Release --parallel
 if ($LASTEXITCODE -ne 0) { throw "Falló la compilación" }
 
-$exe = Get-ChildItem -Path $buildDir -Recurse -Filter "PosCuba.exe" | Select-Object -First 1
-if (-not $exe) { throw "No se encontró PosCuba.exe en $buildDir" }
+$exeNames = @("PosCuba.exe", "PosCubaMercado.exe")
+$exes = foreach ($name in $exeNames) {
+    $exe = Get-ChildItem -Path $buildDir -Recurse -Filter $name | Select-Object -First 1
+    if (-not $exe) { throw "No se encontró $name en $buildDir" }
+    $exe
+}
 
-# 2) Carpeta limpia con el ejecutable
+# 2) Carpeta limpia con los dos ejecutables (Tienda y Mercado)
 if (Test-Path $distDir) { Remove-Item -Recurse -Force $distDir }
 New-Item -ItemType Directory -Force -Path $distDir | Out-Null
-Copy-Item $exe.FullName $distDir
+foreach ($exe in $exes) { Copy-Item $exe.FullName $distDir }
 
 # 3) Dependencias de Qt (DLL, plugins: sqlite, impresión, plataforma; módulos QML usados)
 $deployArgs = @("--release", "--qmldir", (Join-Path $root "qml"), "--compiler-runtime")
 if (-not $KeepTranslations) { $deployArgs += "--no-translations" }
-& windeployqt @deployArgs (Join-Path $distDir "PosCuba.exe")
-if ($LASTEXITCODE -ne 0) { throw "Falló windeployqt" }
+foreach ($name in $exeNames) {
+    & windeployqt @deployArgs (Join-Path $distDir $name)
+    if ($LASTEXITCODE -ne 0) { throw "Falló windeployqt con $name" }
+}
 
-# 4) Comprobaciones mínimas: plugins imprescindibles
-$required = @("sqldrivers\qsqlite.dll", "platforms\qwindows.dll")
+# 4) Comprobaciones mínimas: los dos programas y los plugins imprescindibles
+$required = $exeNames + @("sqldrivers\qsqlite.dll", "platforms\qwindows.dll")
 foreach ($r in $required) {
     if (-not (Test-Path (Join-Path $distDir $r))) { throw "Falta $r en la carpeta distribuible" }
 }
 
 # 5) Acceso directo para PCs con problemas de gráficos (render por software)
-@"
+foreach ($app in @(@("PosCuba", "PosCuba.exe"), @("PosCuba Mercado", "PosCubaMercado.exe"))) {
+    @"
 @echo off
 rem Usar si la ventana sale en negro o parpadea (drivers de video viejos).
-start "" "%~dp0PosCuba.exe" --software
-"@ | Set-Content -Encoding ASCII (Join-Path $distDir "PosCuba (modo compatible).bat")
+start "" "%~dp0$($app[1])" --software
+"@ | Set-Content -Encoding ASCII (Join-Path $distDir "$($app[0]) (modo compatible).bat")
+}
 
 Copy-Item (Join-Path $root "README.md") $distDir -ErrorAction SilentlyContinue
 

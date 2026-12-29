@@ -17,7 +17,10 @@ struct Product
     qint64 stockMilli = 0;    // solo lectura aqui; lo cambia Inventario
     qint64 minStockMilli = 0;
     bool active = true;
+    QString kind = QStringLiteral("closed");   // ProductKind: "closed" | "prepared"
+    bool inMenu = false;      // sale en los botones del menu
 
+    bool isPrepared() const { return kind == QLatin1String("prepared"); }
     bool isLowStock() const { return minStockMilli > 0 && stockMilli <= minStockMilli; }
 };
 

@@ -2,6 +2,7 @@
 
 #include <QCoreApplication>
 
+#include "core/Money.h"
 #include "core/ProductValidator.h"
 
 namespace {
@@ -29,6 +30,17 @@ bool ProductService::save(Product &p, QString *error)
     if (m_products.barcodeExists(p.barcode, p.id)) {
         setErr(error, tr("Ya existe un producto con el código de barras %1.").arg(p.barcode));
         return false;
+    }
+
+    if (p.id != 0) {
+        Product old;
+        if (m_products.get(p.id, &old) && old.kind != p.kind && old.stockMilli != 0) {
+            setErr(error, tr("No se puede cambiar el tipo de «%1» mientras tenga existencias (%2). "
+                             "Déjalo en cero primero.")
+                              .arg(old.name, (old.stockMilli < 0 ? QStringLiteral("-") : QString())
+                                                 + Money::formatMilli(qAbs(old.stockMilli))));
+            return false;
+        }
     }
 
     if (p.id == 0) {

@@ -29,9 +29,22 @@ class SaleController : public QObject
     Q_PROPERTY(bool hasOpenSession READ hasOpenSession NOTIFY sessionChanged)
     Q_PROPERTY(QVariantList currencies READ currencies NOTIFY currenciesChanged)
     Q_PROPERTY(QString baseCurrency READ baseCurrency NOTIFY currenciesChanged)
+    // Pedido de elaboracion
+    Q_PROPERTY(QString service READ service WRITE setService NOTIFY serviceChanged)
+    Q_PROPERTY(QString orderNote READ orderNote WRITE setOrderNote NOTIFY orderNoteChanged)
+    Q_PROPERTY(bool hasPrepared READ hasPrepared NOTIFY totalsChanged)
 
 public:
     SaleController(QSqlDatabase db, const Session *session, QObject *parent = nullptr);
+
+    // La edicion Tienda no vende productos de elaboracion.
+    void setMarketEdition(bool market) { m_kind = market ? ProductFilter::All : ProductFilter::Closed; }
+
+    QString service() const { return m_service; }
+    void setService(const QString &service);
+    QString orderNote() const { return m_orderNote; }
+    void setOrderNote(const QString &note);
+    bool hasPrepared() const;
 
     QAbstractItemModel *cart() { return &m_cart; }
     QAbstractItemModel *searchResults() { return &m_results; }
@@ -63,7 +76,7 @@ public:
     // Salida: { valid, error, paidText, changeText, remainingText }
     Q_INVOKABLE QVariantMap previewPayment(const QVariantMap &form) const;
     // form: igual que previewPayment + allowNegative (bool).
-    // Salida: { ok, error, stockIssues: [..], number, changeText }
+    // Salida: { ok, error, stockIssues: [..], number, changeText, hasOrder, orderId, orderNumber }
     Q_INVOKABLE QVariantMap checkout(const QVariantMap &form);
 
 public slots:
@@ -78,12 +91,15 @@ signals:
     void totalsChanged();
     void sessionChanged();
     void currenciesChanged();
+    void serviceChanged();
+    void orderNoteChanged();
     void saleCompleted(int number);
 
 private:
     qint64 subtotal() const;
     qint64 discount() const;
     qint64 total() const;
+    void resetOrder();
     bool buildPayments(const QVariantMap &form, QVector<Payment> *out, QString *error) const;
     QVariantMap addLine(const Product &p, qint64 qtyMilli);
 
@@ -101,4 +117,7 @@ private:
     bool m_hasOpenSession = false;
     QVariantList m_currencies;
     QString m_baseCurrency;
+    ProductFilter::Kind m_kind = ProductFilter::All;
+    QString m_service = ServiceType::here();
+    QString m_orderNote;
 };

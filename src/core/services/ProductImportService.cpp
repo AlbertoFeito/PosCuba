@@ -264,6 +264,9 @@ ImportPlan ProductImportService::plan(const QString &csvText, bool updateStock)
             p.categoryName = ir.categoryName;
         }
 
+        if (p.isPrepared())
+            p.unit = QStringLiteral("u");
+
         if (ir.status == ImportRow::Error && !ir.error.isEmpty()) {
             ir.product = p;
             plan.rows.append(ir);

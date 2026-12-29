@@ -80,6 +80,8 @@ QVariantMap ProductController::get(int id)
         {QStringLiteral("minStock"), Money::formatMilli(p.minStockMilli)},
         {QStringLiteral("stock"), Money::formatMilli(p.stockMilli)},
         {QStringLiteral("active"), p.active},
+        {QStringLiteral("kind"), p.kind},
+        {QStringLiteral("inMenu"), p.inMenu},
     };
 }
 
@@ -94,6 +96,14 @@ QVariantMap ProductController::save(const QVariantMap &form)
     p.name = form.value(QStringLiteral("name")).toString();
     p.categoryId = form.value(QStringLiteral("categoryId")).toInt();
     p.unit = form.value(QStringLiteral("unit")).toString();
+
+    // Sin estos campos se conserva lo que ya tenia; un producto de elaboracion nuevo sale en el menu.
+    Product old;
+    const bool exists = p.id > 0 && m_service.products().get(p.id, &old);
+    p.kind = form.contains(QStringLiteral("kind")) ? form.value(QStringLiteral("kind")).toString()
+                                                   : (exists ? old.kind : p.kind);
+    p.inMenu = form.contains(QStringLiteral("inMenu")) ? form.value(QStringLiteral("inMenu")).toBool()
+                                                       : (exists ? old.inMenu : p.isPrepared());
 
     const QString cost = form.value(QStringLiteral("cost")).toString().trimmed();
     const QString price = form.value(QStringLiteral("price")).toString().trimmed();

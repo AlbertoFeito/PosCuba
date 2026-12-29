@@ -20,6 +20,7 @@ public:
         PriceTextRole,
         TotalTextRole,
         StockShortRole,
+        PreparedRole,
     };
 
     explicit CartModel(QObject *parent = nullptr);

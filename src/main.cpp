@@ -6,6 +6,7 @@
 #include <QQuickWindow>
 #include <QStandardPaths>
 #include <QDir>
+#include <QLockFile>
 #include <QUrl>
 
 #include "app/AppController.h"
@@ -18,6 +19,7 @@
 #include "controllers/ExpenseController.h"
 #include "controllers/HelpController.h"
 #include "controllers/InventoryController.h"
+#include "controllers/MarketController.h"
 #include "controllers/ProductController.h"
 #include "controllers/PurchaseController.h"
 #include "controllers/RefundController.h"
@@ -28,6 +30,10 @@
 #include "controllers/UserController.h"
 #include "data/Database.h"
 #include "qr/QrItem.h"
+
+#ifndef POS_MARKET_EDITION
+#define POS_MARKET_EDITION 0
+#endif
 
 int main(int argc, char *argv[])
 {
@@ -45,7 +51,9 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationName(QStringLiteral("PosCuba"));
     QCoreApplication::setApplicationName(QStringLiteral("PosCuba"));
     QCoreApplication::setApplicationVersion(QStringLiteral(POS_VERSION));
-    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/poscuba.png")));
+    const bool market = POS_MARKET_EDITION != 0;
+    QGuiApplication::setWindowIcon(QIcon(market ? QStringLiteral(":/icons/poscuba-mercado.png")
+                                                : QStringLiteral(":/icons/poscuba.png")));
 
     // Fusion existe en Qt 5.14 y Qt 6 y se ve igual en ambos.
     QQuickStyle::setStyle(QStringLiteral("Fusion"));
@@ -53,7 +61,21 @@ int main(int argc, char *argv[])
     const QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(dataDir);
 
+    // Las dos ediciones comparten la base de datos: solo una abierta a la vez.
+    QLockFile lock(QDir(dataDir).filePath(QStringLiteral("pos.lock")));
+    lock.setStaleLockTime(0);   // solo se descarta si su proceso ya no existe
+    const bool locked = lock.tryLock(200);
+
     AppController controller;
+    controller.setMarketEdition(market);
+    if (!locked && lock.error() == QLockFile::LockFailedError) {
+        QQmlApplicationEngine notice;
+        notice.rootContext()->setContextProperty(QStringLiteral("app"), &controller);
+        notice.load(QUrl(QStringLiteral("qrc:/qml/AlreadyOpen.qml")));
+        if (notice.rootObjects().isEmpty())
+            return -1;
+        return app.exec();
+    }
     controller.initialize(QDir(dataDir).filePath(QStringLiteral("pos.db")));
 
     Formatter formatter;
@@ -108,6 +130,28 @@ int main(int argc, char *argv[])
     });
     QObject::connect(&userController, &UserController::usersChanged, &controller, &AppController::refreshLoginUsers);
     QObject::connect(&userController, &UserController::usersChanged, &controller, &AppController::refreshSessionUser);
+    MarketController marketController(Database::connection(), controller.session());
+    marketController.setMarketEdition(market);
+    productController.setMarketEdition(market);
+    saleController.setMarketEdition(market);
+    // Menu, pedidos y raciones se releen con cualquier cambio de ventas, productos, stock o sesion.
+    QObject::connect(&saleController, &SaleController::saleCompleted, &marketController, &MarketController::refresh);
+    QObject::connect(&refundController, &RefundController::refunded, &marketController, &MarketController::refresh);
+    QObject::connect(&productController, &ProductController::productsChanged,
+                     &marketController, &MarketController::refresh);
+    QObject::connect(&catalogController, &CatalogController::catalogChanged,
+                     &marketController, &MarketController::refresh);
+    QObject::connect(&inventoryController, &InventoryController::stockChanged,
+                     &marketController, &MarketController::refresh);
+    QObject::connect(&purchaseController, &PurchaseController::stockChanged,
+                     &marketController, &MarketController::refresh);
+    QObject::connect(&controller, &AppController::sessionChanged, &marketController, &MarketController::refresh);
+    QObject::connect(&marketController, &MarketController::stockChanged, &app, [&]() {
+        inventoryController.reload();
+        productController.reload();
+        saleController.refreshResults();
+        reportController.refresh();
+    });
     ticketController.refreshPrinters();
     if (controller.dbReady()) {
         productController.reloadCategories();
@@ -118,6 +162,7 @@ int main(int argc, char *argv[])
         cashController.refresh();
         ticketController.reloadSettings();
         transfermovilController.reload();
+        marketController.refresh();
         backupController.autoBackupIfDue();
     }
     QObject::connect(&cashController, &CashController::sessionClosed, &backupController, &BackupController::autoBackupNow);
@@ -135,6 +180,7 @@ int main(int argc, char *argv[])
         reportController.refresh();
         currencyController.refresh();
         helpController.reloadSettings();
+        marketController.refresh();
         controller.reloadAfterRestore();
     });
     QObject::connect(&cashController, &CashController::sessionOpenedOrClosed,
@@ -170,6 +216,7 @@ int main(int argc, char *argv[])
     ctx->setContextProperty(QStringLiteral("customerCtrl"), &customerController);
     ctx->setContextProperty(QStringLiteral("expenseCtrl"), &expenseController);
     ctx->setContextProperty(QStringLiteral("purchaseCtrl"), &purchaseController);
+    ctx->setContextProperty(QStringLiteral("marketCtrl"), &marketController);
     engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
     if (engine.rootObjects().isEmpty())
         return -1;

@@ -8,7 +8,7 @@ namespace {
 
 const char *kSelect =
     "SELECT p.id, p.code, p.barcode, p.name, p.category_id, c.name, p.cost_cents, "
-    "p.price_cents, p.unit, p.stock_milli, p.min_stock_milli, p.active "
+    "p.price_cents, p.unit, p.stock_milli, p.min_stock_milli, p.active, p.kind, p.in_menu "
     "FROM products p LEFT JOIN categories c ON c.id = p.category_id ";
 
 Product readRow(const QSqlQuery &q)
@@ -26,6 +26,8 @@ Product readRow(const QSqlQuery &q)
     p.stockMilli = q.value(9).toLongLong();
     p.minStockMilli = q.value(10).toLongLong();
     p.active = q.value(11).toBool();
+    p.kind = q.value(12).toString();
+    p.inMenu = q.value(13).toBool();
     return p;
 }
 
@@ -35,6 +37,15 @@ QString escapeLike(QString s)
     s.replace(QLatin1Char('%'), QLatin1String("\\%"));
     s.replace(QLatin1Char('_'), QLatin1String("\\_"));
     return s;
+}
+
+QString kindClause(ProductFilter::Kind kind)
+{
+    if (kind == ProductFilter::Closed)
+        return QStringLiteral("AND p.kind = 'closed' ");
+    if (kind == ProductFilter::Prepared)
+        return QStringLiteral("AND p.kind = 'prepared' ");
+    return QString();
 }
 
 QVariant nullIfEmpty(const QString &s) { return s.isEmpty() ? QVariant() : QVariant(s); }
@@ -55,6 +66,7 @@ QVector<Product> ProductRepository::find(const ProductFilter &f)
     QString sql = QString::fromLatin1(kSelect) + QStringLiteral("WHERE 1=1 ");
     if (!f.includeInactive)
         sql += QStringLiteral("AND p.active = 1 ");
+    sql += kindClause(f.kind);
     if (f.categoryId > 0)
         sql += QStringLiteral("AND p.category_id = :cat ");
     if (f.lowStockOnly)
@@ -152,8 +164,8 @@ int ProductRepository::insert(const Product &p)
     QSqlQuery q(m_db);
     q.prepare(QStringLiteral(
         "INSERT INTO products (code, barcode, name, category_id, cost_cents, price_cents, "
-        "unit, min_stock_milli, active) "
-        "VALUES (:code, :barcode, :name, :cat, :cost, :price, :unit, :min, :active)"));
+        "unit, min_stock_milli, active, kind, in_menu) "
+        "VALUES (:code, :barcode, :name, :cat, :cost, :price, :unit, :min, :active, :kind, :menu)"));
     q.bindValue(QStringLiteral(":code"), p.code);
     q.bindValue(QStringLiteral(":barcode"), nullIfEmpty(p.barcode));
     q.bindValue(QStringLiteral(":name"), p.name);
@@ -163,6 +175,8 @@ int ProductRepository::insert(const Product &p)
     q.bindValue(QStringLiteral(":unit"), p.unit);
     q.bindValue(QStringLiteral(":min"), p.minStockMilli);
     q.bindValue(QStringLiteral(":active"), p.active ? 1 : 0);
+    q.bindValue(QStringLiteral(":kind"), p.kind);
+    q.bindValue(QStringLiteral(":menu"), p.inMenu ? 1 : 0);
     if (!q.exec()) {
         m_lastError = q.lastError().text();
         return -1;
@@ -176,6 +190,7 @@ bool ProductRepository::update(const Product &p)
     q.prepare(QStringLiteral(
         "UPDATE products SET code = :code, barcode = :barcode, name = :name, category_id = :cat, "
         "cost_cents = :cost, price_cents = :price, unit = :unit, min_stock_milli = :min, "
+        "kind = :kind, in_menu = :menu, "
         "updated_at = datetime('now','localtime') WHERE id = :id"));
     q.bindValue(QStringLiteral(":code"), p.code);
     q.bindValue(QStringLiteral(":barcode"), nullIfEmpty(p.barcode));
@@ -185,6 +200,8 @@ bool ProductRepository::update(const Product &p)
     q.bindValue(QStringLiteral(":price"), p.priceCents);
     q.bindValue(QStringLiteral(":unit"), p.unit);
     q.bindValue(QStringLiteral(":min"), p.minStockMilli);
+    q.bindValue(QStringLiteral(":kind"), p.kind);
+    q.bindValue(QStringLiteral(":menu"), p.inMenu ? 1 : 0);
     q.bindValue(QStringLiteral(":id"), p.id);
     if (!q.exec()) {
         m_lastError = q.lastError().text();
@@ -278,21 +295,21 @@ bool ProductRepository::setPrice(int id, qint64 priceCents)
 int ProductRepository::countLowStock()
 {
     QSqlQuery q(m_db);
-    if (q.exec(QStringLiteral("SELECT COUNT(*) FROM products WHERE active = 1 AND min_stock_milli > 0 "
+    if (q.exec(QStringLiteral("SELECT COUNT(*) FROM products WHERE active = 1 AND kind = 'closed' AND min_stock_milli > 0 "
                               "AND stock_milli <= min_stock_milli")) && q.next())
         return q.value(0).toInt();
     return 0;
 }
 
-bool ProductRepository::findExact(const QString &text, Product *out)
+bool ProductRepository::findExact(const QString &text, Product *out, ProductFilter::Kind kind)
 {
     const QString t = text.trimmed();
     if (t.isEmpty())
         return false;
     QSqlQuery q(m_db);
     q.prepare(QString::fromLatin1(kSelect)
-              + QStringLiteral("WHERE p.active = 1 AND (p.barcode = :b OR p.code = :c) "
-                               "ORDER BY (p.barcode = :b2) DESC LIMIT 1"));
+              + QStringLiteral("WHERE p.active = 1 AND (p.barcode = :b OR p.code = :c) ") + kindClause(kind)
+              + QStringLiteral("ORDER BY (p.barcode = :b2) DESC LIMIT 1"));
     q.bindValue(QStringLiteral(":b"), t);
     q.bindValue(QStringLiteral(":c"), t);
     q.bindValue(QStringLiteral(":b2"), t);

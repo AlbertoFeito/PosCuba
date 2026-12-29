@@ -14,6 +14,7 @@ InventoryController::InventoryController(QSqlDatabase db, const Session *session
     , m_service(db)
     , m_session(session)
 {
+    m_filter.kind = ProductFilter::Closed;   // las raciones se manejan en Elaboracion
 }
 
 void InventoryController::setSearchText(const QString &text)
@@ -69,7 +70,7 @@ void InventoryController::reloadProducts()
 void InventoryController::reloadSelection()
 {
     Product p;
-    if (m_selectedId > 0 && m_service.products().get(m_selectedId, &p)) {
+    if (m_selectedId > 0 && m_service.products().get(m_selectedId, &p) && !p.isPrepared()) {
         m_selected = {
             {QStringLiteral("id"), p.id},
             {QStringLiteral("code"), p.code},

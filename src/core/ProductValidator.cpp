@@ -2,6 +2,8 @@
 
 #include <QCoreApplication>
 
+#include "core/Market.h"
+
 namespace {
 QString tr(const char *s) { return QCoreApplication::translate("ProductValidator", s); }
 
@@ -37,6 +39,10 @@ QString ProductValidator::validate(Product &p)
         return tr("El nombre es obligatorio.");
     if (p.name.size() > 120)
         return tr("El nombre no puede tener más de 120 caracteres.");
+    if (p.kind != ProductKind::closed() && p.kind != ProductKind::prepared())
+        return tr("Tipo de producto no válido.");
+    if (p.isPrepared())
+        p.unit = QStringLiteral("u");   // las raciones se cuentan por unidades
     if (!units().contains(p.unit))
         return tr("Unidad no válida.");
     if (p.costCents < 0 || p.priceCents < 0)

@@ -40,7 +40,12 @@ QVariant MovementListModel::data(const QModelIndex &index, int role) const
         return dt.isValid() ? dt.toString(QStringLiteral("dd/MM/yyyy HH:mm")) : m.createdAt;
     }
     case TypeRole: return m.type;
-    case TypeTextRole: return typeText(m.type);
+    case TypeTextRole:
+        if (m.detail == MovementDetail::portions())
+            return tr("Raciones");
+        if (m.detail == MovementDetail::waste())
+            return tr("Merma");
+        return typeText(m.type);
     case QtyTextRole:
         return (m.qtyMilli > 0 ? QStringLiteral("+") : QStringLiteral("-")) + Money::formatMilli(qAbs(m.qtyMilli));
     case IsIncreaseRole: return m.qtyMilli > 0;

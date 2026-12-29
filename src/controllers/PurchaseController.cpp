@@ -290,9 +290,10 @@ QVariantList PurchaseController::searchProducts(const QString &text)
     ProductFilter f;
     f.text = text;
     f.limit = 30;
+    f.kind = ProductFilter::Closed;
     QVector<Product> found = m_products.find(f);
     Product exact;
-    if (m_products.getByBarcode(text.trimmed(), &exact) && exact.active) {
+    if (m_products.getByBarcode(text.trimmed(), &exact) && exact.active && !exact.isPrepared()) {
         for (int i = found.size() - 1; i >= 0; --i) {
             if (found.at(i).id == exact.id)
                 found.remove(i);

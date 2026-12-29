@@ -43,6 +43,7 @@ QVariantMap RefundController::load(int saleId)
             {QStringLiteral("available"), double(it.availableMilli())},
             {QStringLiteral("availableText"), Money::formatMilli(it.availableMilli())},
             {QStringLiteral("priceText"), Money::formatCents(it.priceCents)},
+            {QStringLiteral("prepared"), it.prepared},
         });
     }
     QVariantMap out = result(true, QString());
@@ -56,6 +57,7 @@ QVariantMap RefundController::load(int saleId)
     out.insert(QStringLiteral("voided"), st.voided());
     out.insert(QStringLiteral("hasCustomer"), st.customerId > 0);
     out.insert(QStringLiteral("customerName"), st.customerName);
+    out.insert(QStringLiteral("foodDelivered"), st.foodDelivered);
     out.insert(QStringLiteral("items"), items);
     return out;
 }

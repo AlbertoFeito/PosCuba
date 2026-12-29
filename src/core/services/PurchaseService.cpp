@@ -93,6 +93,10 @@ bool PurchaseService::save(const PurchaseDraft &draft, int userId, Purchase *sav
             setErr(error, tr("El producto de la línea %1 no existe.").arg(i + 1));
             return false;
         }
+        if (product.isPrepared()) {
+            setErr(error, tr("«%1» es de elaboración: las raciones se suman en Elaboración.").arg(product.name));
+            return false;
+        }
         if (seen.contains(l.productId)) {
             setErr(error, tr("«%1» está repetido: júntalo en una sola línea.").arg(product.name));
             return false;

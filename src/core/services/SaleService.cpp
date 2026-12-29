@@ -25,11 +25,13 @@ SaleService::SaleService(QSqlDatabase db)
     , m_currencies(db)
     , m_inventory(db)
     , m_customers(db)
+    , m_orders(db)
 {
 }
 
 CheckoutResult SaleService::checkout(const QVector<CartLine> &lines, qint64 discountCents,
-                                     QVector<Payment> payments, int userId, bool allowNegativeStock, int customerId)
+                                     QVector<Payment> payments, int userId, bool allowNegativeStock, int customerId,
+                                     const QString &service, const QString &note)
 {
     const QString cartError = SaleCalculator::validateCart(lines, discountCents);
     if (!cartError.isEmpty())
@@ -133,6 +135,16 @@ CheckoutResult SaleService::checkout(const QVector<CartLine> &lines, qint64 disc
             return fail(error);
     }
 
+    // Pedido: solo si la venta lleva algo de elaboracion.
+    int orderId = 0;
+    int orderNumber = 0;
+    if (m_orders.hasPreparedLeft(saleId)) {
+        if (!ServiceType::isValid(service))
+            return fail(tr("Indica si es para aquí o para llevar."));
+        if (!m_orders.create(saleId, service, note.simplified().left(OrderLimits::maxNote), &orderId, &orderNumber))
+            return fail(tr("No se pudo crear el pedido: %1").arg(m_orders.lastError()));
+    }
+
     if (!tx.commit())
         return fail(tr("No se pudo confirmar la venta."));
 
@@ -141,5 +153,8 @@ CheckoutResult SaleService::checkout(const QVector<CartLine> &lines, qint64 disc
     r.saleId = saleId;
     r.number = number;
     r.change = totals.change;
+    r.hasOrder = orderId > 0;
+    r.orderId = orderId;
+    r.orderNumber = orderNumber;
     return r;
 }

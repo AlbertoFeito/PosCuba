@@ -28,6 +28,7 @@ QVariant CartModel::data(const QModelIndex &index, int role) const
     case PriceTextRole: return Money::formatCents(l.priceCents);
     case TotalTextRole: return Money::formatCents(SaleCalculator::lineTotal(l));
     case StockShortRole: return l.qtyMilli > l.stockMilli;
+    case PreparedRole: return l.prepared;
     default: return QVariant();
     }
 }
@@ -43,6 +44,7 @@ QHash<int, QByteArray> CartModel::roleNames() const
         {PriceTextRole, "priceText"},
         {TotalTextRole, "totalText"},
         {StockShortRole, "stockShort"},
+        {PreparedRole, "prepared"},
     };
 }
 

@@ -33,6 +33,8 @@ QVariant ProductListModel::data(const QModelIndex &index, int role) const
     case MinStockTextRole: return Money::formatMilli(p.minStockMilli);
     case LowStockRole: return p.isLowStock();
     case ActiveRole: return p.active;
+    case PreparedRole: return p.isPrepared();
+    case InMenuRole: return p.inMenu;
     default: return QVariant();
     }
 }
@@ -53,6 +55,8 @@ QHash<int, QByteArray> ProductListModel::roleNames() const
         {MinStockTextRole, "minStockText"},
         {LowStockRole, "lowStock"},
         {ActiveRole, "active"},
+        {PreparedRole, "prepared"},
+        {InMenuRole, "inMenu"},
     };
 }
 

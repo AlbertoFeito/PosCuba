@@ -131,7 +131,12 @@ ReportSummary ReportService::summary(const QDate &from, const QDate &to)
     q.bindValue(QStringLiteral(":to"), to.toString(QStringLiteral("yyyy-MM-dd")));
     if (q.exec() && q.next())
         s.expenses = q.value(0).toLongLong();
-    s.netProfit = s.profit - s.expenses;
+    q.prepare(QStringLiteral("SELECT COALESCE(SUM(total_cents), 0) FROM waste "
+                             "WHERE created_at >= :from AND created_at < :to"));
+    bindRange(q, from, to);
+    if (q.exec() && q.next())
+        s.wasteCost = q.value(0).toLongLong();
+    s.netProfit = s.profit - s.expenses - s.wasteCost;
     s.averageTicket = s.salesCount > 0 ? (s.total + s.salesCount / 2) / s.salesCount : 0;
     s.marginPercent = s.total > 0 ? int((s.profit * 100 + s.total / 2) / s.total) : 0;
     return s;
@@ -196,6 +201,18 @@ QVector<PeriodRow> ReportService::byPeriod(const QDate &from, const QDate &to, R
             const QDate day = QDate::fromString(q.value(0).toString(), QStringLiteral("yyyy-MM-dd"));
             if (day.isValid())
                 rows[periodStart(day, group)].expenses += q.value(1).toLongLong();
+        }
+    }
+
+    // Merma del periodo
+    q.prepare(QStringLiteral("SELECT date(created_at), SUM(total_cents) FROM waste "
+                             "WHERE created_at >= :from AND created_at < :to GROUP BY date(created_at)"));
+    bindRange(q, from, to);
+    if (q.exec()) {
+        while (q.next()) {
+            const QDate day = QDate::fromString(q.value(0).toString(), QStringLiteral("yyyy-MM-dd"));
+            if (day.isValid())
+                rows[periodStart(day, group)].waste += q.value(1).toLongLong();
         }
     }
 

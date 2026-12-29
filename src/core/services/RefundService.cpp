@@ -25,6 +25,7 @@ RefundService::RefundService(QSqlDatabase db)
     , m_cash(db)
     , m_inventory(db)
     , m_customers(db)
+    , m_orders(db)
 {
 }
 
@@ -160,7 +161,8 @@ RefundResult RefundService::refund(const RefundRequest &req)
         if (!m_refunds.insertItem(refundId, it.saleItemId, it.productId, q, calc.amountByItem.value(it.saleItemId),
                                   calc.costByItem.value(it.saleItemId)))
             return fail(tr("No se pudo guardar la devolución: %1").arg(m_refunds.lastError()));
-        restockByProduct[it.productId] += q;
+        if (!(it.prepared && st.foodDelivered))
+            restockByProduct[it.productId] += q;
     }
 
     if (req.restock) {
@@ -183,6 +185,9 @@ RefundResult RefundService::refund(const RefundRequest &req)
                                     session.id, QString(), tr("Devolución #%1 · venta #%2").arg(number).arg(st.number),
                                     req.userId))
         return fail(tr("No se pudo rebajar la deuda del cliente: %1").arg(m_customers.lastError()));
+
+    if ((calc.completesSale || !m_orders.hasPreparedLeft(st.saleId)) && !m_orders.cancelPendingForSale(st.saleId))
+        return fail(tr("No se pudo anular el pedido: %1").arg(m_orders.lastError()));
 
     if (calc.completesSale && !m_refunds.setSaleStatus(st.saleId, QStringLiteral("voided")))
         return fail(tr("No se pudo anular la venta: %1").arg(m_refunds.lastError()));

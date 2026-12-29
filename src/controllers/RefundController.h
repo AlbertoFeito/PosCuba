@@ -22,7 +22,7 @@ public:
 
     int lastSaleId() const { return m_lastSaleId; }
 
-    // { ok, error, saleId, number, dateText, totalText, refundedText, remainingText, voided,
+    // { ok, error, saleId, number, dateText, totalText, refundedText, remainingText, voided, foodDelivered,
     //   items: [{ id, name, unit, soldText, returnedText, available, availableText, priceText }] }
     Q_INVOKABLE QVariantMap load(int saleId);
     // qtys: { "<id linea>": "texto cantidad" }. Salida: { ok, error, totalText, completes }

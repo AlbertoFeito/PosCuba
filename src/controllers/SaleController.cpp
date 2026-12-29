@@ -37,6 +37,7 @@ void SaleController::refreshResults()
     ProductFilter f;
     f.text = m_searchText;
     f.limit = 30;
+    f.kind = m_kind;
     m_results.setProducts(m_searchText.trimmed().isEmpty() ? QVector<Product>() : m_productsRepo.find(f));
 }
 
@@ -87,6 +88,7 @@ QVariantMap SaleController::addLine(const Product &p, qint64 qtyMilli)
     l.priceCents = p.priceCents;
     l.costCents = p.costCents;
     l.stockMilli = p.stockMilli;
+    l.prepared = p.isPrepared();
     return addResult(true, m_cart.add(l), QString());
 }
 
@@ -101,7 +103,7 @@ QVariantMap SaleController::addByCode(const QString &rawText)
         text = text.mid(star + 1).trimmed();
     }
     Product p;
-    if (!m_productsRepo.findExact(text, &p))
+    if (!m_productsRepo.findExact(text, &p, m_kind))
         return addResult(false, -1, tr("No existe un producto con el código «%1».").arg(text), true);
     return addLine(p, qty);
 }
@@ -112,7 +114,7 @@ QVariantMap SaleController::addProduct(int productId, const QString &qtyText)
     if (!Money::parseMilli(qtyText, &qty))
         return addResult(false, -1, tr("Cantidad no válida."));
     Product p;
-    if (!m_productsRepo.get(productId, &p) || !p.active)
+    if (!m_productsRepo.get(productId, &p) || !p.active || (m_kind == ProductFilter::Closed && p.isPrepared()))
         return addResult(false, -1, tr("El producto no está disponible."));
     return addLine(p, qty);
 }
@@ -143,6 +145,8 @@ QString SaleController::qtyTextAt(int row) const
 void SaleController::removeLine(int row)
 {
     m_cart.remove(row);
+    if (m_cart.count() == 0)
+        resetOrder();
     if (m_cart.count() == 0 && m_discountValue != 0) {
         m_discountValue = 0;
         emit totalsChanged();
@@ -154,7 +158,40 @@ void SaleController::clearCart()
     m_cart.clear();
     m_discountValue = 0;
     m_discountPercent = false;
+    resetOrder();
     emit totalsChanged();
+}
+
+void SaleController::setService(const QString &service)
+{
+    if (m_service == service || !ServiceType::isValid(service))
+        return;
+    m_service = service;
+    emit serviceChanged();
+}
+
+void SaleController::setOrderNote(const QString &note)
+{
+    const QString n = note.left(OrderLimits::maxNote);
+    const bool changed = m_orderNote != n;
+    m_orderNote = n;
+    if (changed || n != note)   // el campo se actualiza tambien si se recorto
+        emit orderNoteChanged();
+}
+
+bool SaleController::hasPrepared() const
+{
+    for (const CartLine &l : m_cart.lines()) {
+        if (l.prepared)
+            return true;
+    }
+    return false;
+}
+
+void SaleController::resetOrder()
+{
+    setService(ServiceType::here());
+    setOrderNote(QString());
 }
 
 QVariantMap SaleController::setDiscount(const QString &value, bool percent)
@@ -267,7 +304,8 @@ QVariantMap SaleController::checkout(const QVariantMap &form)
     const CheckoutResult res = m_saleService.checkout(m_cart.lines(), discount(), payments,
                                                       m_session ? m_session->userId : 0,
                                                       form.value(QStringLiteral("allowNegative")).toBool(),
-                                                      form.value(QStringLiteral("customerId")).toInt());
+                                                      form.value(QStringLiteral("customerId")).toInt(),
+                                                      m_service, m_orderNote);
     r.insert(QStringLiteral("ok"), res.ok);
     r.insert(QStringLiteral("error"), res.error);
     r.insert(QStringLiteral("stockIssues"), QVariant(res.stockIssues));
@@ -275,6 +313,9 @@ QVariantMap SaleController::checkout(const QVariantMap &form)
     r.insert(QStringLiteral("saleId"), res.saleId);
     r.insert(QStringLiteral("changeText"), Money::formatCents(res.change));
     r.insert(QStringLiteral("hasChange"), res.change > 0);
+    r.insert(QStringLiteral("hasOrder"), res.hasOrder);
+    r.insert(QStringLiteral("orderId"), res.orderId);
+    r.insert(QStringLiteral("orderNumber"), res.orderNumber);
     if (res.ok) {
         if (form.value(QStringLiteral("credit")).toBool())
             emit creditSale();

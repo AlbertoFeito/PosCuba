@@ -21,6 +21,7 @@ const Migration kMigrations[] = {
     {5, ":/sql/005_refunds.sql"},
     {6, ":/sql/006_credit_expenses.sql"},
     {7, ":/sql/007_suppliers_purchases.sql"},
+    {8, ":/sql/008_market.sql"},
 };
 
 } // namespace

@@ -54,6 +54,7 @@ bool InventoryService::applyChange(const StockChange &c, bool allowNegative, qin
     StockMovement m;
     m.productId = c.productId;
     m.type = c.type;
+    m.detail = c.detail;
     m.qtyMilli = c.deltaMilli;
     m.costCents = c.costCents;
     m.saleId = c.saleId;

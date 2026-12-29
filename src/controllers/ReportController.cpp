@@ -162,6 +162,8 @@ void ReportController::refresh()
         {QStringLiteral("creditPaymentsText"), Money::formatCents(s.creditPayments)},
         {QStringLiteral("hasCreditPayments"), s.creditPayments > 0},
         {QStringLiteral("expensesText"), Money::formatCents(s.expenses)},
+        {QStringLiteral("wasteText"), Money::formatCents(s.wasteCost)},
+        {QStringLiteral("hasWaste"), s.wasteCost > 0},
         {QStringLiteral("netProfitText"), Money::formatCents(s.netProfit)},
         {QStringLiteral("netNegative"), s.netProfit < 0},
         {QStringLiteral("days"), int(days)},
@@ -214,7 +216,8 @@ QVariantMap ReportController::exportPeriods()
                      csv.number(Money::formatCents(r.total)), csv.number(Money::formatCents(r.discount)),
                      csv.number(Money::formatCents(r.refunds)),
                      csv.number(Money::formatCents(r.cost)), csv.number(Money::formatCents(r.profit)),
-                     csv.number(Money::formatCents(r.expenses)), csv.number(Money::formatCents(r.profit - r.expenses))});
+                     csv.number(Money::formatCents(r.expenses)), csv.number(Money::formatCents(r.waste)),
+                     csv.number(Money::formatCents(r.profit - r.expenses - r.waste))});
     }
     const QString prefix = m_effectiveGroup == ReportGroup::Week ? QStringLiteral("ventas_por_semana")
                            : m_effectiveGroup == ReportGroup::Month ? QStringLiteral("ventas_por_mes")
@@ -222,7 +225,7 @@ QVariantMap ReportController::exportPeriods()
     const QString path = fileName(prefix);
     QString error;
     if (!csv.write(path, {tr("Inicio"), tr("Período"), tr("Ventas"), tr("Total"), tr("Descuentos"), tr("Devoluciones"),
-                          tr("Costo"), tr("Ganancia bruta"), tr("Gastos"), tr("Ganancia neta")}, rows, &error))
+                          tr("Costo"), tr("Ganancia bruta"), tr("Gastos"), tr("Merma"), tr("Ganancia neta")}, rows, &error))
         return result(false, error);
     return result(true, QString(), QDir::toNativeSeparators(path));
 }

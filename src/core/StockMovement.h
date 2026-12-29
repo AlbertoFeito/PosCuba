@@ -10,6 +10,12 @@ inline QString adjust() { return QStringLiteral("adjust"); }
 inline QString voidSale() { return QStringLiteral("void"); }
 } // namespace MovementType
 
+// Detalle de un ajuste de productos de elaboracion (vacio en los demas movimientos).
+namespace MovementDetail {
+inline QString portions() { return QStringLiteral("portions"); }
+inline QString waste() { return QStringLiteral("waste"); }
+} // namespace MovementDetail
+
 struct StockMovement
 {
     int id = 0;
@@ -17,6 +23,7 @@ struct StockMovement
     QString productName;      // solo lectura (JOIN)
     QString unit;             // solo lectura (JOIN)
     QString type;
+    QString detail;           // MovementDetail
     qint64 qtyMilli = 0;      // con signo
     qint64 costCents = -1;    // -1 = sin costo
     qint64 stockAfterMilli = 0;
@@ -34,6 +41,7 @@ struct StockChange
     int productId = 0;
     qint64 deltaMilli = 0;
     QString type;
+    QString detail;
     qint64 costCents = -1;
     int saleId = 0;
     int purchaseId = 0;

@@ -8,10 +8,13 @@
 
 struct ProductFilter
 {
+    enum Kind { All, Closed, Prepared };
+
     QString text;          // nombre (contiene), codigo (prefijo) o codigo de barras (exacto)
     int categoryId = 0;    // 0 = todas
     bool includeInactive = false;
     bool lowStockOnly = false;
+    Kind kind = All;       // se aplica antes del limite
     int limit = 1000;
 };
 
@@ -23,7 +26,7 @@ public:
     QVector<Product> find(const ProductFilter &filter);
     bool get(int id, Product *out);
     // Producto activo cuyo codigo o codigo de barras es exactamente text.
-    bool findExact(const QString &text, Product *out);
+    bool findExact(const QString &text, Product *out, ProductFilter::Kind kind = ProductFilter::All);
     // Activo o no, por codigo o por codigo de barras exactos.
     bool getByCode(const QString &code, Product *out);
     bool getByBarcode(const QString &barcode, Product *out);
@@ -39,7 +42,7 @@ public:
     bool setStock(int id, qint64 stockMilli);
     bool setCost(int id, qint64 costCents);
     bool setPrice(int id, qint64 priceCents);
-    int countLowStock();
+    int countLowStock();                     // solo productos cerrados
 
     QString lastError() const { return m_lastError; }
 

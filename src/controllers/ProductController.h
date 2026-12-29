@@ -25,6 +25,9 @@ class ProductController : public QObject
 public:
     ProductController(QSqlDatabase db, const Session *session, QObject *parent = nullptr);
 
+    // La edicion Tienda no muestra los productos de elaboracion.
+    void setMarketEdition(bool market) { m_filter.kind = market ? ProductFilter::All : ProductFilter::Closed; }
+
     QAbstractItemModel *products() { return &m_products; }
     QAbstractItemModel *categoryFilterModel() { return &m_categoryFilter; }
     QAbstractItemModel *categoryModel() { return &m_categoryForm; }
@@ -41,7 +44,7 @@ public:
     Q_INVOKABLE void reloadCategories();
     // Mapa con los campos del formulario como texto; vacio si no existe.
     Q_INVOKABLE QVariantMap get(int id);
-    // Entrada: id, code, barcode, name, categoryId, cost, price, unit, minStock (textos).
+    // Entrada: id, code, barcode, name, categoryId, cost, price, unit, minStock (textos), kind, inMenu (bool).
     // Salida: { ok, error, id }
     Q_INVOKABLE QVariantMap save(const QVariantMap &form);
     // Salida: { ok, error, id }

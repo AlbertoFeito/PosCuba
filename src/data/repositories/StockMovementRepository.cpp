@@ -14,7 +14,7 @@ int StockMovementRepository::insert(const StockMovement &m)
     QSqlQuery q(m_db);
     q.prepare(QStringLiteral(
         "INSERT INTO stock_movements (product_id, type, qty_milli, cost_cents, sale_id, purchase_id, user_id, "
-        "note, stock_after_milli) VALUES (:p, :t, :q, :c, :s, :pu, :u, :n, :after)"));
+        "note, stock_after_milli, detail) VALUES (:p, :t, :q, :c, :s, :pu, :u, :n, :after, :d)"));
     q.bindValue(QStringLiteral(":p"), m.productId);
     q.bindValue(QStringLiteral(":t"), m.type);
     q.bindValue(QStringLiteral(":q"), m.qtyMilli);
@@ -24,6 +24,7 @@ int StockMovementRepository::insert(const StockMovement &m)
     q.bindValue(QStringLiteral(":u"), m.userId);
     q.bindValue(QStringLiteral(":n"), m.note.isEmpty() ? QVariant() : QVariant(m.note));
     q.bindValue(QStringLiteral(":after"), m.stockAfterMilli);
+    q.bindValue(QStringLiteral(":d"), m.detail.isEmpty() ? QVariant() : QVariant(m.detail));
     if (!q.exec()) {
         m_lastError = q.lastError().text();
         return -1;
@@ -36,7 +37,7 @@ QVector<StockMovement> StockMovementRepository::list(int productId, int limit)
     QVector<StockMovement> out;
     QString sql = QStringLiteral(
         "SELECT m.id, m.product_id, p.name, p.unit, m.type, m.qty_milli, m.cost_cents, "
-        "m.stock_after_milli, m.sale_id, m.user_id, u.name, m.note, m.created_at "
+        "m.stock_after_milli, m.sale_id, m.user_id, u.name, m.note, m.created_at, m.detail "
         "FROM stock_movements m "
         "JOIN products p ON p.id = m.product_id "
         "LEFT JOIN users u ON u.id = m.user_id ");
@@ -68,6 +69,7 @@ QVector<StockMovement> StockMovementRepository::list(int productId, int limit)
         m.userName = q.value(10).toString();
         m.note = q.value(11).toString();
         m.createdAt = q.value(12).toString();
+        m.detail = q.value(13).toString();
         out.append(m);
     }
     return out;
