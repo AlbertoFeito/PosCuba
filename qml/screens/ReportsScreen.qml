@@ -8,6 +8,14 @@ Item {
     id: root
     readonly property var s: reportCtrl.summary
 
+    // Alto segun la fuente del sistema (en Windows es mas alta que en Linux), con una o dos lineas de detalle.
+    readonly property int cardHeight: Math.ceil(24 + labelMetrics.height + valueMetrics.height
+                                                + (cards[1].hint.indexOf("\n") > 0 ? 2 : 1) * hintMetrics.height)
+    FontMetrics { id: labelMetrics; font.family: metricsLabel.font.family; font.pixelSize: Theme.fontSmall }
+    FontMetrics { id: valueMetrics; font.family: metricsLabel.font.family; font.pixelSize: Theme.fontSize + 5; font.bold: true }
+    FontMetrics { id: hintMetrics; font.family: metricsLabel.font.family; font.pixelSize: Theme.fontSmall - 1 }
+    Label { id: metricsLabel; visible: false }
+
     // Las tarjetas se crean una sola vez y solo cambian sus textos: si este array fuera el modelo del Repeater,
     // se recrearian con cada dato nuevo y el layout podria dejarlas todas apiladas en x = 0.
     readonly property var cards: [
@@ -134,7 +142,7 @@ Item {
                     readonly property var card: root.cards[index]
                     Layout.fillWidth: true
                     Layout.preferredWidth: 100
-                    implicitHeight: root.cards[1].hint.indexOf("\n") > 0 ? 90 : 74
+                    implicitHeight: root.cardHeight
                     radius: Theme.radius
                     color: Theme.surface
                     border.color: Theme.border

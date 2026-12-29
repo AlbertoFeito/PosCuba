@@ -311,7 +311,7 @@ Item {
 
     PriceDialog {
         id: priceDialog
-        onApplied: root.notify(qsTr("Precios cambiados: %n producto(s).", "", priceDialog.appliedCount), false)
+        onPricesApplied: root.notify(qsTr("Precios cambiados: %n producto(s).", "", priceDialog.appliedCount), false)
         onClosed: list.forceActiveFocus()
     }
 
