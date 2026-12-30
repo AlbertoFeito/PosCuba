@@ -64,6 +64,8 @@ public:
     // "codigo", "codigo de barras" o "3*codigo". Salida: { ok, row, error, notFound }
     Q_INVOKABLE QVariantMap addByCode(const QString &text);
     Q_INVOKABLE QVariantMap addProduct(int productId, const QString &qtyText = QStringLiteral("1"));
+    // Una unidad del envase para llevar (solo con comida en la cuenta).
+    Q_INVOKABLE QVariantMap addContainer(int productId);
     Q_INVOKABLE QVariantMap setQty(int row, const QString &qtyText);
     Q_INVOKABLE bool changeQty(int row, int deltaUnits);
     Q_INVOKABLE QString qtyTextAt(int row) const;
@@ -94,6 +96,7 @@ signals:
     void serviceChanged();
     void orderNoteChanged();
     void saleCompleted(int number);
+    void containerRemoved();   // se quito el envase: ya no hay comida
 
 private:
     qint64 subtotal() const;
@@ -101,7 +104,7 @@ private:
     qint64 total() const;
     void resetOrder();
     bool buildPayments(const QVariantMap &form, QVector<Payment> *out, QString *error) const;
-    QVariantMap addLine(const Product &p, qint64 qtyMilli);
+    QVariantMap addLine(const Product &p, qint64 qtyMilli, bool container = false);
 
     QSqlDatabase m_db;
     const Session *m_session;

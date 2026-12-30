@@ -59,7 +59,7 @@ Escribe la cantidad y pulsa **Devolver**. No puede ser más de lo sacado hoy.
 
 ## Traer del mercado
 
-Cuando falta un insumo y hay en el mercado: **Traer del mercado**, busca el producto, escribe cuánto sale y en qué insumo entra. Si el insumo usa otra unidad, cambia la **cantidad que entra** (por ejemplo, sale 1 paquete y entran 5 lb). Antes de confirmar se lee la frase completa. El programa recuerda el insumo para la próxima vez.
+Cuando falta un insumo y hay en el mercado: **Traer del mercado**, busca el producto, escribe cuánto sale y en qué insumo entra. Si el insumo todavía no existe, pide al administrador que lo cree. Si el insumo usa otra unidad, cambia la **cantidad que entra** (por ejemplo, sale 1 paquete y entran 5 lb). Antes de confirmar se lee la frase completa. El programa recuerda el insumo para la próxima vez.
 
 ## Quedan pocos
 

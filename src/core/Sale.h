@@ -25,6 +25,7 @@ struct CartLine
     qint64 costCents = 0;    // costo unitario (snapshot para la ganancia)
     qint64 stockMilli = 0;   // stock al agregar (solo informativo)
     bool prepared = false;   // de elaboracion (informativo: al vender se lee de la base)
+    qint64 containerMilli = 0;   // de qtyMilli, lo que entro con el boton Envase
 };
 
 struct Payment

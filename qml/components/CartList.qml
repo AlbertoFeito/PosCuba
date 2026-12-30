@@ -193,7 +193,7 @@ Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: !(root.compactRows && root.lastSaleText !== "")
                     iconName: "sale"
-                    hint: root.compactRows ? qsTr("Toca un producto del menú o escanéalo.") : qsTr("Escanea un producto para empezar.")
+                    hint: root.compactRows ? qsTr("Toca un botón o escanea un producto.") : qsTr("Escanea un producto para empezar.")
                 }
             }
         }

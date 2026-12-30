@@ -14,7 +14,8 @@ Al cobrar sale en grande el número: díselo al cliente para que recoja.
 
 Es el papel para quien elabora: número, AQUÍ o LLEVAR, hora, productos de elaboración y nota. **No lleva precios** ni productos cerrados.
 
-- Con impresora, sale sola al cobrar (se puede apagar en [Configuración](ayuda:configuracion)).
+- Con impresora, sale sola al cobrar, salvo que el administrador la haya apagado.
+- Se apaga en [Configuración](ayuda:configuracion). <!-- solo-admin -->
 - Con salida PDF no sale sola: se trabaja mirando esta pantalla.
 - El botón **Comanda** la vuelve a sacar.
 

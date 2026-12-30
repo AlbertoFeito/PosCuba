@@ -64,6 +64,9 @@ QVector<StockMovement> StockMovementRepository::list(int productId, int limit, c
         sql += QStringLiteral("AND m.product_id = :p ");
     if (!area.isEmpty())
         sql += QStringLiteral("AND p.area = :area ");
+    // En lo de venta no entran los elaborados (raciones y mermas se ven en Elaboracion).
+    if (area == QLatin1String("sale"))
+        sql += QStringLiteral("AND p.kind = 'closed' ");
     sql += QStringLiteral("ORDER BY m.id DESC LIMIT :limit");
 
     QSqlQuery q(m_db);

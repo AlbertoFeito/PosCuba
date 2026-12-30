@@ -22,7 +22,7 @@ Arriba hay tres pestañas, cada una con sus columnas y su botón para crear:
 | **Menú** | Lo que se elabora y se vende por raciones (ver [Elaboración](ayuda:elaboracion)) |
 | **Insumos** | Lo que se usa para elaborar: tiene existencia y costo, pero **no precio de venta** porque no se vende |
 
-La casilla **Mostrar en el menú de botones** pone el producto como botón en Venta: los de elaboración vienen marcados; marca también los cerrados que se venden mucho.
+La casilla **Mostrar como botón en Venta** pone el producto como botón en esa pantalla: los de elaboración vienen marcados; marca también los cerrados que se venden mucho. En la lista, un producto cerrado con botón lleva la etiqueta **Con botón**; en la pestaña *Menú* solo se marca la excepción, **Sin botón**.
 
 La **clase** de un producto solo se puede cambiar con existencia en cero, y uno que ya tiene ventas no puede pasar a insumo: crea el insumo aparte, con otro código. El código de barras queda en el de venta.
 

@@ -75,7 +75,7 @@ QString SaleController::discountLabel() const
     return QString();
 }
 
-QVariantMap SaleController::addLine(const Product &p, qint64 qtyMilli)
+QVariantMap SaleController::addLine(const Product &p, qint64 qtyMilli, bool container)
 {
     if (qtyMilli <= 0 || qtyMilli > SaleCalculator::MaxQtyMilli)
         return addResult(false, -1, tr("Cantidad no válida."));
@@ -89,6 +89,7 @@ QVariantMap SaleController::addLine(const Product &p, qint64 qtyMilli)
     l.costCents = p.costCents;
     l.stockMilli = p.stockMilli;
     l.prepared = p.isPrepared();
+    l.containerMilli = container ? qtyMilli : 0;
     return addResult(true, m_cart.add(l), QString());
 }
 
@@ -120,6 +121,14 @@ QVariantMap SaleController::addProduct(int productId, const QString &qtyText)
     return addLine(p, qty);
 }
 
+QVariantMap SaleController::addContainer(int productId)
+{
+    Product p;
+    if (!hasPrepared() || !m_productsRepo.get(productId, &p) || !p.active || !p.isClosed())
+        return addResult(false, -1, tr("El envase no está disponible."));
+    return addLine(p, 1000, true);
+}
+
 QVariantMap SaleController::setQty(int row, const QString &qtyText)
 {
     qint64 qty = 0;
@@ -146,8 +155,11 @@ QString SaleController::qtyTextAt(int row) const
 void SaleController::removeLine(int row)
 {
     m_cart.remove(row);
-    if (!hasPrepared())   // sin comida no hay pedido: se olvida el servicio y la nota
+    if (!hasPrepared()) {   // sin comida no hay pedido: fuera el envase, el servicio y la nota
+        if (m_cart.removeContainers())
+            emit containerRemoved();
         resetOrder();
+    }
     if (m_cart.count() == 0 && m_discountValue != 0) {
         m_discountValue = 0;
         emit totalsChanged();

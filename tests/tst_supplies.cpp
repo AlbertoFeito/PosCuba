@@ -4,6 +4,7 @@
 #include <QSqlQuery>
 #include <QStandardPaths>
 
+#include "controllers/InventoryController.h"
 #include "controllers/ProductController.h"
 #include "controllers/SaleController.h"
 #include "controllers/SupplyController.h"
@@ -368,6 +369,42 @@ private slots:
         shop.refresh();
         QVERIFY(shop.supplies().isEmpty());
         QVERIFY(!ok(shop.takeOut(m_flour.id, QStringLiteral("1"), QString())));
+    }
+
+    // "Todos los productos": solo lo cerrado de venta; la Tienda no nombra la elaboracion.
+    void movementsByEdition()
+    {
+        SupplyService supplies(Database::connection());
+        MoveRequest n;
+        n.productId = m_bread.id;
+        n.supplyId = m_flour.id;
+        n.outMilli = 2000;
+        int id = 0;
+        QString error;
+        QVERIFY2(supplies.moveToSupply(n, m_admin.userId, &id, &error), qPrintable(error));
+        QVERIFY(ok({{QStringLiteral("ok"), sell({lineOf(m_pizza, 1000), lineOf(m_bread, 1000)}).ok}}));
+
+        for (const bool market : {true, false}) {
+            InventoryController inv(Database::connection(), &m_admin);
+            inv.setMarketEdition(market);
+            inv.setShowAllMovements(true);
+            inv.reload();
+            QAbstractItemModel *m = inv.movements();
+            const auto value = [m](int row, const char *name) {
+                return m->data(m->index(row, 0), m->roleNames().key(name)).toString();
+            };
+            QCOMPARE(m->rowCount(), 3);   // entrada, traslado y venta del pan; nada de pizza ni insumos
+            int moves = 0;
+            for (int i = 0; i < m->rowCount(); ++i) {
+                QCOMPARE(value(i, "productName"), QStringLiteral("Pan"));
+                if (value(i, "qtyText") != QStringLiteral("-2"))
+                    continue;
+                ++moves;
+                QCOMPARE(value(i, "typeText"), market ? QStringLiteral("A elaborar") : QStringLiteral("Traslado"));
+                QCOMPARE(value(i, "note").isEmpty(), !market);
+            }
+            QCOMPARE(moves, 1);
+        }
     }
 
     void helpByRoleAndEdition()

@@ -36,11 +36,17 @@ El PDF del día está abierto en otro programa (visor de PDF, navegador). Ciérr
 
 ## El ticket sale cortado o con márgenes
 
+Pide al administrador que revise la impresora.
+<!-- admin -->
 En Windows: Panel de control → Dispositivos e impresoras → clic derecho en la impresora → *Preferencias de impresión* → tamaño de papel del rollo (58 u 80 mm). Comprueba también el ancho en [Configuración](ayuda:configuracion).
+<!-- /admin -->
 
 ## La impresora no aparece en la lista
 
+Pide al administrador que la revise.
+<!-- admin -->
 Instala su driver de Windows, enciéndela y pulsa **Actualizar** junto a la lista de impresoras.
+<!-- /admin -->
 
 <!-- admin -->
 ## Un producto tiene stock negativo
@@ -56,15 +62,18 @@ Parte de esa mercancía ya se vendió o se ajustó y algún producto quedaría e
 
 ## La caja no cuadra al cerrar
 
-- ¿Se registraron todos los retiros (gastos, pagos a proveedores)?
+- ¿Se registraron todos los retiros?
+<!-- admin -->
 - ¿Un pago a proveedor salió de la gaveta pero se registró como *Transferencia* u *Otro dinero*? ¿O se anotó además como retiro a mano? Ver [Compras](ayuda:compras).
+<!-- /admin -->
 - ¿Algún pago por transferencia se cobró como efectivo, o al revés?
 - ¿El vuelto de un pago en USD/MLC se dio bien? El vuelto siempre es en la moneda base.
 - ¿El fondo inicial se contó bien al abrir?
 - ¿Se entregó al cliente el dinero de una devolución en efectivo? Aparece en el recuadro *Devoluciones*.
 - ¿Alguna venta fiada se cobró en efectivo sin marcar F9, o al revés? Lo fiado no está en la gaveta.
 - ¿Un abono se registró como efectivo pero llegó por transferencia?
-- Un gasto pagado de la caja con *Pagado con dinero de la caja* sin marcar no se resta de la gaveta: bórralo y regístralo de nuevo marcado.
+- Si salió dinero para un gasto y no aparece como retiro, avisa al administrador.
+- Un gasto pagado de la caja con *Pagado con dinero de la caja* sin marcar no se resta de la gaveta: bórralo y regístralo de nuevo marcado. <!-- solo-admin -->
 
 <!-- admin -->
 ## La ganancia sale muy alta
@@ -96,9 +105,11 @@ Ese respaldo se hizo con un PosCuba más nuevo. Actualiza el programa en esta PC
 El respaldo está dañado o incompleto. Prueba con otro más antiguo. Tus datos actuales no se tocaron.
 <!-- /admin -->
 
+<!-- admin -->
 ## La pantalla Estado (Ctrl+9)
 
 Muestra dónde está la base de datos, su versión, la de SQLite y la de Qt. Si el programa no puede abrir la base, se abre directamente esta pantalla con el error: anótalo para pedir soporte.
+<!-- /admin -->
 
 <!-- admin -->
 ## Dónde están los datos

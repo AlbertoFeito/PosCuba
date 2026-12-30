@@ -347,10 +347,11 @@ Item {
                                         text: Theme.compact ? qsTr("Elab.") : qsTr("Elaboración")
                                         tone: Theme.section("elaboracion")
                                     }
+                                    // En Mercado se marca lo que tiene boton; en Menu, solo la excepcion.
                                     Badge {
-                                        visible: app.marketEdition && model.inMenu
-                                        text: qsTr("Menú")
-                                        tone: Theme.section("venta")
+                                        visible: app.marketEdition && (root.menuView ? !model.inMenu : model.inMenu)
+                                        text: root.menuView ? qsTr("Sin botón") : qsTr("Con botón")
+                                        tone: root.menuView ? Theme.warning : Theme.section("venta")
                                     }
                                 }
                             }

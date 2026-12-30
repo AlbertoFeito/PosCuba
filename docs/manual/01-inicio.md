@@ -1,7 +1,8 @@
 # Primeros pasos
 
-PosCuba es un punto de venta para negocios pequeños: bodegas, cafeterías, puntos de venta de mipymes, talleres. Funciona **sin internet**: todos los datos quedan en la propia computadora.
+PosCuba es un punto de venta para negocios pequeños: bodegas, quioscos, puntos de venta de mipymes, talleres. Funciona **sin internet**: todos los datos quedan en la propia computadora.
 
+<!-- admin -->
 ## Qué necesitas
 
 - Una PC con Windows 10 u 11 y pantalla de 1366×768 o mayor. (Para Windows 7 hace falta la versión compilada con Qt 5.)
@@ -14,7 +15,7 @@ PosCuba es un punto de venta para negocios pequeños: bodegas, cafeterías, punt
 
 1. Ábrelo y sigue los pasos. No pide permisos de administrador: instala para tu usuario (puedes elegir «para todos los usuarios»).
 2. Marca *Crear un acceso directo en el escritorio* si lo quieres.
-3. En el menú Inicio quedan **PosCuba**, **PosCuba (modo compatible)** y **Desinstalar PosCuba**.
+3. En Inicio de Windows quedan **PosCuba**, **PosCuba (modo compatible)** y **Desinstalar PosCuba**.
 
 Para **actualizar** a una versión nueva, ejecuta el instalador nuevo encima: los datos se conservan. Desinstalar tampoco borra los datos ni los respaldos.
 
@@ -27,9 +28,8 @@ Si la ventana sale en negro o parpadea (pasa en PCs viejas), usa **PosCuba (modo
 
 ## Dos ediciones
 
-Se puede instalar **PosCuba** (tienda), **PosCuba Mercado** (con comida preparada) o las dos. Comparten los datos. Ver [PosCuba y PosCuba Mercado](ayuda:ediciones).
+Se puede instalar **PosCuba** (tienda), **PosCuba Mercado** o las dos. Comparten los datos. Ver [PosCuba y PosCuba Mercado](ayuda:ediciones).
 
-<!-- admin -->
 ## La primera vez
 
 Al abrir el programa por primera vez te pide crear el **PIN del Administrador** (de 4 a 8 dígitos). Ese usuario puede hacer todo: no olvides el PIN. Ver [Inicio de sesión y PIN](ayuda:sesion).
@@ -44,6 +44,7 @@ Después, en este orden:
 6. **Respaldos** (Ctrl+8): haz un primer respaldo en una memoria USB. Ver [Respaldos](ayuda:respaldos).
 <!-- /admin -->
 
+<!-- con-sesion -->
 ## El día a día
 
 1. El cajero entra con su PIN.
@@ -53,10 +54,12 @@ Después, en este orden:
 5. Al terminar, **cierra la caja** (F9): cuenta el dinero y el programa te dice si sobra o falta.
 6. Cuando llega mercancía, el administrador registra la **compra** en [Compras](ayuda:compras) (o una entrada rápida en Inventario). <!-- solo-admin -->
 7. El administrador anota los **gastos** del negocio (alquiler, electricidad…) en Gastos para ver la **ganancia neta** en Reportes. Ver [Gastos](ayuda:gastos). <!-- solo-admin -->
+<!-- /con-sesion -->
 
 ## La pantalla
 
-- **Barra izquierda**: las pantallas del programa. Cada una tiene su atajo (Ctrl+1 a Ctrl+9; Clientes Ctrl+Shift+C y Gastos Ctrl+Shift+G). El cajero solo ve *Venta*, *Caja* y *Clientes*.
+- **Barra izquierda**: las pantallas del programa, cada una con su atajo de teclado. El cajero ve *Venta*, *Caja* y *Clientes*.
+En **PosCuba Mercado** el cajero ve además *Pedidos* y *Elaboración*.
 - **Abajo a la izquierda**: tu nombre y rol, *Cambiar mi PIN*, *Cerrar sesión*, *Ayuda* y el tema oscuro.
 - **Mensajes**: los avisos aparecen abajo unos segundos; en verde si todo salió bien, en rojo si hubo un problema.
 
@@ -65,4 +68,4 @@ Después, en este orden:
 - **F1** abre este manual en la sección de la pantalla o ventana que tienes delante.
 - Si dejas el mouse quieto sobre un botón o campo, aparece una **explicación corta**. Se pueden apagar con la casilla *Mostrar ayudas al pasar el mouse*, arriba en este manual.
 - El buscador de la izquierda encuentra palabras en todo el manual, con o sin tildes.
-- **Guardar en PDF** crea `Documentos\PosCuba\Manual_PosCuba.pdf` para imprimirlo.
+- **Guardar en PDF** crea un archivo PDF en `Documentos\PosCuba` para imprimirlo.

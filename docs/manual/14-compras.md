@@ -2,7 +2,7 @@
 
 La pantalla **Compras** (Ctrl+Shift+P, solo administrador) registra lo que se compra a los proveedores, sube la mercancía al inventario y lleva la cuenta de **lo que se les debe**. Tiene dos pestañas: **Compras** y **Proveedores** (Ctrl+Tab cambia de una a otra).
 
-En el menú lateral, **Compras (N)** indica a cuántos proveedores se les debe.
+En la barra izquierda, **Compras (N)** indica a cuántos proveedores se les debe.
 
 ## ¿Compra o entrada rápida?
 

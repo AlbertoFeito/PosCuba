@@ -36,8 +36,12 @@ public:
     //  - Apartados de administrador dentro de un tema comun (no se ven en pantalla en ningun caso):
     //      <!-- admin -->  ... lineas ...  <!-- /admin -->     (cada marca sola en su linea)
     //      una linea (p. ej. fila de tabla) terminada en <!-- solo-admin -->
+    //  - <!-- con-sesion --> ... <!-- /con-sesion -->: solo con un usuario dentro (cajero o admin).
     //  - Los enlaces a temas ocultos quedan como texto.
     static QVector<HelpSection> forRole(const QVector<HelpSection> &sections, const QString &role);
+
+    // Quita los apartados que ese usuario no ve (sin tocar los enlaces).
+    static QString stripHidden(const QString &markdown, const QString &role);
 
     // Minusculas y sin tildes: "Configuración" -> "configuracion".
     static QString fold(const QString &text);

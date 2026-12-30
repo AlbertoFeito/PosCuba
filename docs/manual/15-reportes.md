@@ -15,10 +15,12 @@ La pantalla **Reportes** (Ctrl+5, solo administrador) resume las ventas de un pe
 | Total vendido | Suma de los totales, menos lo devuelto a clientes en el período (debajo, los descuentos y las devoluciones) |
 | Ganancia bruta | Total vendido menos el costo de lo vendido; debajo, el margen en % |
 | Gastos | Gastos del negocio con fecha en el período (ver [Gastos](ayuda:gastos)) |
-| Ganancia neta | Ganancia bruta − gastos − merma de [elaboración](ayuda:elaboracion) a costo (si hubo, se ve debajo). En rojo si es negativa: el negocio perdió dinero en el período |
+| Ganancia neta | Lo que de verdad queda: ganancia bruta − gastos. En rojo si es negativa: el negocio perdió dinero en el período |
 | Efectivo | Cobrado en efectivo, convertido a la moneda base y sin el vuelto |
 | Transferencias | Cobrado por transferencia |
 | A crédito | Vendido fiado en el período; debajo, los abonos que pagaron los clientes (ver [Clientes y fiado](ayuda:clientes)) |
+
+En **PosCuba Mercado** la ganancia neta resta además la merma de [elaboración](ayuda:elaboracion) a costo: ganancia bruta − gastos − merma (si hubo, se ve debajo).
 
 Las **devoluciones** se restan en la fecha en que se hicieron, no en la de la venta. Una venta anulada no cuenta en *Ventas*. Ver [Devoluciones y anulaciones](ayuda:devoluciones).
 

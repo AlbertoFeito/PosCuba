@@ -9,13 +9,13 @@ La pantalla **Clientes** (Ctrl+Shift+C) lleva la cuenta de los clientes a los qu
 - **Buscar (F2)**: por nombre o teléfono. **Solo con deuda** deja solo a los que deben. **Inactivos** muestra también los desactivados.
 - A la derecha, el cliente elegido: lo que debe y su **cuenta**, del movimiento más nuevo al más viejo, con el saldo después de cada uno.
 
-En el menú lateral, **Clientes (N)** indica cuántos clientes tienen deuda.
+En la barra izquierda, **Clientes (N)** indica cuántos clientes tienen deuda.
 
 ## Crear o editar un cliente
 
 1. **Nuevo cliente (Ctrl+N)**, o **Editar (F3)** / **Enter** sobre el elegido.
 2. **Nombre** (obligatorio, no se puede repetir), **teléfono** y una **nota** (dirección, de parte de quién viene…).
-3. **Límite de crédito** (solo el administrador): lo máximo que puede deber. Vacío o 0 = sin límite.
+3. **Límite de crédito**: lo máximo que puede deber. Solo lo pone el administrador: si hace falta, pídeselo. Vacío o 0 = sin límite.
 4. **Ctrl+S** o *Guardar*.
 
 También se puede crear un cliente desde el cobro, con el botón **+** junto a la lista de clientes.
@@ -24,7 +24,7 @@ También se puede crear un cliente desde el cobro, con el botón **+** junto a l
 
 Se hace en la ventana de cobro con **F9**. Ver [Cobrar](ayuda:cobro). El cliente puede pagar una parte en ese momento y fiar el resto.
 
-Si el cliente tiene límite y la venta lo haría pasar, el programa no la deja confirmar. El administrador puede subir el límite en la ficha del cliente.
+Si el cliente tiene límite y la venta lo haría pasar, el programa no la deja confirmar. Pide al administrador que suba el límite en la ficha del cliente.
 
 ## Registrar un abono (F5)
 
@@ -72,7 +72,7 @@ En [Devoluciones](ayuda:devoluciones), si la venta fue fiada, aparece la opción
 | Mensaje | Qué hacer |
 |---|---|
 | Ya existe un cliente llamado … | Usa otro nombre (agrega el apellido o el barrio) |
-| Supera el límite de crédito … | Cobra una parte más ahora o sube el límite |
+| Supera el límite de crédito … | Cobra una parte más ahora o pide al administrador que suba el límite |
 | El abono no puede ser mayor que la deuda | Escribe como máximo lo que debe |
 | No se puede desactivar: todavía debe … | Registra el abono o la devolución primero |
 | Abre la caja para registrar abonos | Abre la caja (F8) |

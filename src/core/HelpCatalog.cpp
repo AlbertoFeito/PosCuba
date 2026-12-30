@@ -79,7 +79,7 @@ QVector<HelpSection> HelpCatalog::withoutMarket(const QVector<HelpSection> &sect
         for (const QString &line : lines) {
             if (line.startsWith(QLatin1String("## ")))
                 skipping = line.contains(QLatin1String("Mercado"));
-            if (line.trimmed() == QLatin1String("<!-- admin -->") || line.trimmed() == QLatin1String("<!-- /admin -->")) {
+            if (line.startsWith(QLatin1String("<!--"))) {   // las marcas se conservan siempre
                 kept.append(line);
                 continue;
             }
@@ -118,23 +118,7 @@ QVector<HelpSection> HelpCatalog::forRole(const QVector<HelpSection> &sections, 
         }
     }
     for (HelpSection &s : out) {
-        QStringList kept;
-        bool hidden = false;
-        const QStringList lines = s.markdown.split(QLatin1Char('\n'));
-        for (QString line : lines) {
-            const QString mark = line.trimmed();
-            if (mark == QLatin1String("<!-- admin -->") || mark == QLatin1String("<!-- /admin -->")) {
-                hidden = !admin && !mark.contains(QLatin1Char('/'));
-                continue;
-            }
-            const int tag = line.indexOf(QLatin1String("<!-- solo-admin -->"));
-            if (hidden || (tag >= 0 && !admin))
-                continue;
-            if (tag >= 0)
-                line = line.left(tag).trimmed();
-            kept.append(line);
-        }
-        QString text = kept.join(QLatin1Char('\n'));
+        const QString text = stripHidden(s.markdown, role);
         // Enlaces a temas que este usuario no ve: queda solo el texto.
         QString result;
         int last = 0;
@@ -149,6 +133,34 @@ QVector<HelpSection> HelpCatalog::forRole(const QVector<HelpSection> &sections, 
         s.markdown = result + text.mid(last);
     }
     return out;
+}
+
+QString HelpCatalog::stripHidden(const QString &markdown, const QString &role)
+{
+    const bool admin = role == QLatin1String("admin");
+    const bool session = admin || role == QLatin1String("cashier");
+    QStringList kept;
+    bool hideAdmin = false;
+    bool hideSession = false;
+    const QStringList lines = markdown.split(QLatin1Char('\n'));
+    for (QString line : lines) {
+        const QString mark = line.trimmed();
+        if (mark == QLatin1String("<!-- admin -->") || mark == QLatin1String("<!-- /admin -->")) {
+            hideAdmin = !admin && !mark.contains(QLatin1Char('/'));
+            continue;
+        }
+        if (mark == QLatin1String("<!-- con-sesion -->") || mark == QLatin1String("<!-- /con-sesion -->")) {
+            hideSession = !session && !mark.contains(QLatin1Char('/'));
+            continue;
+        }
+        const int tag = line.indexOf(QLatin1String("<!-- solo-admin -->"));
+        if (hideAdmin || hideSession || (tag >= 0 && !admin))
+            continue;
+        if (tag >= 0)
+            line = line.left(tag).trimmed();
+        kept.append(line);
+    }
+    return kept.join(QLatin1Char('\n'));
 }
 
 QString HelpCatalog::fold(const QString &text)

@@ -63,7 +63,7 @@ Item {
             notify(r.error, true)
             return
         }
-        notify(qsTr("Sumadas %1 raciones de %2.").arg(qty).arg(name), false)
+        notify(qsTr("Sumadas %1 raciones de %2.").arg(fmt.qty(fmt.parseQty(qty))).arg(name), false)
         qtyField.text = ""
         noteField.text = ""
         list.forceActiveFocus()

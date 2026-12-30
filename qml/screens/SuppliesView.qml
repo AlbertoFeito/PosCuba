@@ -59,13 +59,14 @@ RowLayout {
             return
         var name = current.name
         var unit = current.unit
-        var qty = qtyField.text.trim()
-        var r = back ? supplyCtrl.giveBack(current.id, qty, noteField.text)
-                     : supplyCtrl.takeOut(current.id, qty, noteField.text)
+        var typed = qtyField.text.trim()
+        var r = back ? supplyCtrl.giveBack(current.id, typed, noteField.text)
+                     : supplyCtrl.takeOut(current.id, typed, noteField.text)
         if (!r.ok) {
             notify(r.error, true)
             return
         }
+        var qty = fmt.qty(fmt.parseQty(typed))
         notify(back ? qsTr("Devueltos %1 %2 de %3.").arg(qty).arg(unit).arg(name)
                     : qsTr("Salieron %1 %2 de %3 para la cocina.").arg(qty).arg(unit).arg(name), false)
         qtyField.text = ""

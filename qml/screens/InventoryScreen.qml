@@ -409,17 +409,24 @@ Item {
                             anchors.leftMargin: 12
                             anchors.rightMargin: 12
                             spacing: 8
-                            Label { width: Theme.col(130); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Fecha"); font.bold: true; color: Theme.textMuted }
-                            Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Tipo"); font.bold: true; color: Theme.textMuted }
-                            Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Cantidad"); font.bold: true; color: Theme.textMuted }
-                            Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Saldo"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Stock que quedó después de cada movimiento.") } }
-                            Label { width: movList.detailWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Detalle"); font.bold: true; color: Theme.textMuted }
+                            Label { width: movList.dateWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Fecha"); font.bold: true; color: Theme.textMuted }
+                            Label { width: movList.typeWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Tipo"); font.bold: true; color: Theme.textMuted }
+                            Label { width: movList.qtyWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Cantidad"); font.bold: true; color: Theme.textMuted }
+                            Label { width: movList.balanceWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Saldo"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Stock que quedó después de cada movimiento.") } }
+                            Label { visible: !movList.detailBelow; width: movList.detailWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Detalle"); font.bold: true; color: Theme.textMuted }
                         }
                     }
 
                     ListView {
                         id: movList
-                        readonly property int detailWidth: Math.max(Theme.compact ? 70 : 120, width - 24 - Theme.col(130) - Theme.col(80) - Theme.col(80) - Theme.col(80) - 32)
+                        readonly property int dateWidth: Theme.col(78)
+                        readonly property int typeWidth: Theme.compact ? 100 : 94
+                        readonly property int qtyWidth: Theme.col(64)
+                        readonly property int balanceWidth: Theme.col(52)
+                        readonly property int fixedWidth: dateWidth + typeWidth + qtyWidth + balanceWidth + 24
+                        // En ventanas estrechas el detalle va debajo, a todo lo ancho.
+                        readonly property bool detailBelow: width - fixedWidth - 32 < 170
+                        readonly property int detailWidth: detailBelow ? width - 24 : width - fixedWidth - 32
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
@@ -428,49 +435,61 @@ Item {
                         ScrollBar.vertical: ScrollBar { }
 
                         delegate: Rectangle {
+                            id: movRow
+                            readonly property string title: inventoryCtrl.showAllMovements ? model.productName
+                                                                                           : (model.note !== "" ? model.note : "—")
+                            readonly property string extra: {
+                                var parts = []
+                                if (inventoryCtrl.showAllMovements && model.note !== "")
+                                    parts.push(model.note)
+                                if (model.costText !== "")
+                                    parts.push(qsTr("costo %1").arg(model.costText))
+                                parts.push(model.userName)
+                                return parts.join(" · ")
+                            }
                             width: movList.width
-                            height: 44
+                            height: Math.max(44, movList.detailBelow ? cells.height + detailText.height + 10
+                                                                     : detailText.height + 8)
                             color: index % 2 ? Theme.surfaceAlt : Theme.surface
                             Row {
-                                anchors.fill: parent
-                                anchors.leftMargin: 12
-                                anchors.rightMargin: 12
+                                id: cells
+                                x: 12
+                                y: movList.detailBelow ? 4 : 0
+                                height: movList.detailBelow ? 34 : parent.height
                                 spacing: 8
-                                Label { width: Theme.col(130); height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.dateText; font.pixelSize: Theme.fontSmall }
-                                Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.typeText }
+                                Label { width: movList.dateWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.dateText.replace(" ", "\n"); font.pixelSize: Theme.fontSmall }
+                                Label { width: movList.typeWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.typeText; elide: Text.ElideRight }
                                 Label {
-                                    width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
+                                    width: movList.qtyWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
                                     text: model.qtyText
                                     color: model.isIncrease ? Theme.success : Theme.danger
                                     font.bold: true
                                 }
-                                Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.stockAfterText }
-                                Column {
-                                    width: movList.detailWidth
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    Label {
-                                        width: parent.width
-                                        elide: Text.ElideRight
-                                        text: inventoryCtrl.showAllMovements ? model.productName
-                                                                             : (model.note !== "" ? model.note : "—")
-                                    }
-                                    Label {
-                                        width: parent.width
-                                        elide: Text.ElideRight
-                                        font.pixelSize: Theme.fontSmall
-                                        color: Theme.textMuted
-                                        text: {
-                                            var parts = []
-                                            if (inventoryCtrl.showAllMovements && model.note !== "")
-                                                parts.push(model.note)
-                                            if (model.costText !== "")
-                                                parts.push(qsTr("costo %1").arg(model.costText))
-                                            parts.push(model.userName)
-                                            return parts.join(" · ")
-                                        }
-                                    }
+                                Label { width: movList.balanceWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.stockAfterText }
+                            }
+                            Column {
+                                id: detailText
+                                x: movList.detailBelow ? 12 : movList.fixedWidth - 12 + 32
+                                y: movList.detailBelow ? cells.y + cells.height + 2 : Math.round((parent.height - height) / 2)
+                                width: movList.detailWidth
+                                Label {
+                                    width: parent.width
+                                    wrapMode: Text.Wrap
+                                    maximumLineCount: 2
+                                    elide: Text.ElideRight
+                                    text: movRow.title
+                                }
+                                Label {
+                                    width: parent.width
+                                    wrapMode: Text.Wrap
+                                    maximumLineCount: 2
+                                    elide: Text.ElideRight
+                                    font.pixelSize: Theme.fontSmall
+                                    color: Theme.textMuted
+                                    text: movRow.extra
                                 }
                             }
+                            HelpTip { text: movRow.title === "—" ? movRow.extra : movRow.title + "\n" + movRow.extra }
                         }
 
                         EmptyState {

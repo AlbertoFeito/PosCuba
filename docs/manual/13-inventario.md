@@ -47,10 +47,12 @@ Para corregir el stock cuando no coincide con lo que hay de verdad:
 | Columna | Qué es |
 |---|---|
 | Fecha | Cuándo ocurrió |
-| Tipo | Venta, Entrada o Ajuste |
+| Tipo | Venta, Entrada, Ajuste, Devolución o Traslado |
 | Cantidad | En verde si sumó, en rojo si restó |
 | Saldo | El stock que quedó después |
 | Detalle | Nota o motivo, costo (en entradas) y usuario |
+
+En **PosCuba Mercado** los traslados a la cocina se ven como *A elaborar* y *Del mercado*.
 
 ## Stock negativo
 

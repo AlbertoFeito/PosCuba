@@ -62,7 +62,7 @@ En Cafetería, el botón muestra cuántas raciones quedan (amarillo si quedan po
 - **Nota para cocina**.
 - **Envase**: agrega el envase configurado y lo cobra.
 
-Al quitar la última línea de comida desaparecen. Una venta solo de mercado no tiene pedido.
+Al quitar la última línea de comida desaparecen, y lo que se puso con el botón **Envase** sale de la cuenta con un aviso. Lo que agregaste a mano, aunque sea el mismo producto, se queda. Una venta solo de mercado no tiene pedido.
 
 Al cobrar una cuenta con comida sale en grande el número del [pedido](ayuda:pedidos) y el vuelto. El cliente paga antes; si quiere algo más, es otra venta.
 

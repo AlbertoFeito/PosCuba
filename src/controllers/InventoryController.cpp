@@ -20,6 +20,7 @@ InventoryController::InventoryController(QSqlDatabase db, const Session *session
 void InventoryController::setMarketEdition(bool market)
 {
     m_market = market;
+    m_movements.setMarketEdition(market);
     if (!market)
         m_filter.kind = ProductFilter::Closed;
 }

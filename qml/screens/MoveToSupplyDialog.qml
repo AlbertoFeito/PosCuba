@@ -28,6 +28,12 @@ AppDialog {
     readonly property string inText: inEdited ? qtyIn.text.trim() : qtyOut.text.trim()
     readonly property bool ready: hasProduct && targetName !== "" && qtyOut.text.trim() !== "" && inText !== ""
 
+    // La cantidad como la muestra el resto del programa ("1,50" -> "1.5").
+    function normal(text) {
+        var milli = fmt.parseQty(text)
+        return milli >= 0 ? fmt.qty(milli) : text.trim()
+    }
+
     function reset() {
         product = ({})
         choices = []
@@ -259,16 +265,21 @@ AppDialog {
             }
         }
 
+        // El sitio de la frase esta reservado: la ventana no se mueve al escribir.
         Label {
             id: sentence
             Layout.fillWidth: true
-            visible: dlg.ready
+            Layout.preferredHeight: Math.ceil(2 * sentenceMetrics.height) + 2
+            visible: dlg.hasProduct
             wrapMode: Text.Wrap
+            fontSizeMode: Text.Fit
+            minimumPixelSize: 10
             font.bold: true
             color: dlg.tone
             text: dlg.ready ? qsTr("Salen %1 %2 de «%3» del mercado y entran %4 %5 en el insumo «%6».")
-                                  .arg(qtyOut.text.trim()).arg(dlg.product.unit).arg(dlg.product.name)
-                                  .arg(dlg.inText).arg(dlg.targetUnit).arg(dlg.targetName) : ""
+                                  .arg(dlg.normal(qtyOut.text)).arg(dlg.product.unit).arg(dlg.product.name)
+                                  .arg(dlg.normal(dlg.inText)).arg(dlg.targetUnit).arg(dlg.targetName) : ""
+            FontMetrics { id: sentenceMetrics; font: sentence.font }
         }
         Label {
             Layout.fillWidth: true

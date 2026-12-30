@@ -31,9 +31,9 @@ Abajo se ve **A devolver** antes de confirmar. Se calcula así:
 
 | Dónde | Qué pasa |
 |---|---|
-| Caja | En efectivo: el importe sale del efectivo esperado de la caja abierta. Aparece en el recuadro **Devoluciones** y se resta del total vendido y de la ganancia |
-| Inventario | Si se reintegra, el stock sube y queda un movimiento **Devolución** con el número de venta |
-| Reportes | Lo devuelto se resta en la fecha de la devolución. Una venta anulada no cuenta como venta |
+| Caja | En efectivo: el importe sale del efectivo esperado de la caja abierta. Aparece en el recuadro **Devoluciones** y se resta del total vendido |
+| Stock | Si se reintegra, el stock sube y queda un movimiento **Devolución** con el número de venta |
+| Reportes | Lo devuelto se resta en la fecha de la devolución. Una venta anulada no cuenta como venta | <!-- solo-admin -->
 | Ticket | El ticket de la venta muestra cada devolución y el **NETO**. Con salida PDF, el PDF del día de esa venta se actualiza solo |
 | Ventas recientes | La venta muestra *devuelto …* en amarillo, o *ANULADA* en rojo |
 
@@ -46,4 +46,7 @@ Una devolución en **efectivo** necesita que haya ese dinero en la gaveta. Si no
 - **Administrador**: hace la devolución directamente.
 - **Cajero**: puede prepararla, pero un administrador debe autorizarla con su PIN. Los errores de PIN cuentan para el bloqueo de 30 segundos, igual que al entrar.
 
-Ver también: [Vender](ayuda:venta), [Tickets](ayuda:tickets) y [Reportes](ayuda:reportes).
+Ver también: [Vender](ayuda:venta) y [Tickets](ayuda:tickets).
+<!-- admin -->
+En los [Reportes](ayuda:reportes) lo devuelto se resta del período.
+<!-- /admin -->

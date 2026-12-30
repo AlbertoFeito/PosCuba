@@ -18,25 +18,31 @@ La pantalla muestra quién la abrió, cuándo y con qué fondo, y estos totales:
 |---|---|
 | Ventas | Cantidad de ventas desde la apertura |
 | Total vendido | Suma de las ventas en la moneda base |
-| Ganancia estimada | Total vendido menos el costo de lo vendido (usa el costo de cada producto) |
+| Ganancia estimada | Total vendido menos el costo de lo vendido (usa el costo de cada producto) | <!-- solo-admin -->
 | Transferencias | Lo cobrado por transferencia (no está en la gaveta) |
 | Efectivo por ventas | Lo cobrado en efectivo (todas las monedas convertidas a la base), ya descontado el vuelto |
 | Ingresos manuales | Dinero que se agregó a la gaveta sin ser venta |
 | Retiros | Dinero que se sacó de la gaveta |
-| Devoluciones | Dinero devuelto a clientes en esta caja (ver [Devoluciones](ayuda:devoluciones)). Ya está restado del total vendido, de la ganancia y del efectivo esperado |
+| Devoluciones | Dinero devuelto a clientes en esta caja (ver [Devoluciones](ayuda:devoluciones)). Ya está restado del total vendido y del efectivo esperado |
 | A crédito (fiado) | Lo vendido a crédito en esta caja (ver [Clientes y fiado](ayuda:clientes)). Está en el total vendido pero **no** en la gaveta |
 | Abonos de clientes | Lo que pagaron los clientes de sus deudas. El de efectivo entra a la gaveta; el de transferencia no |
 
 Debajo, **Efectivo esperado en la gaveta**, uno por moneda:
 
-- Moneda base: fondo inicial + efectivo de ventas − vuelto + abonos de clientes en efectivo + ingresos − retiros − devoluciones en efectivo. Los [gastos](ayuda:gastos) pagados con dinero de la caja cuentan como retiros.
+- Moneda base: fondo inicial + efectivo de ventas − vuelto + abonos de clientes en efectivo + ingresos − retiros − devoluciones en efectivo. Los gastos pagados con dinero de la caja cuentan como retiros.
+<!-- admin -->
+  Se registran en [Gastos](ayuda:gastos).
+<!-- /admin -->
 - Otras monedas (USD, MLC…): lo recibido en esa moneda.
 
 ## Ingresos y retiros
 
 Para mover efectivo que no es una venta:
 
-- **Retiro**: depósito en el banco, dinero que se lleva el dueño. Los pagos a proveedores hechos en [Compras](ayuda:compras) con *Efectivo de la caja* crean su retiro solos: no los anotes otra vez.
+- **Retiro**: depósito en el banco, dinero que se lleva el dueño. Los pagos a proveedores y los gastos que el administrador registra como pagados de la caja crean su retiro solos: no los anotes otra vez.
+<!-- admin -->
+  Los pagos a proveedores se registran en [Compras](ayuda:compras) con *Efectivo de la caja*.
+<!-- /admin -->
 - **Ingreso**: cambio adicional que se agrega a la gaveta.
 
 Escribe el **importe** y el **motivo** (obligatorio). Son siempre en la moneda base. No se puede retirar más efectivo del que hay.
@@ -55,7 +61,9 @@ En **PosCuba Mercado**, si quedan raciones o pedidos sin entregar, antes del arq
 
 El resumen final muestra el esperado, el contado y la diferencia en moneda base (las otras monedas se convierten con su tasa).
 
+<!-- admin -->
 Al cerrar la caja se hace un **respaldo automático** de los datos (si está activado). Ver [Respaldos](ayuda:respaldos).
+<!-- /admin -->
 
 ## Cierres anteriores
 

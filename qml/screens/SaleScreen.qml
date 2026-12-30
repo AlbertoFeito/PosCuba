@@ -129,7 +129,7 @@ Item {
     }
 
     function addContainer() {
-        afterAdd(saleCtrl.addProduct(containerId, "1"))
+        afterAdd(saleCtrl.addContainer(containerId))
     }
 
     function cancelOrClear() {
@@ -144,6 +144,11 @@ Item {
     }
 
     onVisibleChanged: if (visible) focusSearch()
+
+    // connect(): "function onX()" en Connections no existe en Qt 5.14.
+    Component.onCompleted: saleCtrl.containerRemoved.connect(function() {
+        root.notify(qsTr("Se quitó el envase: ya no hay comida para llevar."), false)
+    })
 
     // La nota se puede vaciar o recortar desde el controlador.
     readonly property string orderNote: saleCtrl.orderNote
@@ -404,7 +409,7 @@ Item {
                     hint: !app.isAdmin
                           ? qsTr("Pide a un administrador que añada productos. Mientras tanto, usa el buscador.")
                           : root.cafe ? qsTr("Crea los productos del menú en Productos (Ctrl+2), pestaña «Menú», o en Elaboración.")
-                                      : qsTr("Entra en Productos (Ctrl+2), abre un producto y marca «Mostrar en el menú de botones».")
+                                      : qsTr("Entra en Productos (Ctrl+2), abre un producto y marca «Mostrar como botón en Venta».")
                 }
             }
 

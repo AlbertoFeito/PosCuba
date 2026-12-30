@@ -48,7 +48,7 @@ QVariant MovementListModel::data(const QModelIndex &index, int role) const
         if (m.flow == MovementFlow::used())
             return m.qtyMilli < 0 ? tr("A cocina") : tr("Devuelto");
         if (m.flow == MovementFlow::movedOut())
-            return tr("A elaborar");
+            return m_market ? tr("A elaborar") : tr("Traslado");
         if (m.flow == MovementFlow::movedIn())
             return tr("Del mercado");
         return typeText(m.type);
@@ -59,7 +59,7 @@ QVariant MovementListModel::data(const QModelIndex &index, int role) const
     case StockAfterTextRole:
         return (m.stockAfterMilli < 0 ? QStringLiteral("-") : QString()) + Money::formatMilli(qAbs(m.stockAfterMilli));
     case UserNameRole: return m.userName;
-    case NoteRole: return m.note;
+    case NoteRole: return !m_market && m.flow == MovementFlow::movedOut() ? QString() : m.note;
     case ProductNameRole: return m.productName;
     case UnitRole: return m.unit;
     default: return QVariant();

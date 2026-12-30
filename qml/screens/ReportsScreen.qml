@@ -19,6 +19,8 @@ Item {
 
     // Ventana baja con el bloque de areas: el grafico se pliega para dejar sitio a las tablas.
     readonly property bool noChart: hasAreas && height < 660
+    // Ventana media con el bloque de areas: el titulo del grafico va al lado y las barras usan todo el alto.
+    readonly property bool sideHead: hasAreas && !noChart && height < 800
 
     function indexOfKey(list, key) {
         for (var i = 0; i < list.length; ++i) {
@@ -274,18 +276,23 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: !root.hasAreas ? (root.height < 700 ? 112 : 190)
-                                    : root.noChart ? 46 : root.height < 700 ? 88 : root.height < 800 ? 130 : 190
+                                    : root.noChart ? 46 : root.height < 800 ? 130 : 190
             color: Theme.surface
             border.color: Theme.border
             radius: Theme.radius
 
-            ColumnLayout {
+            GridLayout {
                 anchors.fill: parent
-                anchors.margins: root.noChart ? 4 : root.height < 700 ? Theme.sp2 : 12
-                spacing: root.height < 700 ? 2 : 6
+                anchors.margins: root.noChart ? 4 : root.sideHead || root.height < 700 ? Theme.sp2 : 12
+                columns: root.sideHead ? 2 : 1
+                columnSpacing: Theme.sp3
+                rowSpacing: root.height < 700 ? 2 : 6
 
-                RowLayout {
-                    Layout.fillWidth: true
+                GridLayout {
+                    Layout.fillWidth: !root.sideHead
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignTop
+                    columns: root.sideHead ? 1 : 3
                     Label { text: qsTr("Ventas por período"); font.bold: true; Layout.fillWidth: true; HelpTip { text: qsTr("Barras con el total de cada día, semana o mes. Deja el mouse sobre una barra para ver su detalle.") } }
                     Label {
                         visible: reportCtrl.effectiveGroup !== reportCtrl.groupBy
@@ -293,7 +300,9 @@ Item {
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSmall
                     }
-                    Repeater {
+                    Row {
+                      spacing: 5
+                      Repeater {
                         model: [ { "key": "day", "text": qsTr("Día") }, { "key": "week", "text": qsTr("Semana") }, { "key": "month", "text": qsTr("Mes") } ]
                         delegate: AppButton {
                             tone: Theme.section("reportes")
@@ -303,6 +312,7 @@ Item {
                             onClicked: reportCtrl.setGroupBy(modelData.key)
                             HelpTip { text: qsTr("Agrupa el gráfico y la tabla. En rangos largos se agrupa solo por semana o por mes.") }
                         }
+                      }
                     }
                 }
 

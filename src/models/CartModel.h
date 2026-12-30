@@ -37,6 +37,8 @@ public:
     bool setQty(int row, qint64 qtyMilli);
     qint64 qtyAt(int row) const;
     bool remove(int row);
+    // Quita las unidades que entraron como envase. true si habia alguna.
+    bool removeContainers();
     void clear();
 
 signals:

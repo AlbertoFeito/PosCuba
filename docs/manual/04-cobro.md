@@ -7,7 +7,7 @@ La ventana **Cobrar** se abre con **F4** desde la venta. Arriba está el **total
 Se puede cobrar de cuatro maneras:
 
 - **Efectivo**: escribe lo que entrega el cliente.
-- **Transferencia**: escribe el importe transferido y, si quieres, el número de transacción (sale en el ticket y en los reportes).
+- **Transferencia**: escribe el importe transferido y, si quieres, el número de transacción (queda registrado y sale en el ticket).
 - **Mixto**: una parte en transferencia y el resto en efectivo. Escribe los dos importes.
 - **A crédito (fiado)**: lo que falta queda como deuda de un cliente. Ver abajo.
 
@@ -20,7 +20,10 @@ La transferencia no puede ser mayor que el total: el vuelto siempre sale del efe
 
 ## QR de Transfermóvil — F8
 
-Con los datos puestos en Configuración aparece el botón **QR (F8)** junto a la transferencia. El cliente lo escanea y paga desde su teléfono. Ver [Cobrar con QR de Transfermóvil](ayuda:transfermovil).
+Si el negocio lo tiene configurado, junto a la transferencia aparece el botón **QR (F8)**. El cliente lo escanea y paga desde su teléfono. **Comprueba el SMS o la notificación del pago** antes de confirmar: PosCuba no recibe aviso del banco. Si el botón no aparece y hace falta, pide al administrador que lo configure.
+<!-- admin -->
+Ver [Cobrar con QR de Transfermóvil](ayuda:transfermovil).
+<!-- /admin -->
 
 ## Vender a crédito (fiado) — F9
 
@@ -40,11 +43,16 @@ Debajo del efectivo hay botones con importes típicos: **Exacto** (el total just
 
 ## Cobrar en otra moneda (USD, MLC…)
 
-Si en [Monedas y tasas](ayuda:monedas) hay otras monedas activas, junto al efectivo aparece la lista de monedas:
+Si el negocio acepta otras monedas, junto al efectivo aparece la lista de monedas:
 
 1. Pulsa **F6** para pasar a la siguiente moneda (o elígela en la lista).
 2. Escribe cuánto entrega el cliente **en esa moneda**. Debajo se muestra la tasa: `1 USD = 400.00 CUP`.
 3. El programa convierte a la moneda base y calcula el vuelto.
+
+Si falta una moneda o la tasa está vieja, pide al administrador que la actualice.
+<!-- admin -->
+Las monedas y sus tasas se definen en [Monedas y tasas](ayuda:monedas).
+<!-- /admin -->
 
 El **vuelto siempre se da en la moneda base**. Cada pago guarda la tasa que se usó, así que cambiar la tasa después no altera las ventas anteriores.
 
@@ -54,7 +62,10 @@ Ejemplo: total 1 250 CUP, el cliente paga con 5 USD a 400 → recibes 2 000 CUP 
 
 - **Enter** (o *Confirmar venta*, o Ctrl+S) registra la venta. Solo se puede confirmar cuando no falta dinero.
 - **Esc** (o *Volver*) regresa al carrito sin cobrar.
-- La casilla **Agregar ticket al PDF del día** (o **Imprimir ticket**, si la salida es la impresora) decide si se genera el ticket de esta venta. Su valor inicial se configura en [Configuración](ayuda:configuracion) → *Al cobrar*.
+- La casilla **Agregar ticket al PDF del día** (o **Imprimir ticket**, si la salida es la impresora) decide si se genera el ticket de esta venta. Viene marcada o no según lo que haya elegido el administrador.
+<!-- admin -->
+Su valor inicial se configura en [Configuración](ayuda:configuracion) → *Al cobrar*.
+<!-- /admin -->
 
 La venta, sus líneas, los pagos y la rebaja del stock se guardan **juntos**: o se guarda todo o no se guarda nada. Un corte de luz en ese momento no deja ventas a medias.
 
@@ -63,7 +74,10 @@ La venta, sus líneas, los pagos y la rebaja del stock se guardan **juntos**: o 
 Si algún producto quedaría con stock negativo, aparece una advertencia con la lista:
 
 - **No vender (Esc)**: vuelve al cobro sin registrar nada.
-- **Vender igual (Enter)**: registra la venta y el stock queda negativo. Corrígelo luego con una entrada o un ajuste en [Inventario](ayuda:inventario).
+- **Vender igual (Enter)**: registra la venta y el stock queda negativo. Avisa al administrador para que corrija el stock.
+<!-- admin -->
+  Se corrige con una entrada o un ajuste en [Inventario](ayuda:inventario).
+<!-- /admin -->
 
 ## Mensajes frecuentes
 

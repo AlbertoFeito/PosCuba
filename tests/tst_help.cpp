@@ -141,6 +141,80 @@ private slots:
         }
     }
 
+    // Ningun enlace a un tema oculto queda fuera de las marcas (si no, sobraria la frase "Ver ...").
+    void noLinksToHiddenTopics()
+    {
+        for (const QVector<HelpSection> &edition : {m_sections, HelpCatalog::withoutMarket(m_sections)}) {
+            for (const QString &role : {QStringLiteral("cashier"), QString()}) {
+                QStringList visible;
+                for (const HelpSection &s : HelpCatalog::forRole(edition, role))
+                    visible << s.id;
+                for (const HelpSection &s : edition) {
+                    if (!visible.contains(s.id))
+                        continue;
+                    for (const QString &target : HelpCatalog::links(HelpCatalog::stripHidden(s.markdown, role)))
+                        QVERIFY2(visible.contains(target),
+                                 qPrintable(role + QLatin1Char(' ') + s.id + QStringLiteral(" -> ") + target));
+                }
+            }
+        }
+    }
+
+    // El cajero (y quien no ha entrado) no lee nada de administrador.
+    void cashierHelpHasNoAdminText()
+    {
+        const char *const words[] = {"ganancia", "Ctrl+9", "Ctrl+2", "Ctrl+3", "Ctrl+5", "Ctrl+6", "Ctrl+7",
+                                     "Ctrl+8", "Ctrl+Shift+G", "Ctrl+Shift+P", "pantalla Estado", "en Configuraci",
+                                     "Reportes", "Respaldos", "Usuarios", "Gastos (", "Compras", "Inventario",
+                                     "Monedas y tasas", "Importar", "Predeterminada del sistema",
+                                     "Preferencias de impresi", "su driver"};
+        for (const QVector<HelpSection> &edition : {m_sections, HelpCatalog::withoutMarket(m_sections)}) {
+            for (const QString &role : {QStringLiteral("cashier"), QString()}) {
+                for (const HelpSection &s : HelpCatalog::forRole(edition, role)) {
+                    const QString plain = HelpCatalog::plainText(s.markdown);
+                    for (const char *w : words) {
+                        // "ganancia" en cualquier forma; los nombres de pantalla, con su mayuscula.
+                        const Qt::CaseSensitivity cs = QLatin1String(w) == QLatin1String("ganancia")
+                                                           ? Qt::CaseInsensitive : Qt::CaseSensitive;
+                        QVERIFY2(!plain.contains(QString::fromUtf8(w), cs),
+                                 qPrintable(role + QLatin1Char(' ') + s.id + QStringLiteral(": ") + QLatin1String(w)));
+                    }
+                }
+            }
+        }
+    }
+
+    void cashierScreensByEdition()
+    {
+        const auto intro = [](const QVector<HelpSection> &edition) {
+            return HelpCatalog::plainText(HelpCatalog::forRole(edition, QStringLiteral("cashier")).first().markdown);
+        };
+        QVERIFY(intro(m_sections).contains(QStringLiteral("ve además Pedidos y Elaboración")));
+        const QString store = intro(HelpCatalog::withoutMarket(m_sections));
+        QVERIFY(store.contains(QStringLiteral("El cajero ve Venta, Caja y Clientes.")));
+        QVERIFY(!store.contains(QStringLiteral("Pedidos")));
+    }
+
+    // El manual de la Tienda no habla de lo que solo tiene Mercado (salvo el tema de ediciones).
+    void storeManualHasNoMarketWords()
+    {
+        const char *const words[] = {"elabora", "merma", "insumo", "racion", "raciones", "cafeter", "pedido", "menu", "comanda"};
+        for (const HelpSection &s : HelpCatalog::withoutMarket(m_sections)) {
+            if (s.id == QLatin1String("ediciones"))
+                continue;
+            const QString text = HelpCatalog::fold(HelpCatalog::plainText(
+                HelpCatalog::stripHidden(s.markdown, QStringLiteral("admin"))));
+            for (const char *w : words) {
+                // "Merma" es tambien un motivo de ajuste de inventario en la Tienda.
+                if (s.id == QLatin1String("inventario") && QLatin1String(w) == QLatin1String("merma"))
+                    continue;
+                // Al principio de palabra: "operacion" no cuenta como "racion".
+                QVERIFY2(!text.contains(QRegularExpression(QStringLiteral("\\b") + QLatin1String(w))),
+                         qPrintable(s.id + QStringLiteral(": ") + QLatin1String(w)));
+            }
+        }
+    }
+
     void searchRequiresAllWords()
     {
         const QVector<HelpHit> both = HelpCatalog::search(m_sections, QStringLiteral("vuelto moneda"));

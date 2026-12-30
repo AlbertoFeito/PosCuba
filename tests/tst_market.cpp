@@ -385,6 +385,75 @@ private slots:
         QCOMPARE(market.service(), ServiceType::here());
     }
 
+    // El envase puesto con el boton sale de la cuenta cuando ya no queda comida.
+    void containerLeavesWithTheFood()
+    {
+        SaleController sale(Database::connection(), &m_admin);
+        sale.setMarketEdition(true);
+        QSignalSpy removed(&sale, &SaleController::containerRemoved);
+        const auto qty = [&sale](int row) { return role(sale.cart(), row, "qtyText").toString(); };
+        const auto okOf = [](const QVariantMap &r) { return r.value(QStringLiteral("ok")).toBool(); };
+
+        // Sin comida no hay boton.
+        QVERIFY(!okOf(sale.addContainer(m_cola.id)));
+
+        // Solo envase (dos veces y con +): sale entero.
+        QVERIFY(okOf(sale.addProduct(m_pizza.id)));
+        QVERIFY(okOf(sale.addContainer(m_cola.id)));
+        QVERIFY(okOf(sale.addContainer(m_cola.id)));
+        QVERIFY(sale.changeQty(1, 1));
+        QCOMPARE(qty(1), QStringLiteral("3"));
+        sale.removeLine(0);
+        QCOMPARE(sale.cart()->rowCount(), 0);
+        QCOMPARE(removed.size(), 1);
+
+        // Mezclado: la unidad vendida a mano se queda.
+        QVERIFY(okOf(sale.addProduct(m_pizza.id)));
+        QVERIFY(okOf(sale.addByCode(QStringLiteral("C1"))));
+        QVERIFY(okOf(sale.addContainer(m_cola.id)));
+        QVERIFY(okOf(sale.addContainer(m_cola.id)));
+        sale.removeLine(0);
+        QCOMPARE(sale.cart()->rowCount(), 1);
+        QCOMPARE(qty(0), QStringLiteral("1"));
+        QCOMPARE(removed.size(), 2);
+
+        // Al bajar la cantidad se descuenta primero el envase; lo de mano queda.
+        sale.clearCart();
+        QVERIFY(okOf(sale.addContainer(m_cola.id)) == false);
+        QVERIFY(okOf(sale.addProduct(m_pizza.id)));
+        QVERIFY(okOf(sale.addContainer(m_cola.id)));
+        QVERIFY(okOf(sale.addProduct(m_cola.id, QStringLiteral("2"))));
+        QVERIFY(okOf(sale.setQty(1, QStringLiteral("2"))));
+        sale.removeLine(0);
+        QCOMPARE(qty(0), QStringLiteral("2"));
+        QCOMPARE(removed.size(), 2);   // ya no quedaba envase
+
+        // Volver a "aqui" no toca el envase; vaciar la cuenta olvida lo contado.
+        sale.clearCart();
+        QVERIFY(okOf(sale.addProduct(m_pizza.id)));
+        sale.setService(ServiceType::takeaway());
+        QVERIFY(okOf(sale.addContainer(m_cola.id)));
+        sale.setService(ServiceType::here());
+        QCOMPARE(sale.cart()->rowCount(), 2);
+        sale.clearCart();
+        QVERIFY(okOf(sale.addProduct(m_cola.id)));
+        QVERIFY(okOf(sale.addProduct(m_pizza.id)));
+        sale.removeLine(1);
+        QCOMPARE(qty(0), QStringLiteral("1"));
+        QCOMPARE(removed.size(), 2);
+
+        // Cobrar tambien lo olvida.
+        QVERIFY(okOf(sale.addProduct(m_pizza.id)));
+        QVERIFY(okOf(sale.addContainer(m_cola.id)));
+        sale.refreshCurrencies();
+        QVERIFY(okOf(sale.checkout({{QStringLiteral("cash"), QStringLiteral("1000")}})));
+        QVERIFY(okOf(sale.addProduct(m_cola.id)));
+        QVERIFY(okOf(sale.addProduct(m_pizza.id)));
+        sale.removeLine(1);
+        QCOMPARE(qty(0), QStringLiteral("1"));
+        QCOMPARE(removed.size(), 2);
+    }
+
     void kitchenTicketAndPrinting()
     {
         const CheckoutResult r = sell({lineOf(m_pizza, 2000), lineOf(m_cola, 1000)}, ServiceType::takeaway(),

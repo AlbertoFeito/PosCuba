@@ -227,7 +227,7 @@ AppDialog {
                 AppCheckBox {
                     visible: dlg.market
                     tone: Theme.section("productos")
-                    text: qsTr("Mostrar en el menú de botones")
+                    text: qsTr("Mostrar como botón en Venta")
                     checked: dlg.inMenu
                     onToggled: dlg.inMenu = checked
                     HelpTip { text: qsTr("Sale como botón en la pantalla de Venta. Útil para lo que más se vende.") }

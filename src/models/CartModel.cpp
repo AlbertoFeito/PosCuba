@@ -54,6 +54,7 @@ int CartModel::add(const CartLine &line)
         CartLine &l = m_lines[i];
         if (l.productId == line.productId && l.priceCents == line.priceCents) {
             l.qtyMilli = qMin(l.qtyMilli + line.qtyMilli, SaleCalculator::MaxQtyMilli);
+            l.containerMilli = qMin(l.containerMilli + line.containerMilli, l.qtyMilli);
             l.stockMilli = line.stockMilli;
             emit dataChanged(index(i), index(i));
             emit contentChanged();
@@ -73,7 +74,14 @@ bool CartModel::setQty(int row, qint64 qtyMilli)
 {
     if (row < 0 || row >= m_lines.size() || qtyMilli <= 0 || qtyMilli > SaleCalculator::MaxQtyMilli)
         return false;
-    m_lines[row].qtyMilli = qtyMilli;
+    CartLine &l = m_lines[row];
+    // Una linea que es toda envase lo sigue siendo al cambiar la cantidad; si tambien tiene
+    // unidades vendidas a mano, al bajar se descuenta primero el envase.
+    if (l.containerMilli == l.qtyMilli)
+        l.containerMilli = qtyMilli;
+    else
+        l.containerMilli = qMax<qint64>(0, l.containerMilli - qMax<qint64>(0, l.qtyMilli - qtyMilli));
+    l.qtyMilli = qtyMilli;
     emit dataChanged(index(row), index(row));
     emit contentChanged();
     return true;
@@ -82,6 +90,23 @@ bool CartModel::setQty(int row, qint64 qtyMilli)
 qint64 CartModel::qtyAt(int row) const
 {
     return (row >= 0 && row < m_lines.size()) ? m_lines.at(row).qtyMilli : 0;
+}
+
+bool CartModel::removeContainers()
+{
+    bool removed = false;
+    for (int i = m_lines.size() - 1; i >= 0; --i) {
+        const qint64 extra = m_lines.at(i).containerMilli;
+        if (extra <= 0)
+            continue;
+        removed = true;
+        m_lines[i].containerMilli = 0;
+        if (extra >= m_lines.at(i).qtyMilli)
+            remove(i);
+        else
+            setQty(i, m_lines.at(i).qtyMilli - extra);
+    }
+    return removed;
 }
 
 bool CartModel::remove(int row)
