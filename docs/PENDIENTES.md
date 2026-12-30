@@ -33,6 +33,7 @@ Los formatos están en `src/core/TransfermovilQr.cpp` y sus pruebas en `tests/ts
 - [ ] Ctrl+B desde el buscador de Productos no hace nada ni avisa hasta elegir un producto.
 - [ ] Reconocer lectores lentos o que no terminan en Enter o Tab.
 - [ ] Decidir si el *Consumo interno* también se resta de la ganancia (en la 1.8.4 no se resta).
+- [ ] En «Ajuste de stock», tras elegir el motivo, Enter no guarda aunque el botón dice «(Enter)». Ctrl+S sí guarda.
 
 ## Falta probar con equipos reales
 
