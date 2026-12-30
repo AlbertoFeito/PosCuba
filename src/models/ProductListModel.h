@@ -28,6 +28,9 @@ public:
         PreparedRole,
         InMenuRole,
         SupplyRole,
+        SoldOutRole,
+        AreaRole,
+        TwinIdRole,
     };
 
     explicit ProductListModel(QObject *parent = nullptr);

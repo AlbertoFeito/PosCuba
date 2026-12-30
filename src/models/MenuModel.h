@@ -23,6 +23,7 @@ public:
         CategoryIdRole,
         CategoryNameRole,
         ColorIndexRole,
+        StockTextRole,
     };
 
     explicit MenuModel(QObject *parent = nullptr);

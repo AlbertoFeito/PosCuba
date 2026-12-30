@@ -115,6 +115,7 @@ TicketInfo TicketController::info(const QVariantMap &values) const
     i.address = values.value(QStringLiteral("businessAddress")).toString();
     i.phone = values.value(QStringLiteral("businessPhone")).toString();
     i.footer = values.value(QStringLiteral("ticketFooter")).toString();
+    i.showAreas = m_market;
     i.baseCurrency = m_baseCurrency.isEmpty() ? QStringLiteral("CUP") : m_baseCurrency;
     return i;
 }

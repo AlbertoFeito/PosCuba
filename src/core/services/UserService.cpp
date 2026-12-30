@@ -4,10 +4,13 @@
 #include <QCryptographicHash>
 #include <QRandomGenerator>
 
+#include "core/Area.h"
+
 namespace {
 QString tr(const char *s) { return QCoreApplication::translate("UserService", s); }
 void setErr(QString *error, const QString &msg) { if (error) *error = msg; }
 bool validRole(const QString &r) { return r == Role::admin() || r == Role::cashier(); }
+bool validShelf(const QString &s) { return s.isEmpty() || Area::isValid(s); }
 } // namespace
 
 UserService::UserService(QSqlDatabase db)
@@ -155,6 +158,7 @@ bool UserService::authenticate(int userId, const QString &pin, Session *session,
         session->userId = u.id;
         session->userName = u.name;
         session->role = u.role;
+        session->shelf = u.shelf;
     }
     return true;
 }
@@ -169,8 +173,13 @@ bool UserService::verifyAdmin(int userId, const QString &pin, QString *error)
     return checkWithLockout(userId, pin, nullptr, error);
 }
 
-int UserService::create(const QString &name, const QString &role, const QString &pin, QString *error)
+int UserService::create(const QString &name, const QString &role, const QString &pin, QString *error,
+                        const QString &shelf)
 {
+    if (!validShelf(shelf)) {
+        setErr(error, tr("Área no válida."));
+        return -1;
+    }
     const QString nameError = validateName(name, 0);
     if (!nameError.isEmpty()) {
         setErr(error, nameError);
@@ -188,11 +197,18 @@ int UserService::create(const QString &name, const QString &role, const QString 
     const int id = m_users.insert(name.simplified(), role, hashPin(pin, salt), salt);
     if (id <= 0)
         setErr(error, tr("No se pudo crear el usuario: %1").arg(m_users.lastError()));
+    else if (role == Role::cashier() && !shelf.isEmpty() && !m_users.setShelf(id, shelf))
+        setErr(error, tr("No se pudo guardar el usuario."));
     return id;
 }
 
-bool UserService::update(int id, const QString &name, const QString &role, QString *error)
+bool UserService::update(int id, const QString &name, const QString &role, QString *error,
+                         const QString &shelf)
 {
+    if (shelf != QLatin1String("keep") && !validShelf(shelf)) {
+        setErr(error, tr("Área no válida."));
+        return false;
+    }
     User u;
     if (!m_users.get(id, &u)) {
         setErr(error, tr("El usuario no existe."));
@@ -211,7 +227,9 @@ bool UserService::update(int id, const QString &name, const QString &role, QStri
         setErr(error, tr("Debe quedar al menos un administrador activo."));
         return false;
     }
-    if (!m_users.update(id, name.simplified(), role)) {
+    const QString newShelf = role == Role::admin() ? QString()
+                             : shelf == QLatin1String("keep") ? u.shelf : shelf;
+    if (!m_users.update(id, name.simplified(), role) || !m_users.setShelf(id, newShelf)) {
         setErr(error, tr("No se pudo guardar el usuario."));
         return false;
     }

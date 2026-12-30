@@ -1,5 +1,6 @@
 #include "ProductController.h"
 
+#include "core/Area.h"
 #include "core/Market.h"
 #include "core/Money.h"
 #include "core/ProductValidator.h"
@@ -18,6 +19,21 @@ ProductController::ProductController(QSqlDatabase db, const Session *session, QO
     , m_categoryFilter(tr("Todas las categorías"))
     , m_categoryForm(tr("Sin categoría"))
 {
+    m_filter.area = Area::market();
+    m_filter.kind = ProductFilter::ForSale;
+}
+
+void ProductController::setArea(const QString &area)
+{
+    if (!m_market || !Area::isValid(area) || m_filter.area == area)
+        return;
+    m_filter.area = area;
+    m_filter.categoryId = 0;
+    m_filter.kind = ProductFilter::ForSale;
+    m_kindFilter.clear();
+    reloadCategories();
+    reload();
+    emit filterChanged();
 }
 
 QStringList ProductController::units() const
@@ -59,7 +75,7 @@ void ProductController::setKindFilter(const QString &kind)
     m_kindFilter = kind;
     m_filter.kind = kind == ProductKind::closed() ? ProductFilter::Closed
                     : kind == ProductKind::prepared() ? ProductFilter::Prepared
-                    : kind == ProductKind::supply() ? ProductFilter::Supply : ProductFilter::All;
+                    : kind == ProductKind::supply() ? ProductFilter::Supply : ProductFilter::ForSale;
     reload();
     emit filterChanged();
 }
@@ -71,16 +87,28 @@ void ProductController::reload()
 
 void ProductController::reloadCategories()
 {
-    const QVector<Category> cats = m_service.categories().all();
-    m_categoryFilter.setCategories(cats);
-    m_categoryForm.setCategories(cats);
+    m_categoryFilter.setCategories(m_service.categories().forArea(m_filter.area, false));
+    m_categoryForm.setCategories(m_service.categories().forArea(m_filter.area, true));
 }
 
 QVariantMap ProductController::get(int id)
 {
     Product p;
-    if (!m_service.products().get(id, &p) || (!m_market && p.isSupply()))
+    if (!m_service.products().get(id, &p) || (!m_market && (p.isSupply() || p.area != Area::market())))
         return QVariantMap();
+    Product other;
+    QVariantMap twin;
+    if (m_market && p.twinId > 0 && m_service.products().get(p.twinId, &other) && other.active) {
+        twin = {
+            {QStringLiteral("id"), other.id},
+            {QStringLiteral("area"), other.area},
+            {QStringLiteral("areaText"), Area::name(other.area)},
+            {QStringLiteral("name"), other.name},
+            {QStringLiteral("unit"), other.unit},
+            {QStringLiteral("stockText"), Money::formatMilli(qAbs(other.stockMilli))},
+            {QStringLiteral("priceText"), Money::formatCents(other.priceCents)},
+        };
+    }
     return {
         {QStringLiteral("id"), p.id},
         {QStringLiteral("code"), p.code},
@@ -95,6 +123,10 @@ QVariantMap ProductController::get(int id)
         {QStringLiteral("active"), p.active},
         {QStringLiteral("kind"), p.kind},
         {QStringLiteral("inMenu"), p.inMenu},
+        {QStringLiteral("area"), p.area},
+        {QStringLiteral("areaName"), Area::name(p.area)},
+        {QStringLiteral("twinId"), twin.value(QStringLiteral("id")).toInt()},
+        {QStringLiteral("twin"), twin},
     };
 }
 
@@ -120,6 +152,9 @@ QVariantMap ProductController::save(const QVariantMap &form)
 
     if (!m_market && (p.isSupply() || (exists && old.isSupply())))
         return result(false, tr("Los insumos solo se manejan en PosCuba Mercado."));
+    if (!m_market && exists && old.area != Area::market())
+        return result(false, tr("Ese producto no se puede cambiar aquí."));
+    p.area = exists ? old.area : m_filter.area;
 
     const QString cost = form.value(QStringLiteral("cost")).toString().trimmed();
     const QString price = form.value(QStringLiteral("price")).toString().trimmed();
@@ -136,6 +171,7 @@ QVariantMap ProductController::save(const QVariantMap &form)
     if (!m_service.save(p, &error))
         return result(false, error);
 
+    reloadCategories();
     reload();
     emit productsChanged();
     return result(true, QString(), p.id);
@@ -148,9 +184,12 @@ QVariantMap ProductController::setActive(int id, bool active)
     Product p;
     if (!m_market && m_service.products().get(id, &p) && p.isSupply())
         return result(false, tr("Los insumos solo se manejan en PosCuba Mercado."), id);
+    if (!m_market && m_service.products().get(id, &p) && p.area != Area::market())
+        return result(false, tr("Ese producto no se puede cambiar aquí."), id);
     QString error;
     if (!m_service.setActive(id, active, &error))
         return result(false, error, id);
+    reloadCategories();
     reload();
     emit productsChanged();
     return result(true, QString(), id);

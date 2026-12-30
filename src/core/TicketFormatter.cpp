@@ -148,13 +148,37 @@ QStringList TicketFormatter::format(const SaleDetail &sale, const TicketInfo &in
         out << center(tr("*** ANULADA ***"), columns);
     out << rule;
 
-    // Lineas
-    for (const SaleItemDetail &it : sale.items) {
+    // Lineas. Con algo de cafeteria, un bloque por area (y su subtotal si hay de las dos).
+    const auto addLine = [&out, columns](const SaleItemDetail &it) {
         out << wrap(it.name, columns);
         const QString unit = it.unit == QLatin1String("u") ? QString() : QLatin1Char(' ') + it.unit;
         out << justify(QStringLiteral("  %1%2 x %3").arg(Money::formatMilli(it.qtyMilli), unit,
                                                         Money::formatCents(it.priceCents)),
                        Money::formatCents(it.lineTotalCents), columns);
+    };
+    int cafeLines = 0;
+    for (const SaleItemDetail &it : sale.items)
+        cafeLines += it.cafe ? 1 : 0;
+    if (info.showAreas && cafeLines > 0) {
+        const bool both = cafeLines < sale.items.size();
+        for (const bool cafe : {false, true}) {
+            if (!cafe && !both)
+                continue;
+            out << center(cafe ? tr("CAFETERÍA") : tr("MERCADO"), columns);
+            qint64 subtotal = 0;
+            for (const SaleItemDetail &it : sale.items) {
+                if (it.cafe != cafe)
+                    continue;
+                addLine(it);
+                subtotal += it.lineTotalCents;
+            }
+            if (both)
+                out << justify(cafe ? tr("Subtotal cafetería:") : tr("Subtotal mercado:"),
+                               Money::formatCents(subtotal), columns);
+        }
+    } else {
+        for (const SaleItemDetail &it : sale.items)
+            addLine(it);
     }
     out << rule;
 

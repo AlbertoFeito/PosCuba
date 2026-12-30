@@ -11,6 +11,7 @@
 
 #include <algorithm>
 
+#include "core/Area.h"
 #include "core/CsvReader.h"
 #include "core/Money.h"
 
@@ -46,6 +47,15 @@ CatalogController::CatalogController(QSqlDatabase db, const Session *session, QO
     , m_import(db)
     , m_session(session)
 {
+    setArea(Area::market());
+}
+
+void CatalogController::setArea(const QString &area)
+{
+    if (!Area::isValid(area))
+        return;
+    m_pricing.setArea(area);
+    m_import.setArea(area);
 }
 
 QString CatalogController::folder() const

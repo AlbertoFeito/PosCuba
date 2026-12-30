@@ -16,7 +16,7 @@ Item {
     readonly property bool market: app.marketEdition === true
     readonly property color tone: Theme.section("venta")
     // Pestana de botones: mercado (cerrados) o cafeteria (elaboracion). Una sola cuenta.
-    readonly property bool cafe: market && marketCtrl.menuArea === "cafe"
+    readonly property bool cafe: market && areaCtrl.area === "cafe"
     readonly property color areaTone: Theme.section(cafe ? "elaboracion" : "venta")
     // Aqui/llevar, nota y envase solo cuando hay comida en la cuenta.
     readonly property bool hasOrder: market && saleCtrl.hasPrepared
@@ -115,7 +115,7 @@ Item {
     }
 
     function showArea(area) {
-        marketCtrl.menuArea = area
+        areaCtrl.area = area
         menuGrid.positionViewAtBeginning()
         focusSearch()
     }
@@ -156,7 +156,7 @@ Item {
 
     Shortcut { sequence: "F2"; enabled: root.interactive; onActivated: root.focusSearch() }
     Shortcut { sequence: "F3"; enabled: root.interactive; onActivated: root.editQty() }
-    Shortcut { sequence: "F5"; enabled: root.interactive && root.market; onActivated: root.showArea(root.cafe ? "market" : "cafe") }
+    Shortcut { sequence: "F5"; enabled: root.interactive && root.market && areaCtrl.canSwitch; onActivated: root.showArea(root.cafe ? "market" : "cafe") }
     Shortcut { sequence: "F6"; enabled: root.interactive && root.hasOrder; onActivated: root.toggleService() }
     Shortcut { sequence: "F4"; enabled: root.interactive; onActivated: root.pay() }
     Shortcut { sequence: "F7"; enabled: root.interactive && saleCtrl.itemCount > 0; onActivated: discountDialog.openNew() }
@@ -206,7 +206,9 @@ Item {
                     // "event", desaconsejado en Qt 6 y sin sintaxis alternativa en Qt 5.14.)
                     onTextChanged: {
                         if ((text === "+" || text === "-") && cartList.currentIndex >= 0) {
-                            saleCtrl.changeQty(cartList.currentIndex, text === "+" ? 1 : -1)
+                            var r = saleCtrl.changeQty(cartList.currentIndex, text === "+" ? 1 : -1)
+                            if (!r.ok && r.error !== "")
+                                root.notify(r.error, true)
                             text = ""
                         } else if (text !== "") {
                             searchDebounce.restart()
@@ -266,6 +268,7 @@ Item {
                             delegate: Rectangle {
                                 width: resultsList.width
                                 height: 42
+                                opacity: model.soldOut ? 0.5 : 1
                                 color: ListView.isCurrentItem && resultsList.activeFocus ? Theme.selected("venta")
                                        : (mouse.containsMouse ? Theme.surfaceAlt : "transparent")
                                 RowLayout {
@@ -275,7 +278,7 @@ Item {
                                     Label { text: model.code; color: Theme.textMuted; Layout.preferredWidth: 90; elide: Text.ElideRight }
                                     Label { text: model.name; Layout.fillWidth: true; elide: Text.ElideRight }
                                     Label {
-                                        text: qsTr("stock %1").arg(model.stockText)
+                                        text: model.soldOut ? qsTr("Agotado") : qsTr("stock %1").arg(model.stockText)
                                         color: model.lowStock ? Theme.danger : Theme.textMuted
                                         font.pixelSize: Theme.fontSmall
                                     }
@@ -285,7 +288,7 @@ Item {
                                     id: mouse
                                     anchors.fill: parent
                                     hoverEnabled: true
-                                    onClicked: root.addResult(index)
+                                    onClicked: if (!model.soldOut) root.addResult(index)
                                 }
                             }
                         }
@@ -297,7 +300,7 @@ Item {
 
             // ---- Mercado / Cafeteria ----
             RowLayout {
-                visible: root.market
+                visible: root.market && areaCtrl.canSwitch
                 Layout.fillWidth: true
                 spacing: Theme.sp2
                 AppButton {
@@ -699,6 +702,7 @@ Item {
         lastSaleText: root.lastSaleText
         onLineClicked: root.focusSearch()
         onLineDoubleClicked: root.editQty()
+        onRejected: root.notify(message, true)
     }
 
     // Caja cerrada: bloquea la venta

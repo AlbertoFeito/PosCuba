@@ -15,7 +15,7 @@ El cursor siempre vuelve al buscador (F2), así que se puede trabajar solo con e
 
 Si escaneas o agregas un producto que ya está en el carrito, se suma a la misma línea.
 
-Los productos **desactivados** no aparecen. Si el stock no alcanza, la línea muestra *stock insuficiente* en amarillo; se puede seguir, y al cobrar el programa pide confirmación.
+Los productos **desactivados** no aparecen. No se puede agregar más de lo que queda, ni nada agotado. Si las existencias bajan con la cuenta abierta, la línea muestra *stock insuficiente* en amarillo y no se puede cobrar hasta corregirla.
 
 ## Cambiar el carrito
 

@@ -5,8 +5,10 @@
 #include <QSqlQuery>
 #include <QVariant>
 
+#include "core/Area.h"
 #include "core/Money.h"
 #include "data/Transaction.h"
+#include "data/repositories/UserRepository.h"
 
 namespace {
 QString tr(const char *s) { return QCoreApplication::translate("MarketService", s); }
@@ -52,18 +54,21 @@ MarketService::MarketService(QSqlDatabase db)
 {
 }
 
-QVector<MenuItem> MarketService::menu(bool withPrepared)
+QVector<MenuItem> MarketService::menu(bool withPrepared, const QString &area)
 {
     QVector<MenuItem> out;
     QString sql = QStringLiteral(
         "SELECT p.id, p.name, p.price_cents, p.kind, p.stock_milli, p.min_stock_milli, "
         "COALESCE(p.category_id, 0), c.name FROM products p LEFT JOIN categories c ON c.id = p.category_id "
-        "WHERE p.active = 1 AND p.in_menu = 1 AND p.area = 'sale' ");
+        "WHERE p.active = 1 AND p.in_menu = 1 AND p.area = 'sale' AND p.shelf = :shelf ");
     if (!withPrepared)
         sql += QStringLiteral("AND p.kind = 'closed' ");
-    sql += QStringLiteral("ORDER BY c.name IS NULL, c.name COLLATE NOCASE, p.name COLLATE NOCASE");
+    // Los agotados, al final de su categoria.
+    sql += QStringLiteral("ORDER BY c.name IS NULL, c.name COLLATE NOCASE, p.stock_milli <= 0, p.name COLLATE NOCASE");
     QSqlQuery q(m_db);
-    if (!q.exec(sql))
+    q.prepare(sql);
+    q.bindValue(QStringLiteral(":shelf"), area);
+    if (!q.exec())
         return out;
     while (q.next()) {
         MenuItem m;
@@ -119,6 +124,10 @@ bool MarketService::checkUser(int userId, QString *error)
     q.bindValue(QStringLiteral(":id"), userId);
     if (userId <= 0 || !q.exec() || !q.next()) {
         setErr(error, tr("No hay un usuario activo."));
+        return false;
+    }
+    if (!UserRepository::canUse(m_db, userId, Area::cafe())) {
+        setErr(error, tr("Tu usuario atiende solo el Mercado."));
         return false;
     }
     return true;

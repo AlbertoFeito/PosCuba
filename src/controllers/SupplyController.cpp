@@ -43,7 +43,7 @@ void SupplyController::refresh()
     m_supplies.clear();
     m_activity.clear();
     m_lowCount = 0;
-    if (m_market) {
+    if (m_market && seesCafe()) {
         for (const SupplyRow &r : m_service.supplies()) {
             const bool low = r.minStockMilli > 0 && r.stockMilli <= r.minStockMilli;
             if (low)
@@ -174,6 +174,7 @@ QVariantList SupplyController::searchSaleProducts(const QString &text)
     ProductFilter f;
     f.text = text;
     f.kind = ProductFilter::Closed;
+    f.area = Area::market();
     f.limit = 200;
     for (const Product &p : m_products.find(f)) {
         if (p.stockMilli > 0)
@@ -185,7 +186,92 @@ QVariantList SupplyController::searchSaleProducts(const QString &text)
 QVariantMap SupplyController::saleProduct(int productId)
 {
     Product p;
-    if (!active() || !m_products.get(productId, &p) || !p.isClosed() || !p.active)
+    if (!active() || !m_products.get(productId, &p) || !p.isClosed() || !p.active || p.area != Area::market())
         return QVariantMap();
     return saleMap(p);
+}
+
+QVariantList SupplyController::transferChoices(const QString &fromArea, const QString &text)
+{
+    QVariantList out;
+    if (!canTransfer() || !Area::isValid(fromArea))
+        return out;
+    ProductFilter f;
+    f.text = text;
+    f.kind = ProductFilter::Closed;
+    f.area = fromArea;
+    f.limit = 200;
+    for (const Product &p : m_products.find(f)) {
+        if (p.stockMilli <= 0)
+            continue;
+        Product twin;
+        const bool has = p.twinId > 0 && m_products.get(p.twinId, &twin) && twin.active;
+        out.append(QVariantMap{
+            {QStringLiteral("id"), p.id},
+            {QStringLiteral("code"), p.code},
+            {QStringLiteral("name"), p.name},
+            {QStringLiteral("unit"), p.unit},
+            {QStringLiteral("stockText"), qtyText(p.stockMilli)},
+            {QStringLiteral("area"), p.area},
+            {QStringLiteral("twinId"), has ? twin.id : 0},
+            {QStringLiteral("twinStockText"), has ? qtyText(twin.stockMilli) : QString()},
+            {QStringLiteral("twinPriceText"), has ? Money::formatCents(twin.priceCents) : QString()},
+        });
+    }
+    return out;
+}
+
+QVariantMap SupplyController::twinOf(int productId)
+{
+    Product p;
+    if (!active() || !m_products.get(productId, &p) || !p.isClosed() || !p.active)
+        return QVariantMap();
+    Product twin;
+    const bool has = p.twinId > 0 && m_products.get(p.twinId, &twin) && twin.active;
+    const QString other = Area::other(p.area);
+    return {
+        {QStringLiteral("id"), p.id},
+        {QStringLiteral("name"), p.name},
+        {QStringLiteral("unit"), p.unit},
+        {QStringLiteral("area"), p.area},
+        {QStringLiteral("areaText"), Area::name(p.area)},
+        {QStringLiteral("stockText"), qtyText(p.stockMilli)},
+        {QStringLiteral("priceText"), Money::formatCents(p.priceCents)},
+        {QStringLiteral("otherArea"), other},
+        {QStringLiteral("otherAreaText"), Area::name(other)},
+        {QStringLiteral("exists"), has},
+        {QStringLiteral("twinId"), has ? twin.id : 0},
+        {QStringLiteral("twinName"), has ? twin.name : QString()},
+        {QStringLiteral("twinStockText"), has ? qtyText(twin.stockMilli) : QString()},
+        {QStringLiteral("twinPriceText"), has ? Money::formatCents(twin.priceCents) : QString()},
+        // Sin gemelo solo puede el administrador (lo crea al trasladar).
+        {QStringLiteral("canTransfer"), canTransfer() && p.stockMilli > 0 && (has || (p.twinId == 0 && isAdmin()))},
+    };
+}
+
+QVariantMap SupplyController::transfer(int productId, const QString &text, const QString &note,
+                                       const QVariantMap &create)
+{
+    if (!active())
+        return done(false, tr("No hay un usuario activo."));
+    TransferRequest r;
+    r.productId = productId;
+    r.note = note;
+    if (!Money::parseMilli(text, &r.qtyMilli) || r.qtyMilli <= 0)
+        return done(false, tr("Cantidad no válida (mayor que cero)."));
+    if (!create.isEmpty()) {
+        r.newName = create.value(QStringLiteral("name")).toString();
+        const QString price = create.value(QStringLiteral("price")).toString().trimmed();
+        if (!price.isEmpty() && !Money::parseCents(price, &r.newPriceCents))
+            return done(false, tr("Precio de venta no válido (ej.: 150 o 150.00)."));
+        const QString min = create.value(QStringLiteral("minQty")).toString().trimmed();
+        if (!min.isEmpty() && !Money::parseMilli(min, &r.newMinMilli))
+            return done(false, tr("«Avisar cuando queden» no es válido."));
+    }
+    int targetId = 0;
+    QString error;
+    const bool ok = m_service.transfer(r, userId(), &targetId, &error);
+    QVariantMap out = done(ok, error);
+    out.insert(QStringLiteral("targetId"), targetId);
+    return out;
 }

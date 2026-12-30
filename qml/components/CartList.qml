@@ -21,6 +21,13 @@ Rectangle {
 
     signal lineClicked()
     signal lineDoubleClicked()
+    signal rejected(string message)
+
+    function changeQty(row, delta) {
+        var r = saleCtrl.changeQty(row, delta)
+        if (!r.ok && r.error !== "")
+            root.rejected(r.error)
+    }
 
     function positionViewAtIndex(row, mode) { list.positionViewAtIndex(row, mode) }
     function incrementCurrentIndex() { list.incrementCurrentIndex() }
@@ -148,7 +155,7 @@ Rectangle {
                             rightPadding: 0
                             iconName: "minus"
                             focusPolicy: Qt.NoFocus
-                            onClicked: { list.currentIndex = index; saleCtrl.changeQty(index, -1); root.lineClicked() }
+                            onClicked: { list.currentIndex = index; root.changeQty(index, -1); root.lineClicked() }
                         }
                         AppButton {
                             Layout.preferredWidth: 34
@@ -157,7 +164,7 @@ Rectangle {
                             rightPadding: 0
                             iconName: "add"
                             focusPolicy: Qt.NoFocus
-                            onClicked: { list.currentIndex = index; saleCtrl.changeQty(index, 1); root.lineClicked() }
+                            onClicked: { list.currentIndex = index; root.changeQty(index, 1); root.lineClicked() }
                         }
                         AppButton {
                             Layout.preferredWidth: 34

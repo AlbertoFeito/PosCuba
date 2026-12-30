@@ -11,6 +11,7 @@
 
 #include "app/AppController.h"
 #include "app/Formatter.h"
+#include "controllers/AreaController.h"
 #include "controllers/BackupController.h"
 #include "controllers/CashController.h"
 #include "controllers/CatalogController.h"
@@ -80,6 +81,10 @@ int main(int argc, char *argv[])
     controller.initialize(QDir(dataDir).filePath(QStringLiteral("pos.db")));
 
     Formatter formatter;
+    // Area abierta. Va primero: al cambiar la sesion fija el area antes de que se relea lo demas.
+    AreaController areaController(controller.session());
+    areaController.setMarketEdition(market);
+    QObject::connect(&controller, &AppController::sessionChanged, &areaController, &AreaController::sessionChanged);
     ProductController productController(Database::connection(), controller.session());
     InventoryController inventoryController(Database::connection(), controller.session());
     SaleController saleController(Database::connection(), controller.session());
@@ -115,6 +120,7 @@ int main(int argc, char *argv[])
     QObject::connect(&purchaseController, &PurchaseController::cashChanged, &cashController, &CashController::refresh);
     QObject::connect(&purchaseController, &PurchaseController::stockChanged, &app, [&]() {
         inventoryController.reload();
+        productController.reloadCategories();
         productController.reload();
         saleController.refreshResults();
         reportController.refresh();
@@ -142,6 +148,7 @@ int main(int argc, char *argv[])
     inventoryController.setMarketEdition(market);
     purchaseController.setMarketEdition(market);
     reportController.setMarketEdition(market);
+    ticketController.setMarketEdition(market);
 
     // Insumos: se releen con compras, inventario, catalogo y sesion; al moverlos se relee el resto.
     SupplyController supplyController(Database::connection(), controller.session());
@@ -152,8 +159,27 @@ int main(int argc, char *argv[])
     QObject::connect(&catalogController, &CatalogController::catalogChanged, &supplyController, &SupplyController::refresh);
     QObject::connect(&saleController, &SaleController::saleCompleted, &supplyController, &SupplyController::refresh);
     QObject::connect(&controller, &AppController::sessionChanged, &supplyController, &SupplyController::refresh);
-    QObject::connect(&controller, &AppController::sessionChanged, &marketController, &MarketController::resetMenuArea);
+    QObject::connect(&controller, &AppController::sessionChanged, &marketController, &MarketController::resetCategories);
+    QObject::connect(&areaController, &AreaController::areaChanged, &app, [&]() {
+        const QString area = areaController.area();
+        saleController.setArea(area);
+        marketController.setArea(area);
+        productController.setArea(area);
+        inventoryController.setArea(area);
+        purchaseController.setArea(area);
+        catalogController.setArea(area);
+    });
+    // Toda via que cambie existencias relee la venta: la cuenta abierta marca lo que no alcanza.
+    QObject::connect(&inventoryController, &InventoryController::stockChanged,
+                     &saleController, &SaleController::refreshResults);
+    QObject::connect(&productController, &ProductController::productsChanged,
+                     &saleController, &SaleController::refreshResults);
+    QObject::connect(&catalogController, &CatalogController::catalogChanged,
+                     &saleController, &SaleController::refreshResults);
+    QObject::connect(&refundController, &RefundController::refunded,
+                     &saleController, &SaleController::refreshResults);
     QObject::connect(&supplyController, &SupplyController::stockChanged, &app, [&]() {
+        productController.reloadCategories();
         inventoryController.reload();
         productController.reload();
         saleController.refreshResults();
@@ -227,6 +253,7 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     QQmlContext *ctx = engine.rootContext();
     ctx->setContextProperty(QStringLiteral("app"), &controller);
+    ctx->setContextProperty(QStringLiteral("areaCtrl"), &areaController);
     ctx->setContextProperty(QStringLiteral("fmt"), &formatter);
     ctx->setContextProperty(QStringLiteral("productCtrl"), &productController);
     ctx->setContextProperty(QStringLiteral("inventoryCtrl"), &inventoryController);

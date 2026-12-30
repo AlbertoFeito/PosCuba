@@ -85,7 +85,7 @@ class TstMarket : public QObject
                         const QString &note = QString())
     {
         return SaleService(Database::connection())
-            .checkout(lines, 0, {cashPay(10000000)}, m_admin.userId, true, 0, service, note);
+            .checkout(lines, 0, {cashPay(10000000)}, m_admin.userId, 0, service, note);
     }
 
     qint64 stockOf(const Product &p)
@@ -202,7 +202,7 @@ private slots:
     void insufficientPortionsWarns()
     {
         SaleService sales(Database::connection());
-        const CheckoutResult r = sales.checkout({lineOf(m_pizza, 25000)}, 0, {cashPay(1000000)}, m_admin.userId, false);
+        const CheckoutResult r = sales.checkout({lineOf(m_pizza, 25000)}, 0, {cashPay(1000000)}, m_admin.userId);
         QVERIFY(!r.ok);
         QCOMPARE(r.stockIssues.size(), 1);
         QCOMPARE(scalar(QStringLiteral("SELECT COUNT(*) FROM orders")), qint64(0));
@@ -272,7 +272,7 @@ private slots:
         QCOMPARE(menu->rowCount(), 1);
         QCOMPARE(role(menu, 0, "name").toString(), QStringLiteral("Cola"));
         QCOMPARE(role(menu, 0, "portionsText").toString(), QString());
-        ctrl.setMenuArea(QStringLiteral("cafe"));
+        ctrl.setArea(QStringLiteral("cafe"));
         QCOMPARE(menu->rowCount(), 1);
         QCOMPARE(role(menu, 0, "portionsText").toString(), QStringLiteral("20"));
         QSignalSpy resets(menu, &QAbstractItemModel::modelReset);
@@ -338,8 +338,12 @@ private slots:
         Product p;
         QVERIFY(ps.products().get(m_cola.id, &p));
         p.kind = ProductKind::prepared();
-        QVERIFY(!ps.save(p, &error));
+        QVERIFY(!ps.save(p, &error));   // no cambia de area
         QVERIFY(!error.isEmpty());
+        // Dentro de la cafeteria (cerrado -> elaborado) solo sin existencias.
+        QVERIFY(exec(QStringLiteral("UPDATE products SET shelf = 'cafe' WHERE id = %1").arg(p.id)));
+        p.area = QStringLiteral("cafe");
+        QVERIFY(!ps.save(p, &error));
         QVERIFY(exec(QStringLiteral("UPDATE products SET stock_milli = 0 WHERE id = %1").arg(p.id)));
         QVERIFY2(ps.save(p, &error), qPrintable(error));
     }
@@ -366,6 +370,7 @@ private slots:
 
         SaleController market(Database::connection(), &m_admin);
         market.setMarketEdition(true);
+        market.setArea(QStringLiteral("cafe"));
         QVERIFY(!market.hasPrepared());
         QVERIFY(market.addByCode(QStringLiteral("P1")).value(QStringLiteral("ok")).toBool());
         QVERIFY(market.hasPrepared());
@@ -379,6 +384,7 @@ private slots:
         QCOMPARE(market.service(), ServiceType::here());
         QVERIFY(market.orderNote().isEmpty());
 
+        market.setArea(QStringLiteral("market"));
         market.addByCode(QStringLiteral("C1"));
         market.setService(ServiceType::takeaway());
         market.removeLine(0);
@@ -391,66 +397,82 @@ private slots:
         SaleController sale(Database::connection(), &m_admin);
         sale.setMarketEdition(true);
         QSignalSpy removed(&sale, &SaleController::containerRemoved);
-        const auto qty = [&sale](int row) { return role(sale.cart(), row, "qtyText").toString(); };
         const auto okOf = [](const QVariantMap &r) { return r.value(QStringLiteral("ok")).toBool(); };
+        // La pizza es de la cafeteria; el envase y la cola, del mercado (van primero en la cuenta).
+        const auto pizza = [&]() {
+            sale.setArea(QStringLiteral("cafe"));
+            return okOf(sale.addProduct(m_pizza.id));
+        };
+        const auto cola = [&](const QString &q = QStringLiteral("1")) {
+            sale.setArea(QStringLiteral("market"));
+            return okOf(sale.addProduct(m_cola.id, q));
+        };
+        const auto rowOf = [&sale](const char *name) {
+            for (int i = 0; i < sale.cart()->rowCount(); ++i) {
+                if (role(sale.cart(), i, "name").toString() == QLatin1String(name))
+                    return i;
+            }
+            return -1;
+        };
+        const auto qty = [&](const char *name) { return role(sale.cart(), rowOf(name), "qtyText").toString(); };
 
         // Sin comida no hay boton.
         QVERIFY(!okOf(sale.addContainer(m_cola.id)));
 
         // Solo envase (dos veces y con +): sale entero.
-        QVERIFY(okOf(sale.addProduct(m_pizza.id)));
+        QVERIFY(pizza());
         QVERIFY(okOf(sale.addContainer(m_cola.id)));
         QVERIFY(okOf(sale.addContainer(m_cola.id)));
-        QVERIFY(sale.changeQty(1, 1));
-        QCOMPARE(qty(1), QStringLiteral("3"));
-        sale.removeLine(0);
+        QVERIFY(okOf(sale.changeQty(rowOf("Cola"), 1)));
+        QCOMPARE(qty("Cola"), QStringLiteral("3"));
+        sale.removeLine(rowOf("Pizza"));
         QCOMPARE(sale.cart()->rowCount(), 0);
         QCOMPARE(removed.size(), 1);
 
         // Mezclado: la unidad vendida a mano se queda.
-        QVERIFY(okOf(sale.addProduct(m_pizza.id)));
-        QVERIFY(okOf(sale.addByCode(QStringLiteral("C1"))));
+        QVERIFY(pizza());
+        QVERIFY(cola());
         QVERIFY(okOf(sale.addContainer(m_cola.id)));
         QVERIFY(okOf(sale.addContainer(m_cola.id)));
-        sale.removeLine(0);
+        sale.removeLine(rowOf("Pizza"));
         QCOMPARE(sale.cart()->rowCount(), 1);
-        QCOMPARE(qty(0), QStringLiteral("1"));
+        QCOMPARE(qty("Cola"), QStringLiteral("1"));
         QCOMPARE(removed.size(), 2);
 
         // Al bajar la cantidad se descuenta primero el envase; lo de mano queda.
         sale.clearCart();
-        QVERIFY(okOf(sale.addContainer(m_cola.id)) == false);
-        QVERIFY(okOf(sale.addProduct(m_pizza.id)));
+        QVERIFY(!okOf(sale.addContainer(m_cola.id)));
+        QVERIFY(pizza());
         QVERIFY(okOf(sale.addContainer(m_cola.id)));
-        QVERIFY(okOf(sale.addProduct(m_cola.id, QStringLiteral("2"))));
-        QVERIFY(okOf(sale.setQty(1, QStringLiteral("2"))));
-        sale.removeLine(0);
-        QCOMPARE(qty(0), QStringLiteral("2"));
+        QVERIFY(cola(QStringLiteral("2")));
+        QVERIFY(okOf(sale.setQty(rowOf("Cola"), QStringLiteral("2"))));
+        sale.removeLine(rowOf("Pizza"));
+        QCOMPARE(qty("Cola"), QStringLiteral("2"));
         QCOMPARE(removed.size(), 2);   // ya no quedaba envase
 
         // Volver a "aqui" no toca el envase; vaciar la cuenta olvida lo contado.
         sale.clearCart();
-        QVERIFY(okOf(sale.addProduct(m_pizza.id)));
+        QVERIFY(pizza());
         sale.setService(ServiceType::takeaway());
         QVERIFY(okOf(sale.addContainer(m_cola.id)));
         sale.setService(ServiceType::here());
         QCOMPARE(sale.cart()->rowCount(), 2);
         sale.clearCart();
-        QVERIFY(okOf(sale.addProduct(m_cola.id)));
-        QVERIFY(okOf(sale.addProduct(m_pizza.id)));
-        sale.removeLine(1);
-        QCOMPARE(qty(0), QStringLiteral("1"));
+        QVERIFY(cola());
+        QVERIFY(pizza());
+        sale.removeLine(rowOf("Pizza"));
+        QCOMPARE(qty("Cola"), QStringLiteral("1"));
         QCOMPARE(removed.size(), 2);
 
         // Cobrar tambien lo olvida.
-        QVERIFY(okOf(sale.addProduct(m_pizza.id)));
+        QVERIFY(pizza());
         QVERIFY(okOf(sale.addContainer(m_cola.id)));
         sale.refreshCurrencies();
         QVERIFY(okOf(sale.checkout({{QStringLiteral("cash"), QStringLiteral("1000")}})));
-        QVERIFY(okOf(sale.addProduct(m_cola.id)));
-        QVERIFY(okOf(sale.addProduct(m_pizza.id)));
-        sale.removeLine(1);
-        QCOMPARE(qty(0), QStringLiteral("1"));
+        QVERIFY(cola());
+        QVERIFY(pizza());
+        sale.removeLine(rowOf("Pizza"));
+        QCOMPARE(qty("Cola"), QStringLiteral("1"));
         QCOMPARE(removed.size(), 2);
     }
 

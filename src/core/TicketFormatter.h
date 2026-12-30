@@ -12,6 +12,7 @@ struct TicketInfo
     QString phone;
     QString footer;
     QString baseCurrency = QStringLiteral("CUP");
+    bool showAreas = true;   // encabezados Mercado/Cafeteria (la Tienda no los pone)
 };
 
 // Ticket como lineas de texto de ancho fijo (fuente monoespaciada).

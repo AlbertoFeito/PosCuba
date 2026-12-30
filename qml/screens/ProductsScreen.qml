@@ -16,7 +16,10 @@ Item {
 
     // Pestanas (solo Mercado): "closed" Mercado, "prepared" Menu, "supply" Insumos.
     readonly property bool market: app.marketEdition === true
-    readonly property string view: market ? productCtrl.kindFilter : "closed"
+    // En cada area: Mercado = sus cerrados; Cafeteria = lo que vende (menu y cerrados) e insumos.
+    readonly property bool cafeArea: areaCtrl.area === "cafe"
+    readonly property string view: !market ? "closed" : productCtrl.kindFilter !== "" ? productCtrl.kindFilter
+                                                      : cafeArea ? "prepared" : "closed"
     readonly property bool supplyView: view === "supply"
     readonly property bool menuView: view === "prepared"
     readonly property int widthCategory: supplyView ? 0 : colCategory
@@ -31,7 +34,7 @@ Item {
     }
 
     function showTab(kind) {
-        productCtrl.kindFilter = kind
+        productCtrl.kindFilter = kind === "supply" ? "supply" : ""
         list.currentIndex = list.count > 0 ? 0 : -1
         focusSearch()
     }
@@ -84,8 +87,6 @@ Item {
     }
 
     onVisibleChanged: {
-        if (visible && market && productCtrl.kindFilter === "")
-            productCtrl.kindFilter = "closed"
         if (visible)
             focusSearch()
     }
@@ -163,6 +164,7 @@ Item {
                 Layout.preferredWidth: 150
                 keepIcon: true
                 iconName: "sale"
+                visible: !root.cafeArea
                 text: qsTr("Mercado")
                 tone: Theme.section("venta")
                 kind: root.view === "closed" ? "primary" : "secondary"
@@ -174,6 +176,7 @@ Item {
                 Layout.preferredWidth: 150
                 keepIcon: true
                 iconName: "kitchen"
+                visible: root.cafeArea
                 text: qsTr("Menú")
                 tone: Theme.section("elaboracion")
                 kind: root.menuView ? "primary" : "secondary"
@@ -185,6 +188,7 @@ Item {
                 Layout.preferredWidth: 150
                 keepIcon: true
                 iconName: "container"
+                visible: root.cafeArea
                 text: qsTr("Insumos")
                 tone: Theme.section("insumos")
                 kind: root.supplyView ? "primary" : "secondary"

@@ -16,6 +16,7 @@ struct ProductFilter
     bool includeInactive = false;
     bool lowStockOnly = false;
     Kind kind = All;       // se aplica antes del limite
+    QString area;          // Area del producto; vacio = las dos
     int limit = 1000;
 };
 
@@ -27,12 +28,16 @@ public:
     QVector<Product> find(const ProductFilter &filter);
     bool get(int id, Product *out);
     // Producto activo cuyo codigo o codigo de barras es exactamente text.
-    bool findExact(const QString &text, Product *out, ProductFilter::Kind kind = ProductFilter::All);
+    bool findExact(const QString &text, Product *out, ProductFilter::Kind kind = ProductFilter::All,
+                   const QString &area = QString());
     // Activo o no, por codigo o por codigo de barras exactos.
     bool getByCode(const QString &code, Product *out);
-    bool getByBarcode(const QString &barcode, Product *out);
+    bool getByBarcode(const QString &barcode, Product *out, const QString &area = QString());
     bool codeExists(const QString &code, int excludeId);
-    bool barcodeExists(const QString &barcode, int excludeId);
+    // El codigo de barras es unico dentro de cada area.
+    bool barcodeExists(const QString &barcode, int excludeId, const QString &area);
+    // Enlaza (en las dos filas) el mismo producto de las dos areas.
+    bool setTwin(int first, int second);
     int insert(const Product &p);            // id, o -1 si falla
     bool update(const Product &p);           // no toca el stock
     bool setActive(int id, bool active);
@@ -45,7 +50,7 @@ public:
     bool setPrice(int id, qint64 priceCents);
     bool hasSales(int id);
     bool setSupplyId(int productId, int supplyId);
-    int countLowStock();                     // solo cerrados de venta
+    int countLowStock(const QString &area = QString());   // solo cerrados de venta
     int countLowSupplies();                  // solo insumos
 
     QString lastError() const { return m_lastError; }

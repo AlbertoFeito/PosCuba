@@ -2,7 +2,9 @@
 
 #include <QCoreApplication>
 
+#include "core/Area.h"
 #include "data/Transaction.h"
+#include "data/repositories/UserRepository.h"
 
 namespace {
 QString tr(const char *s) { return QCoreApplication::translate("OrderService", s); }
@@ -21,6 +23,10 @@ bool OrderService::deliver(int orderId, int userId, QString *error)
         setErr(error, tr("No hay un usuario activo."));
         return false;
     }
+    if (!UserRepository::canUse(m_db, userId, Area::cafe())) {
+        setErr(error, tr("Tu usuario atiende solo el Mercado."));
+        return false;
+    }
     if (!m_orders.setDelivered(orderId, userId)) {
         setErr(error, tr("El pedido ya no está pendiente."));
         return false;
@@ -32,6 +38,10 @@ bool OrderService::undeliver(int orderId, int userId, QString *error)
 {
     if (userId <= 0) {
         setErr(error, tr("No hay un usuario activo."));
+        return false;
+    }
+    if (!UserRepository::canUse(m_db, userId, Area::cafe())) {
+        setErr(error, tr("Tu usuario atiende solo el Mercado."));
         return false;
     }
     Transaction tx(m_db);

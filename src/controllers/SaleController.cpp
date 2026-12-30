@@ -1,13 +1,28 @@
 #include "SaleController.h"
 
+#include <algorithm>
+
+#include "core/Area.h"
 #include "core/Money.h"
 #include "core/SaleCalculator.h"
+#include "data/repositories/SettingsRepository.h"
 
 namespace {
-QVariantMap addResult(bool ok, int row, const QString &error, bool notFound = false)
+QVariantMap addResult(bool ok, int row, const QString &error, bool notFound = false,
+                      const QString &otherArea = QString())
 {
-    return {{QStringLiteral("ok"), ok}, {QStringLiteral("row"), row},
-            {QStringLiteral("error"), error}, {QStringLiteral("notFound"), notFound}};
+    return {{QStringLiteral("ok"), ok}, {QStringLiteral("row"), row}, {QStringLiteral("error"), error},
+            {QStringLiteral("notFound"), notFound}, {QStringLiteral("otherArea"), otherArea}};
+}
+
+QVector<CartLine> linesOf(const QVector<CartLine> &lines, bool cafe)
+{
+    QVector<CartLine> out;
+    for (const CartLine &l : lines) {
+        if ((l.area == Area::cafe()) == cafe)
+            out.append(l);
+    }
+    return out;
 }
 } // namespace
 
@@ -32,13 +47,72 @@ void SaleController::setSearchText(const QString &text)
     refreshResults();
 }
 
+void SaleController::setArea(const QString &area)
+{
+    if (!Area::isValid(area) || m_area == area)
+        return;
+    m_area = area;
+    refreshResults();
+}
+
 void SaleController::refreshResults()
 {
     ProductFilter f;
     f.text = m_searchText;
     f.limit = 30;
     f.kind = m_kind;
-    m_results.setProducts(m_searchText.trimmed().isEmpty() ? QVector<Product>() : m_productsRepo.find(f));
+    f.area = m_area;
+    QVector<Product> found;
+    if (!m_searchText.trimmed().isEmpty())
+        found = m_productsRepo.find(f);
+    // Los agotados, al final.
+    std::stable_partition(found.begin(), found.end(), [](const Product &p) { return p.stockMilli > 0; });
+    m_results.setProducts(found);
+
+    // Las existencias pudieron cambiar con la cuenta abierta: la linea lo marca.
+    bool changed = false;
+    for (const CartLine &l : m_cart.lines()) {
+        qint64 stock = 0;
+        if (m_productsRepo.stockOf(l.productId, &stock) && stock != l.stockMilli) {
+            m_cart.setStock(l.productId, stock);
+            changed = true;
+        }
+    }
+    if (changed)
+        emit totalsChanged();
+}
+
+bool SaleController::hasMarket() const { return !linesOf(m_cart.lines(), false).isEmpty(); }
+bool SaleController::hasCafe() const { return !linesOf(m_cart.lines(), true).isEmpty(); }
+QString SaleController::marketSubtotalText() const
+{
+    return Money::formatCents(SaleCalculator::subtotal(linesOf(m_cart.lines(), false)));
+}
+QString SaleController::cafeSubtotalText() const
+{
+    return Money::formatCents(SaleCalculator::subtotal(linesOf(m_cart.lines(), true)));
+}
+
+bool SaleController::isContainer(int productId)
+{
+    return SettingsRepository(m_db).value(QStringLiteral("container_product_id")).toInt() == productId;
+}
+
+QString SaleController::stockError(const Product &p, qint64 qtyMilli, int exceptRow) const
+{
+    if (p.stockMilli <= 0)
+        return tr("%1 está agotado.").arg(p.name);
+    if (m_cart.productQty(p.id, exceptRow) + qtyMilli > p.stockMilli)
+        return tr("Solo quedan %1 %2 de %3.").arg(Money::formatMilli(p.stockMilli), p.unit, p.name);
+    return QString();
+}
+
+QVariantMap SaleController::elsewhere(const Product &p) const
+{
+    if (!canUse(p.area))
+        return addResult(false, -1, tr("%1 es de %2.").arg(p.name, Area::name(p.area)));
+    return addResult(false, -1, tr("%1 es de %2. Cambia de área para venderlo.").arg(p.name, Area::name(p.area)),
+                     false, p.area);
 }
 
 qint64 SaleController::subtotal() const
@@ -90,6 +164,11 @@ QVariantMap SaleController::addLine(const Product &p, qint64 qtyMilli, bool cont
     l.stockMilli = p.stockMilli;
     l.prepared = p.isPrepared();
     l.containerMilli = container ? qtyMilli : 0;
+    l.area = p.area;
+    const QString error = stockError(p, qtyMilli, -1);
+    if (!error.isEmpty())
+        return addResult(false, -1, error);
+    m_cart.setStock(p.id, p.stockMilli);
     return addResult(true, m_cart.add(l), QString());
 }
 
@@ -104,9 +183,17 @@ QVariantMap SaleController::addByCode(const QString &rawText)
         text = text.mid(star + 1).trimmed();
     }
     Product p;
-    if (!m_productsRepo.findExact(text, &p, m_kind))
-        return addResult(false, -1, tr("No existe un producto con el código «%1».").arg(text), true);
-    return addLine(p, qty);
+    if (m_productsRepo.findExact(text, &p, m_kind, m_area))
+        return canUse(p.area) ? addLine(p, qty) : elsewhere(p);
+    // El codigo es de la otra area: vale su gemelo de esta, si lo tiene.
+    if (m_kind != ProductFilter::Closed && m_productsRepo.findExact(text, &p, m_kind, Area::other(m_area))) {
+        Product twin;
+        if (p.twinId > 0 && m_productsRepo.get(p.twinId, &twin) && twin.active && twin.area == m_area
+            && canUse(twin.area))
+            return addLine(twin, qty);
+        return elsewhere(p);
+    }
+    return addResult(false, -1, tr("No existe un producto con el código «%1».").arg(text), true);
 }
 
 QVariantMap SaleController::addProduct(int productId, const QString &qtyText)
@@ -116,17 +203,42 @@ QVariantMap SaleController::addProduct(int productId, const QString &qtyText)
         return addResult(false, -1, tr("Cantidad no válida."));
     Product p;
     if (!m_productsRepo.get(productId, &p) || !p.active || p.isSupply()
-        || (m_kind == ProductFilter::Closed && p.isPrepared()))
+        || (m_kind == ProductFilter::Closed && (p.isPrepared() || p.area != Area::market())))
         return addResult(false, -1, tr("El producto no está disponible."));
+    if (p.area != m_area || !canUse(p.area))
+        return elsewhere(p);
     return addLine(p, qty);
 }
 
 QVariantMap SaleController::addContainer(int productId)
 {
     Product p;
-    if (!hasPrepared() || !m_productsRepo.get(productId, &p) || !p.active || !p.isClosed())
+    if (!hasPrepared() || !m_productsRepo.get(productId, &p) || !p.active || !p.isClosed()
+        || (!canUse(p.area) && !isContainer(p.id)))
         return addResult(false, -1, tr("El envase no está disponible."));
     return addLine(p, 1000, true);
+}
+
+QVariantMap SaleController::applyQty(int row, qint64 qtyMilli)
+{
+    if (row < 0 || row >= m_cart.count())
+        return addResult(false, row, QString());
+    const CartLine line = m_cart.lines().at(row);
+    // Bajar la cantidad siempre se puede; subirla, solo con existencias (y en el area del usuario).
+    if (qtyMilli > line.qtyMilli) {
+        Product p;
+        if (!m_productsRepo.get(line.productId, &p))
+            return addResult(false, row, tr("El producto no está disponible."));
+        if (!canUse(p.area) && !(line.containerMilli == line.qtyMilli && isContainer(p.id)))
+            return addResult(false, row, tr("%1 es de %2.").arg(p.name, Area::name(p.area)));
+        const QString error = stockError(p, qtyMilli, row);
+        m_cart.setStock(p.id, p.stockMilli);
+        if (!error.isEmpty())
+            return addResult(false, row, error);
+    }
+    if (!m_cart.setQty(row, qtyMilli))
+        return addResult(false, row, tr("Cantidad demasiado grande."));
+    return addResult(true, row, QString());
 }
 
 QVariantMap SaleController::setQty(int row, const QString &qtyText)
@@ -134,17 +246,15 @@ QVariantMap SaleController::setQty(int row, const QString &qtyText)
     qint64 qty = 0;
     if (!Money::parseMilli(qtyText, &qty) || qty <= 0)
         return addResult(false, row, tr("Cantidad no válida (mayor que cero, hasta 3 decimales)."));
-    if (!m_cart.setQty(row, qty))
-        return addResult(false, row, tr("Cantidad demasiado grande."));
-    return addResult(true, row, QString());
+    return applyQty(row, qty);
 }
 
-bool SaleController::changeQty(int row, int deltaUnits)
+QVariantMap SaleController::changeQty(int row, int deltaUnits)
 {
     const qint64 next = m_cart.qtyAt(row) + qint64(deltaUnits) * 1000;
     if (next <= 0)
-        return false;
-    return m_cart.setQty(row, next);
+        return addResult(false, row, QString());
+    return applyQty(row, next);
 }
 
 QString SaleController::qtyTextAt(int row) const
@@ -316,7 +426,6 @@ QVariantMap SaleController::checkout(const QVariantMap &form)
 
     const CheckoutResult res = m_saleService.checkout(m_cart.lines(), discount(), payments,
                                                       m_session ? m_session->userId : 0,
-                                                      form.value(QStringLiteral("allowNegative")).toBool(),
                                                       form.value(QStringLiteral("customerId")).toInt(),
                                                       m_service, m_orderNote);
     r.insert(QStringLiteral("ok"), res.ok);
@@ -334,6 +443,8 @@ QVariantMap SaleController::checkout(const QVariantMap &form)
             emit creditSale();
         clearCart();
         emit saleCompleted(res.number);
+    } else {
+        refreshResults();   // si fue por existencias, las lineas lo marcan
     }
     return r;
 }

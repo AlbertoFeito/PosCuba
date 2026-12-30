@@ -77,7 +77,7 @@ class TstSupplies : public QObject
     CheckoutResult sell(const QVector<CartLine> &lines, qint64 discount = 0)
     {
         return SaleService(Database::connection())
-            .checkout(lines, discount, {cashPay(10000000)}, m_admin.userId, true, 0, ServiceType::here(), QString());
+            .checkout(lines, discount, {cashPay(10000000)}, m_admin.userId, 0, ServiceType::here(), QString());
     }
 
     void stock(int productId, qint64 qtyMilli, qint64 cost = -1)
@@ -191,6 +191,11 @@ private slots:
     {
         ProductService ps(Database::connection());
         QString error;
+        // Un cerrado del mercado no pasa a insumo: no cambia de area.
+        Product market = reload(m_bread);
+        market.kind = ProductKind::supply();
+        QVERIFY(!ps.save(market, &error));
+        QVERIFY(exec(QStringLiteral("UPDATE products SET shelf = 'cafe' WHERE id = %1").arg(m_bread.id)));
         Product p = reload(m_bread);
         p.kind = ProductKind::supply();
         QVERIFY(!ps.save(p, &error));   // con existencia
@@ -460,7 +465,7 @@ private slots:
 
         QVERIFY2(Migrator::run(Database::connection(), &error), qPrintable(error));
         QCOMPARE(Migrator::currentVersion(Database::connection()), Migrator::latestVersion());
-        QCOMPARE(Migrator::latestVersion(), 9);
+        QCOMPARE(Migrator::latestVersion(), 10);
         Product p;
         QVERIFY(ProductRepository(Database::connection()).get(1, &p));
         QCOMPARE(p.kind, version == 8 ? ProductKind::prepared() : ProductKind::closed());

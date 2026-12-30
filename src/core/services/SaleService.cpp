@@ -3,9 +3,12 @@
 #include <QCoreApplication>
 #include <QMap>
 
+#include "core/Area.h"
 #include "core/Money.h"
 #include "core/SaleCalculator.h"
 #include "data/Transaction.h"
+#include "data/repositories/SettingsRepository.h"
+#include "data/repositories/UserRepository.h"
 
 namespace {
 QString tr(const char *s) { return QCoreApplication::translate("SaleService", s); }
@@ -30,7 +33,7 @@ SaleService::SaleService(QSqlDatabase db)
 }
 
 CheckoutResult SaleService::checkout(const QVector<CartLine> &lines, qint64 discountCents,
-                                     QVector<Payment> payments, int userId, bool allowNegativeStock, int customerId,
+                                     QVector<Payment> payments, int userId, int customerId,
                                      const QString &service, const QString &note)
 {
     const QString cartError = SaleCalculator::validateCart(lines, discountCents);
@@ -78,13 +81,18 @@ CheckoutResult SaleService::checkout(const QVector<CartLine> &lines, qint64 disc
     for (const CartLine &l : lines)
         qtyByProduct[l.productId] += l.qtyMilli;
 
-    // Un insumo nunca se vende, lo pida quien lo pida.
+    // Un insumo nunca se vende, lo pida quien lo pida; y cada cajero vende solo lo de su area.
+    const QString shelf = UserRepository::shelfOf(m_db, userId);
+    const int containerId = SettingsRepository(m_db).value(QStringLiteral("container_product_id")).toInt();
     for (const CartLine &l : lines) {
         Product product;
         if (!m_inventory.products().get(l.productId, &product))
             return fail(tr("Un producto de la venta ya no existe."));
         if (product.isSupply())
             return fail(tr("«%1» es un insumo de elaboración: no se vende.").arg(product.name));
+        const bool container = product.id == containerId && l.containerMilli == l.qtyMilli;
+        if (!shelf.isEmpty() && product.area != shelf && !container)
+            return fail(tr("%1 es de %2: tu usuario no lo puede vender.").arg(product.name, Area::name(product.area)));
     }
 
     QStringList issues;
@@ -103,8 +111,8 @@ CheckoutResult SaleService::checkout(const QVector<CartLine> &lines, qint64 disc
             issues << tr("%1: hay %2, se venden %3").arg(name, Money::formatMilli(stock), Money::formatMilli(it.value()));
         }
     }
-    if (!issues.isEmpty() && !allowNegativeStock) {
-        CheckoutResult r = fail(tr("Stock insuficiente."));
+    if (!issues.isEmpty()) {
+        CheckoutResult r = fail(tr("No alcanzan las existencias:\n%1").arg(issues.join(QLatin1Char('\n'))));
         r.stockIssues = issues;
         return r;
     }
@@ -140,7 +148,7 @@ CheckoutResult SaleService::checkout(const QVector<CartLine> &lines, qint64 disc
         c.saleId = saleId;
         c.userId = userId;
         c.note = tr("Venta #%1").arg(number);
-        if (!m_inventory.applyChange(c, true, nullptr, &error))
+        if (!m_inventory.applyChange(c, false, nullptr, &error))
             return fail(error);
     }
 

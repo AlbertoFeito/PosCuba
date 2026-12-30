@@ -28,7 +28,9 @@ public:
     bool adjustToCounted(int productId, qint64 countedMilli, const QString &reason, const QString &note,
                          int userId, QString *error);
 
-    QVector<StockMovement> history(int productId, int limit = 300, const QString &area = QString());
+    // dbArea: "sale" | "kitchen" (insumos); shelf: Area. Vacios = todo.
+    QVector<StockMovement> history(int productId, int limit = 300, const QString &dbArea = QString(),
+                                   const QString &shelf = QString());
 
     static QStringList adjustReasons();
 

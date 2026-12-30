@@ -6,6 +6,7 @@
 #include <QVariantMap>
 
 #include "core/Session.h"
+#include "core/services/ProductService.h"
 #include "core/services/PurchaseService.h"
 #include "core/services/SupplierService.h"
 #include "data/repositories/ProductRepository.h"
@@ -25,6 +26,9 @@ class PurchaseController : public QObject
     Q_PROPERTY(QVariantList purchases READ purchases NOTIFY changed)
     Q_PROPERTY(QString purchaseSearch READ purchaseSearch WRITE setPurchaseSearch NOTIFY changed)
     Q_PROPERTY(int purchaseSupplierId READ purchaseSupplierId WRITE setPurchaseSupplierId NOTIFY changed)
+    // La lista de compras muestra las que tienen alguna linea del area abierta, o todas.
+    Q_PROPERTY(QString area READ area NOTIFY changed)
+    Q_PROPERTY(bool showAllAreas READ showAllAreas WRITE setShowAllAreas NOTIFY changed)
 
 public:
     PurchaseController(QSqlDatabase db, const Session *session, QObject *parent = nullptr);
@@ -44,6 +48,11 @@ public:
     int purchaseSupplierId() const { return m_purchaseSupplierId; }
     void setPurchaseSupplierId(int id);
 
+    QString area() const { return m_area; }
+    void setArea(const QString &area);
+    bool showAllAreas() const { return m_showAllAreas; }
+    void setShowAllAreas(bool on);
+
     Q_INVOKABLE QVariantMap supplier(int id);
     Q_INVOKABLE QVariantMap saveSupplier(const QVariantMap &form);
     Q_INVOKABLE QVariantMap setSupplierActive(int id, bool active);
@@ -52,8 +61,12 @@ public:
                                             const QString &note);
     Q_INVOKABLE QVariantMap removePayment(int entryId);
     Q_INVOKABLE QVariantList pickSuppliers(const QString &text);
-    // destination: "sale" (para vender) o "kitchen" (insumos). [{ id, code, name, unit, costText, stockText, supply }]
-    Q_INVOKABLE QVariantList searchProducts(const QString &text, const QString &destination = QStringLiteral("sale"));
+    // destination: "market" | "cafe" | "supply"; vacio = el area abierta.
+    // [{ id, code, name, unit, costText, stockText, supply, area, createIn }]
+    // createIn != "": solo existe en la otra area (id es el de alla): usar createTwin antes de anadirlo.
+    Q_INVOKABLE QVariantList searchProducts(const QString &text, const QString &destination = QString());
+    // Crea en area el gemelo de productId. Salida: { ok, error, id, product (como los de la busqueda) }
+    Q_INVOKABLE QVariantMap createTwin(int productId, const QString &area, const QString &priceText);
     // La Tienda no compra insumos.
     void setMarketEdition(bool market) { m_market = market; }
     Q_INVOKABLE QVariantMap lineTotals(const QVariantList &lines);
@@ -75,10 +88,15 @@ signals:
 private:
     bool isAdmin() const { return m_session && m_session->isAdmin(); }
     QVariantMap toMap(const Supplier &s) const;
+    QVariantMap productMap(const Product &p, const QString &createIn = QString()) const;
 
     SupplierService m_supplierService;
     PurchaseService m_purchaseService;
     ProductRepository m_products;
+    ProductService m_productService;
+    QSqlDatabase m_db;
+    QString m_area = QStringLiteral("market");
+    bool m_showAllAreas = false;
     const Session *m_session;
     QVariantList m_suppliers;
     QVariantList m_purchases;

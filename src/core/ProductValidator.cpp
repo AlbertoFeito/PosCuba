@@ -2,6 +2,7 @@
 
 #include <QCoreApplication>
 
+#include "core/Area.h"
 #include "core/Market.h"
 
 namespace {
@@ -41,6 +42,10 @@ QString ProductValidator::validate(Product &p)
         return tr("El nombre no puede tener más de 120 caracteres.");
     if (p.kind != ProductKind::closed() && p.kind != ProductKind::prepared() && p.kind != ProductKind::supply())
         return tr("Tipo de producto no válido.");
+    if (p.isPrepared() || p.isSupply())
+        p.area = Area::cafe();   // lo elaborado y sus insumos son de la cafeteria
+    if (!Area::isValid(p.area))
+        return tr("Área no válida.");
     if (p.isPrepared())
         p.unit = QStringLiteral("u");   // las raciones se cuentan por unidades
     if (p.isSupply()) {   // no se vende: sin precio, sin boton y sin codigo de barras

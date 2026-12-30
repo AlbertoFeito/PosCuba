@@ -110,6 +110,7 @@ ApplicationWindow {
         enabled: !helpDialog.visible
         onActivated: window.openHelp("")
     }
+    Shortcut { sequence: "Ctrl+M"; enabled: window.working && areaCtrl.canSwitch; onActivated: areaCtrl.toggle() }
     Shortcut { sequence: "Ctrl+1"; enabled: window.working; onActivated: window.go(window.pageSale) }
     Shortcut { sequence: "Ctrl+2"; enabled: window.admin; onActivated: window.go(window.pageProducts) }
     Shortcut { sequence: "Ctrl+3"; enabled: window.admin; onActivated: window.go(window.pageInventory) }

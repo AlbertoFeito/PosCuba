@@ -68,6 +68,8 @@ public:
     // Closed = edicion Tienda: tampoco se importan cambios a productos de elaboracion.
     void setExportKind(ProductFilter::Kind kind) { m_exportKind = kind; }
     explicit ProductImportService(QSqlDatabase db);
+    // Area abierta: se exporta solo ella, los nuevos quedan en ella y no se cambia nada de la otra.
+    void setArea(const QString &area) { m_area = area; }   // vacio = las dos
 
     // "1.234,50" "1,234.50" "1234.5" "$ 120" -> texto con punto decimal y sin miles
     static QString normalizeNumber(const QString &text);
@@ -87,5 +89,6 @@ private:
     QSqlDatabase m_db;
     ProductService m_products;
     ProductFilter::Kind m_exportKind = ProductFilter::ForSale;
+    QString m_area;
     InventoryService m_inventory;
 };

@@ -26,6 +26,7 @@ struct CartLine
     qint64 stockMilli = 0;   // stock al agregar (solo informativo)
     bool prepared = false;   // de elaboracion (informativo: al vender se lee de la base)
     qint64 containerMilli = 0;   // de qtyMilli, lo que entro con el boton Envase
+    QString area;                // del producto ("market" | "cafe"), para agrupar la cuenta
 };
 
 struct Payment
@@ -111,6 +112,7 @@ struct SaleItemDetail
     qint64 priceCents = 0;
     qint64 lineTotalCents = 0;
     bool prepared = false;
+    bool cafe = false;       // vendido en la cafeteria (foto al vender)
     qint64 returnedMilli = 0;
 };
 

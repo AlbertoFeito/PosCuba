@@ -16,11 +16,11 @@ inline QString portions() { return QStringLiteral("portions"); }
 inline QString waste() { return QStringLiteral("waste"); }
 } // namespace MovementDetail
 
-// Salidas a la cocina y traslados del mercado a los insumos (vacio en los demas).
+// Salidas a la cocina y traslados (a los insumos o entre areas); vacio en los demas.
 namespace MovementFlow {
 inline QString used() { return QStringLiteral("used"); }          // sale o vuelve de la cocina
-inline QString movedOut() { return QStringLiteral("moved_out"); } // sale del producto de venta
-inline QString movedIn() { return QStringLiteral("moved_in"); }   // entra al insumo
+inline QString movedOut() { return QStringLiteral("moved_out"); } // sale del producto de origen
+inline QString movedIn() { return QStringLiteral("moved_in"); }   // entra al insumo o al gemelo
 } // namespace MovementFlow
 
 struct StockMovement
@@ -41,6 +41,11 @@ struct StockMovement
     QString userName;         // solo lectura (JOIN)
     QString note;
     QString createdAt;        // "YYYY-MM-DD HH:MM:SS" hora local
+    // Solo lectura (JOIN): del producto y, en un traslado, del otro lado.
+    QString shelf;
+    bool supply = false;
+    QString peerShelf;
+    bool peerSupply = false;
 };
 
 // Datos de entrada para aplicar un cambio de stock.

@@ -26,9 +26,15 @@ public:
     // Del producto de venta al insumo, con costo promedio. Recuerda el insumo en el producto.
     // Crear un insumo nuevo es de administrador: lo comprueba el llamador.
     bool moveToSupply(const MoveRequest &request, int userId, int *supplyId, QString *error);
+    // Mercado <-> Cafeteria: al gemelo, 1 a 1, sin pasar de lo que hay y con el costo promedio.
+    // Exige un usuario de las dos areas; si no hay gemelo, un administrador lo crea aqui.
+    bool transfer(const TransferRequest &request, int userId, int *targetId, QString *error);
 
 private:
-    bool checkUser(int userId, QString *error);
+    bool checkUser(int userId, QString *error, bool needsMarket = false);
+    // Los dos movimientos enlazados y el costo promedio del destino (dentro de la transaccion).
+    bool applyMove(const Product &source, const Product &target, qint64 outMilli, qint64 inMilli,
+                   const QString &note, const QString &outNote, const QString &inNote, int userId, QString *error);
     bool supplyProduct(int productId, Product *out, QString *error);
     bool checkQty(qint64 qtyMilli, QString *error);
 

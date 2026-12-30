@@ -69,12 +69,9 @@ Su valor inicial se configura en [Configuración](ayuda:configuracion) → *Al c
 
 La venta, sus líneas, los pagos y la rebaja del stock se guardan **juntos**: o se guarda todo o no se guarda nada. Un corte de luz en ese momento no deja ventas a medias.
 
-## Stock insuficiente
+## Sin existencias
 
-Si algún producto quedaría con stock negativo, aparece una advertencia con la lista:
-
-- **No vender (Esc)**: vuelve al cobro sin registrar nada.
-- **Vender igual (Enter)**: registra la venta y el stock queda negativo. Avisa al administrador para que corrija el stock.
+Sin existencias no se vende: si mientras tanto bajaron y algún producto no alcanza, el cobro no registra nada y dice cuál es. Baja la cantidad o quita la línea.
 <!-- admin -->
   Se corrige con una entrada o un ajuste en [Inventario](ayuda:inventario).
 <!-- /admin -->

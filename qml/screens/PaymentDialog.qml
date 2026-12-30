@@ -34,20 +34,19 @@ AppDialog {
     readonly property var selectedCurrency: saleCtrl.currencies.length > 0
                                             ? saleCtrl.currencies[Math.max(0, currencyCombo.currentIndex)] : ({})
 
-    function form(allowNegative) {
+    function form() {
         return {
             "cash": cashField.text,
             "cashCurrency": selectedCurrency.code || "",
             "transfer": transferField.text,
             "reference": referenceField.text,
             "credit": creditCheck.checked,
-            "customerId": dlg.selectedCustomer ? dlg.selectedCustomer.id : 0,
-            "allowNegative": allowNegative === true
+            "customerId": dlg.selectedCustomer ? dlg.selectedCustomer.id : 0
         }
     }
 
     function updatePreview() {
-        preview = saleCtrl.previewPayment(form(false))
+        preview = saleCtrl.previewPayment(form())
     }
 
     function openNew() {
@@ -83,9 +82,9 @@ AppDialog {
         return list
     }
 
-    function tryCheckout(allowNegative) {
+    function tryCheckout() {
         var service = saleCtrl.service      // el cobro lo devuelve a "here"
-        var r = saleCtrl.checkout(form(allowNegative))
+        var r = saleCtrl.checkout(form())
         if (r.ok) {
             lastNumber = r.number
             lastSaleId = r.saleId
@@ -98,9 +97,6 @@ AppDialog {
             lastService = service
             close()
             completed()
-        } else if (r.stockIssues && r.stockIssues.length > 0) {
-            stockConfirm.issues = r.stockIssues
-            stockConfirm.open()
         } else {
             errorText = r.error
         }
@@ -138,7 +134,7 @@ AppDialog {
             errorText = preview.error
             return
         }
-        tryCheckout(false)
+        tryCheckout()
     }
 
     title: qsTr("Cobrar")
@@ -152,7 +148,7 @@ AppDialog {
     // F6: siguiente moneda para el efectivo, sin salir del campo de importe.
     Shortcut {
         sequence: "F6"
-        enabled: dlg.visible && dlg.multiCurrency && !stockConfirm.visible && !qrDialog.visible
+        enabled: dlg.visible && dlg.multiCurrency && !qrDialog.visible
         onActivated: {
             currencyCombo.currentIndex = (currencyCombo.currentIndex + 1) % currencyCombo.count
             cashField.forceActiveFocus()
@@ -163,7 +159,7 @@ AppDialog {
     // F9: dejar lo que falta a credito (fiado)
     Shortcut {
         sequence: "F9"
-        enabled: dlg.visible && !stockConfirm.visible && !customerDialog.visible && !qrDialog.visible
+        enabled: dlg.visible && !customerDialog.visible && !qrDialog.visible
         onActivated: {
             creditCheck.checked = !creditCheck.checked
             dlg.updatePreview()
@@ -177,13 +173,13 @@ AppDialog {
     // F8: QR de Transfermovil
     Shortcut {
         sequence: "F8"
-        enabled: dlg.visible && dlg.qrReady && !stockConfirm.visible && !customerDialog.visible && !qrDialog.visible
+        enabled: dlg.visible && dlg.qrReady && !customerDialog.visible && !qrDialog.visible
         onActivated: dlg.openQr()
     }
 
     Shortcut {
         sequence: "Ctrl+S"
-        enabled: dlg.visible && !stockConfirm.visible && !customerDialog.visible && !qrDialog.visible
+        enabled: dlg.visible && !customerDialog.visible && !qrDialog.visible
         onActivated: dlg.confirm()
     }
 
@@ -430,59 +426,4 @@ AppDialog {
         onClosed: { cashField.forceActiveFocus(); dlg.updatePreview() }
     }
 
-    AppDialog {
-        section: "venta"
-        id: stockConfirm
-        onAboutToShow: help.enter("cobro")
-        onAboutToHide: help.leave("cobro")
-        property var issues: []
-
-        title: qsTr("Stock insuficiente")
-        modal: true
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: 480
-        onOpened: sellAnyway.forceActiveFocus()
-        onClosed: cashField.forceActiveFocus()
-
-        ColumnLayout {
-            anchors.fill: parent
-            spacing: Theme.spacing
-            Label {
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                text: qsTr("Estos productos quedarán con stock negativo:")
-            }
-            Repeater {
-                model: stockConfirm.issues
-                delegate: Label {
-                    Layout.fillWidth: true
-                    text: "• " + modelData
-                    color: Theme.danger
-                    wrapMode: Text.Wrap
-                }
-            }
-            Label {
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                text: app.isAdmin ? qsTr("¿Vender igual? Corrige el stock luego en Inventario.")
-                                  : qsTr("¿Vender igual? Avisa al administrador para que corrija el stock.")
-                color: Theme.textMuted
-            }
-            RowLayout {
-                Layout.alignment: Qt.AlignRight
-                AppButton { tone: Theme.section("venta"); text: qsTr("No vender (Esc)"); onClicked: stockConfirm.close() }
-                PrimaryButton {
-                    tone: Theme.section("venta")
-                    id: sellAnyway
-                    text: qsTr("Vender igual (Enter)")
-                    onClicked: { stockConfirm.close(); dlg.tryCheckout(true) }
-                    Keys.onReturnPressed: { stockConfirm.close(); dlg.tryCheckout(true) }
-                    Keys.onEnterPressed: { stockConfirm.close(); dlg.tryCheckout(true) }
-                    HelpTip { text: app.isAdmin ? qsTr("Registra la venta y el stock queda negativo. Corrígelo después en Inventario.")
-                                            : qsTr("Registra la venta y el stock queda negativo. Avisa al administrador.") }
-                }
-            }
-        }
-    }
 }

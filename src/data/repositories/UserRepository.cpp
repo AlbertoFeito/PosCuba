@@ -5,7 +5,8 @@
 #include <QVariant>
 
 namespace {
-const char *kSelect = "SELECT id, name, role, active, pin_hash <> '', created_at, last_login_at FROM users ";
+const char *kSelect = "SELECT id, name, role, active, pin_hash <> '', created_at, last_login_at, "
+                      "CASE WHEN role = 'admin' THEN '' ELSE COALESCE(shelf, '') END FROM users ";
 
 User readRow(const QSqlQuery &q)
 {
@@ -17,6 +18,7 @@ User readRow(const QSqlQuery &q)
     u.hasPin = q.value(4).toBool();
     u.createdAt = q.value(5).toString();
     u.lastLoginAt = q.value(6).toString();
+    u.shelf = q.value(7).toString();
     return u;
 }
 } // namespace
@@ -124,6 +126,34 @@ bool UserRepository::update(int id, const QString &name, const QString &role)
         return false;
     }
     return q.numRowsAffected() == 1;
+}
+
+bool UserRepository::setShelf(int id, const QString &shelf)
+{
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral("UPDATE users SET shelf = :s WHERE id = :id"));
+    q.bindValue(QStringLiteral(":s"), shelf.isEmpty() ? QVariant() : QVariant(shelf));
+    q.bindValue(QStringLiteral(":id"), id);
+    if (!q.exec()) {
+        m_lastError = q.lastError().text();
+        return false;
+    }
+    return q.numRowsAffected() == 1;
+}
+
+QString UserRepository::shelfOf(QSqlDatabase db, int userId)
+{
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral("SELECT CASE WHEN role = 'admin' THEN '' ELSE COALESCE(shelf, '') END "
+                             "FROM users WHERE id = :id"));
+    q.bindValue(QStringLiteral(":id"), userId);
+    return q.exec() && q.next() ? q.value(0).toString() : QString();
+}
+
+bool UserRepository::canUse(QSqlDatabase db, int userId, const QString &area)
+{
+    const QString shelf = shelfOf(db, userId);
+    return shelf.isEmpty() || shelf == area;
 }
 
 bool UserRepository::setPin(int id, const QString &hash, const QString &salt)

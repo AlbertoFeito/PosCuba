@@ -4,8 +4,10 @@
 #include <QDir>
 #include <QStandardPaths>
 
+#include "core/Area.h"
 #include "core/CsvWriter.h"
 #include "core/Money.h"
+#include "data/Transaction.h"
 
 namespace {
 QVariantMap result(bool ok, const QString &error)
@@ -53,6 +55,8 @@ PurchaseController::PurchaseController(QSqlDatabase db, const Session *session, 
     , m_supplierService(db)
     , m_purchaseService(db)
     , m_products(db)
+    , m_productService(db)
+    , m_db(db)
     , m_session(session)
 {
     reload();
@@ -87,6 +91,22 @@ void PurchaseController::setPurchaseSearch(const QString &s)
     if (s == m_purchaseSearch)
         return;
     m_purchaseSearch = s;
+    reload();
+}
+
+void PurchaseController::setArea(const QString &area)
+{
+    if (!m_market || !Area::isValid(area) || m_area == area)
+        return;
+    m_area = area;
+    reload();
+}
+
+void PurchaseController::setShowAllAreas(bool on)
+{
+    if (on == m_showAllAreas)
+        return;
+    m_showAllAreas = on;
     reload();
 }
 
@@ -128,7 +148,9 @@ void PurchaseController::reload()
         for (const Supplier &s : m_supplierService.suppliers().list(m_supplierSearch, m_includeInactive, m_onlyOwed))
             m_suppliers.append(toMap(s));
         m_payables = m_supplierService.suppliers().payables(&m_creditors);
-        for (const Purchase &p : m_purchaseService.purchases().list(m_purchaseSearch, m_purchaseSupplierId, 500)) {
+        for (const Purchase &p : m_purchaseService.purchases().list(
+                 m_purchaseSearch, m_purchaseSupplierId, 500,
+                 m_market && !m_showAllAreas ? m_area : QString())) {
             m_purchases.append(QVariantMap{
                 {QStringLiteral("id"), p.id},
                 {QStringLiteral("number"), p.number},
@@ -282,20 +304,38 @@ QVariantList PurchaseController::pickSuppliers(const QString &text)
     return out;
 }
 
+QVariantMap PurchaseController::productMap(const Product &p, const QString &createIn) const
+{
+    return QVariantMap{
+        {QStringLiteral("id"), p.id},
+        {QStringLiteral("code"), p.code},
+        {QStringLiteral("name"), p.name},
+        {QStringLiteral("unit"), p.unit},
+        {QStringLiteral("costText"), Money::formatCents(p.costCents)},
+        {QStringLiteral("stockText"), stockText(p.stockMilli)},
+        {QStringLiteral("supply"), p.isSupply()},
+        {QStringLiteral("area"), p.isSupply() ? QStringLiteral("supply") : p.area},
+        {QStringLiteral("createIn"), createIn},
+    };
+}
+
 QVariantList PurchaseController::searchProducts(const QString &text, const QString &destination)
 {
     QVariantList out;
     if (!isAdmin())
         return out;
+    const QString target = !m_market ? Area::market() : destination.isEmpty() ? m_area : destination;
+    const bool supply = target == QLatin1String("supply");
+    if (!supply && !Area::isValid(target))
+        return out;
     ProductFilter f;
     f.text = text;
     f.limit = 30;
-    const bool kitchen = m_market && destination == QLatin1String("kitchen");
-    f.kind = kitchen ? ProductFilter::Supply : ProductFilter::Closed;
+    f.kind = supply ? ProductFilter::Supply : ProductFilter::Closed;
+    f.area = supply ? QString() : target;
     QVector<Product> found = m_products.find(f);
     Product exact;
-    if (m_products.getByBarcode(text.trimmed(), &exact) && exact.active
-        && (kitchen ? exact.isSupply() : exact.isClosed())) {
+    if (!supply && m_products.getByBarcode(text.trimmed(), &exact, target) && exact.active && exact.isClosed()) {
         for (int i = found.size() - 1; i >= 0; --i) {
             if (found.at(i).id == exact.id)
                 found.remove(i);
@@ -304,18 +344,51 @@ QVariantList PurchaseController::searchProducts(const QString &text, const QStri
         if (found.size() > f.limit)
             found.resize(f.limit);
     }
+    QVector<int> listed;
     for (const Product &p : found) {
-        out.append(QVariantMap{
-            {QStringLiteral("id"), p.id},
-            {QStringLiteral("code"), p.code},
-            {QStringLiteral("name"), p.name},
-            {QStringLiteral("unit"), p.unit},
-            {QStringLiteral("costText"), Money::formatCents(p.costCents)},
-            {QStringLiteral("stockText"), stockText(p.stockMilli)},
-            {QStringLiteral("supply"), p.isSupply()},
-        });
+        listed.append(p.id);
+        out.append(productMap(p));
+    }
+    // Lo que solo existe en la otra area se ofrece para crearlo en esta.
+    if (m_market && !supply && !text.trimmed().isEmpty()) {
+        f.area = Area::other(target);
+        for (const Product &p : m_products.find(f)) {
+            Product twin;
+            if (p.twinId == 0) {
+                out.append(productMap(p, target));
+            } else if (!listed.contains(p.twinId) && m_products.get(p.twinId, &twin) && twin.active) {
+                listed.append(twin.id);
+                out.append(productMap(twin));
+            }
+        }
     }
     return out;
+}
+
+QVariantMap PurchaseController::createTwin(int productId, const QString &area, const QString &priceText)
+{
+    if (!isAdmin() || !m_market)
+        return result(false, tr("Solo un administrador puede hacer esto."));
+    Product source;
+    if (!m_products.get(productId, &source) || !Area::isValid(area) || source.area == area)
+        return result(false, tr("Ese producto no se puede crear ahí."));
+    qint64 price = 0;
+    if (!Money::parseCents(priceText, &price))
+        return result(false, tr("Precio de venta no válido (ej.: 150 o 150.00)."));
+    Transaction tx(m_db);
+    int id = 0;
+    QString error;
+    if (!tx.isActive() || !m_productService.createTwin(productId, QString(), price, 0, &id, &error))
+        return result(false, error);
+    if (!tx.commit())
+        return result(false, tr("No se pudo confirmar la operación."));
+    Product twin;
+    m_products.get(id, &twin);
+    emit stockChanged();
+    QVariantMap r = result(true, QString());
+    r.insert(QStringLiteral("id"), id);
+    r.insert(QStringLiteral("product"), productMap(twin));
+    return r;
 }
 
 QVariantMap PurchaseController::lineTotals(const QVariantList &lines)
@@ -362,6 +435,8 @@ QVariantMap PurchaseController::savePurchase(const QVariantMap &form)
         Product product;
         if (!m_market && m_products.get(l.productId, &product) && product.isSupply())
             return result(false, tr("Línea %1: los insumos solo se compran en PosCuba Mercado.").arg(i + 1));
+        if (!m_market && m_products.get(l.productId, &product) && product.area != Area::market())
+            return result(false, tr("Línea %1: ese producto no se puede comprar aquí.").arg(i + 1));
         d.lines.append(l);
     }
     const QString paid = form.value(QStringLiteral("paid")).toString().trimmed();
@@ -399,6 +474,7 @@ QVariantMap PurchaseController::purchase(int id)
             {QStringLiteral("name"), i.name},
             {QStringLiteral("unit"), i.unit},
             {QStringLiteral("supply"), i.supply},
+            {QStringLiteral("area"), i.area},
             {QStringLiteral("qtyText"), Money::formatMilli(i.qtyMilli)},
             {QStringLiteral("costText"), Money::formatCents(i.costCents)},
             {QStringLiteral("totalText"), Money::formatCents(i.lineTotalCents)},

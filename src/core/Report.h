@@ -62,6 +62,7 @@ struct ReportSummary
     int marginPercent = 0;  // ganancia / total
     AreaTotals market;      // market + cafe = total, costo y ganancia exactos
     AreaTotals cafe;
+    qint64 preparedCost = 0;    // costo de lo elaborado vendido (control de insumos)
     qint64 suppliesUsed = 0;    // insumos que salieron para la cocina, a costo (netos de devueltos)
 };
 

@@ -11,17 +11,18 @@ Item {
                                         && !priceHistoryDialog.visible && !moveDialog.visible
     readonly property bool hasSelection: inventoryCtrl.selectedProduct.id !== undefined
     readonly property bool market: app.marketEdition === true
-    readonly property bool supplies: inventoryCtrl.area === "kitchen"
+    readonly property bool supplies: inventoryCtrl.view === "supply"
+    readonly property bool cafeArea: areaCtrl.area === "cafe"
 
     function showArea(area) {
-        inventoryCtrl.area = area
+        inventoryCtrl.view = area
         list.currentIndex = -1
         list.currentIndex = list.count > 0 ? 0 : -1
         root.syncSelection()
     }
 
     function openMove() {
-        if (root.market && !root.supplies && hasSelection && inventoryCtrl.selectedProduct.stockMilli > 0)
+        if (root.market && !root.cafeArea && hasSelection && inventoryCtrl.selectedProduct.stockMilli > 0)
             moveDialog.openFor(inventoryCtrl.selectedProduct.id)
     }
 
@@ -104,7 +105,7 @@ Item {
             }
 
             RowLayout {
-                visible: root.market
+                visible: root.market && root.cafeArea
                 Layout.fillWidth: true
                 spacing: Theme.sp2
                 AppButton {
@@ -112,7 +113,7 @@ Item {
                     Layout.preferredWidth: 100
                     keepIcon: true
                     iconName: "sale"
-                    text: inventoryCtrl.lowStockCount > 0 ? qsTr("Mercado · %1 en poco").arg(inventoryCtrl.lowStockCount) : qsTr("Mercado")
+                    text: inventoryCtrl.lowStockCount > 0 ? qsTr("Para vender · %1 en poco").arg(inventoryCtrl.lowStockCount) : qsTr("Para vender")
                     tone: Theme.section("venta")
                     kind: root.supplies ? "secondary" : "primary"
                     focusPolicy: Qt.NoFocus
@@ -128,7 +129,7 @@ Item {
                     tone: Theme.section("insumos")
                     kind: root.supplies ? "primary" : "secondary"
                     focusPolicy: Qt.NoFocus
-                    onClicked: root.showArea("kitchen")
+                    onClicked: root.showArea("supply")
                     HelpTip { text: qsTr("Existencias de lo que se usa para elaborar. Van aparte de las del mercado.") }
                 }
             }
@@ -352,7 +353,7 @@ Item {
                         Layout.fillWidth: true
                         spacing: 8
                         AppButton {
-                            visible: root.market && !root.supplies
+                            visible: root.market && !root.cafeArea
                             tone: Theme.section("insumos")
                             iconName: "kitchen"
                             keepIcon: true

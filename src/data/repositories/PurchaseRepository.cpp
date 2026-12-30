@@ -116,7 +116,7 @@ QVector<PurchaseItem> PurchaseRepository::items(int purchaseId)
     QSqlQuery q(m_db);
     q.prepare(QStringLiteral(
         "SELECT i.product_id, i.product_name, p.unit, i.qty_milli, i.cost_cents, i.line_total_cents, "
-        "i.previous_cost_cents, i.cost_updated, p.area "
+        "i.previous_cost_cents, i.cost_updated, p.area, p.shelf "
         "FROM purchase_items i JOIN products p ON p.id = i.product_id WHERE i.purchase_id = :p ORDER BY i.id"));
     q.bindValue(QStringLiteral(":p"), purchaseId);
     if (!q.exec()) {
@@ -134,12 +134,13 @@ QVector<PurchaseItem> PurchaseRepository::items(int purchaseId)
         i.previousCostCents = q.value(6).toLongLong();
         i.costUpdated = q.value(7).toInt() != 0;
         i.supply = q.value(8).toString() == QLatin1String("kitchen");
+        i.area = i.supply ? QStringLiteral("supply") : q.value(9).toString();
         out.append(i);
     }
     return out;
 }
 
-QVector<Purchase> PurchaseRepository::list(const QString &search, int supplierId, int limit)
+QVector<Purchase> PurchaseRepository::list(const QString &search, int supplierId, int limit, const QString &area)
 {
     QVector<Purchase> out;
     const QString text = search.trimmed();
@@ -149,6 +150,9 @@ QVector<Purchase> PurchaseRepository::list(const QString &search, int supplierId
     QString sql = QString::fromLatin1(kSelect) + QStringLiteral("WHERE 1=1 ");
     if (supplierId > 0)
         sql += QStringLiteral("AND p.supplier_id = :sup ");
+    if (!area.isEmpty())
+        sql += QStringLiteral("AND EXISTS (SELECT 1 FROM purchase_items i JOIN products pr ON pr.id = i.product_id "
+                              "WHERE i.purchase_id = p.id AND pr.shelf = :shelf) ");
     if (!text.isEmpty()) {
         sql += QStringLiteral("AND (s.name LIKE :s1 ESCAPE '\\' OR p.invoice LIKE :s2 ESCAPE '\\'");
         if (isNumber)
@@ -161,6 +165,8 @@ QVector<Purchase> PurchaseRepository::list(const QString &search, int supplierId
     q.prepare(sql);
     if (supplierId > 0)
         q.bindValue(QStringLiteral(":sup"), supplierId);
+    if (!area.isEmpty())
+        q.bindValue(QStringLiteral(":shelf"), area);
     if (!text.isEmpty()) {
         const QString like = QStringLiteral("%") + escapeLike(text) + QStringLiteral("%");
         q.bindValue(QStringLiteral(":s1"), like);

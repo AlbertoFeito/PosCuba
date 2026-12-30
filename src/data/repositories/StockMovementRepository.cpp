@@ -50,20 +50,26 @@ bool StockMovementRepository::link(int first, int second)
     return q.numRowsAffected() == 2;
 }
 
-QVector<StockMovement> StockMovementRepository::list(int productId, int limit, const QString &area)
+QVector<StockMovement> StockMovementRepository::list(int productId, int limit, const QString &area,
+                                                    const QString &shelf)
 {
     QVector<StockMovement> out;
     QString sql = QStringLiteral(
         "SELECT m.id, m.product_id, p.name, p.unit, m.type, m.qty_milli, m.cost_cents, "
-        "m.stock_after_milli, m.sale_id, m.user_id, u.name, m.note, m.created_at, m.detail, m.flow "
+        "m.stock_after_milli, m.sale_id, m.user_id, u.name, m.note, m.created_at, m.detail, m.flow, "
+        "p.shelf, p.area, COALESCE(o.shelf, ''), COALESCE(o.area, '') "
         "FROM stock_movements m "
         "JOIN products p ON p.id = m.product_id "
+        "LEFT JOIN stock_movements w ON w.id = m.moved_with "
+        "LEFT JOIN products o ON o.id = w.product_id "
         "LEFT JOIN users u ON u.id = m.user_id ");
     sql += QStringLiteral("WHERE 1=1 ");
     if (productId > 0)
         sql += QStringLiteral("AND m.product_id = :p ");
     if (!area.isEmpty())
         sql += QStringLiteral("AND p.area = :area ");
+    if (!shelf.isEmpty())
+        sql += QStringLiteral("AND p.shelf = :shelf ");
     // En lo de venta no entran los elaborados (raciones y mermas se ven en Elaboracion).
     if (area == QLatin1String("sale"))
         sql += QStringLiteral("AND p.kind = 'closed' ");
@@ -75,6 +81,8 @@ QVector<StockMovement> StockMovementRepository::list(int productId, int limit, c
         q.bindValue(QStringLiteral(":p"), productId);
     if (!area.isEmpty())
         q.bindValue(QStringLiteral(":area"), area);
+    if (!shelf.isEmpty())
+        q.bindValue(QStringLiteral(":shelf"), shelf);
     q.bindValue(QStringLiteral(":limit"), limit);
     if (!q.exec()) {
         m_lastError = q.lastError().text();
@@ -97,6 +105,10 @@ QVector<StockMovement> StockMovementRepository::list(int productId, int limit, c
         m.createdAt = q.value(12).toString();
         m.detail = q.value(13).toString();
         m.flow = q.value(14).toString();
+        m.shelf = q.value(15).toString();
+        m.supply = q.value(16).toString() == QLatin1String("kitchen");
+        m.peerShelf = q.value(17).toString();
+        m.peerSupply = q.value(18).toString() == QLatin1String("kitchen");
         out.append(m);
     }
     return out;

@@ -6,6 +6,7 @@
 #include <QStringList>
 #include <QVariantMap>
 
+#include "core/Area.h"
 #include "core/Session.h"
 #include "core/services/InventoryService.h"
 #include "models/MovementListModel.h"
@@ -23,8 +24,11 @@ class InventoryController : public QObject
     Q_PROPERTY(int selectedProductId READ selectedProductId WRITE setSelectedProductId NOTIFY selectionChanged)
     Q_PROPERTY(QVariantMap selectedProduct READ selectedProduct NOTIFY selectionChanged)
     Q_PROPERTY(int lowStockCount READ lowStockCount NOTIFY lowStockCountChanged)
-    // "sale" (Mercado) o "kitchen" (Insumos): existencias separadas.
-    Q_PROPERTY(QString area READ area WRITE setArea NOTIFY filterChanged)
+    // "sale" (para vender, del area abierta) o "supply" (insumos, solo en Cafeteria).
+    Q_PROPERTY(QString view READ view WRITE setView NOTIFY filterChanged)
+    // Poco stock: lowStockCount es el del area abierta.
+    Q_PROPERTY(int lowMarketCount READ lowMarketCount NOTIFY lowStockCountChanged)
+    Q_PROPERTY(int lowCafeCount READ lowCafeCount NOTIFY lowStockCountChanged)
     Q_PROPERTY(int lowSupplyCount READ lowSupplyCount NOTIFY lowStockCountChanged)
 
 public:
@@ -32,8 +36,11 @@ public:
 
     // La Tienda no ve insumos.
     void setMarketEdition(bool market);
-    QString area() const;
     void setArea(const QString &area);
+    QString view() const;
+    void setView(const QString &view);
+    int lowMarketCount() const { return m_lowMarket; }
+    int lowCafeCount() const { return m_lowCafe; }
     int lowSupplyCount() const { return m_lowSupplyCount; }
 
     QAbstractItemModel *products() { return &m_products; }
@@ -49,7 +56,7 @@ public:
     int selectedProductId() const { return m_selectedId; }
     void setSelectedProductId(int id);
     QVariantMap selectedProduct() const { return m_selected; }
-    int lowStockCount() const { return m_lowStockCount; }
+    int lowStockCount() const { return m_filter.area == Area::cafe() ? m_lowCafe : m_lowMarket; }
 
     // Entrada: productId, qty, cost (texto, opcional), updateCost (bool), note. Salida: { ok, error }
     Q_INVOKABLE QVariantMap registerPurchase(const QVariantMap &form);
@@ -80,7 +87,8 @@ private:
     bool m_showAll = false;
     int m_selectedId = 0;
     QVariantMap m_selected;
-    int m_lowStockCount = 0;
+    int m_lowMarket = 0;
+    int m_lowCafe = 0;
     int m_lowSupplyCount = 0;
     bool m_market = true;
 

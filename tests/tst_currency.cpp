@@ -111,12 +111,12 @@ private slots:
         usd.amountCents = 100;  // 1 USD
         usd.rateMilli = 1;      // el servicio ignora la tasa del llamador
         SaleService sales(Database::connection());
-        CheckoutResult r = sales.checkout({l}, 0, {usd}, user, false);
+        CheckoutResult r = sales.checkout({l}, 0, {usd}, user);
         QVERIFY2(r.ok, qPrintable(r.error));
         QCOMPARE(r.change, qint64(0));
 
         QVERIFY(svc.update(make(QStringLiteral("USD"), 500000), &error));  // sube la tasa
-        r = sales.checkout({l}, 0, {usd}, user, false);
+        r = sales.checkout({l}, 0, {usd}, user);
         QVERIFY2(r.ok, qPrintable(r.error));
         QCOMPARE(r.change, qint64(10000));                                // 500 - 400
 
@@ -129,7 +129,7 @@ private slots:
         // Con ventas ya no se puede cambiar la base; moneda inactiva no se acepta en pagos.
         QVERIFY(!svc.setBase(QStringLiteral("USD"), &error));
         QVERIFY(svc.update(make(QStringLiteral("USD"), 500000, false), &error));
-        QVERIFY(!sales.checkout({l}, 0, {usd}, user, false).ok);
+        QVERIFY(!sales.checkout({l}, 0, {usd}, user).ok);
     }
 };
 

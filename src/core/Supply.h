@@ -32,6 +32,18 @@ struct SupplyActivity
     QString note;
 };
 
+// Traslado 1 a 1 de un producto cerrado a su gemelo de la otra area.
+struct TransferRequest
+{
+    int productId = 0;        // del que sale
+    qint64 qtyMilli = 0;
+    QString note;
+    // Solo para crear el gemelo si no existe (administrador). price < 0 = no crear.
+    QString newName;          // vacio = el mismo nombre
+    qint64 newPriceCents = -1;
+    qint64 newMinMilli = 0;
+};
+
 // Destino de un traslado: un insumo que existe o los datos para crear uno.
 struct MoveRequest
 {

@@ -61,6 +61,7 @@ PricePreview PricingService::preview(const PriceChangeRequest &req)
     f.categoryId = req.categoryId;
     f.includeInactive = req.includeInactive;
     f.kind = m_kind;
+    f.area = m_area;
     f.limit = 100000;
     for (const Product &p : m_products.find(f)) {
         if (req.mode == PriceChangeRequest::MarginOnCost && p.costCents <= 0) {

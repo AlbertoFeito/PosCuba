@@ -2,6 +2,7 @@
 
 #include <QDateTime>
 
+#include "core/Area.h"
 #include "core/Money.h"
 
 MovementListModel::MovementListModel(QObject *parent)
@@ -47,10 +48,16 @@ QVariant MovementListModel::data(const QModelIndex &index, int role) const
             return tr("Merma");
         if (m.flow == MovementFlow::used())
             return m.qtyMilli < 0 ? tr("A cocina") : tr("Devuelto");
-        if (m.flow == MovementFlow::movedOut())
-            return m_market ? tr("A elaborar") : tr("Traslado");
-        if (m.flow == MovementFlow::movedIn())
-            return tr("Del mercado");
+        if (m.flow == MovementFlow::movedOut() || m.flow == MovementFlow::movedIn()) {
+            if (!m_market)
+                return tr("Traslado");
+            if (m.flow == MovementFlow::movedOut()) {
+                if (m.peerSupply)
+                    return tr("A elaborar");
+                return m.peerShelf == Area::cafe() ? tr("A Cafetería") : tr("A Mercado");
+            }
+            return m.supply || m.shelf == Area::cafe() ? tr("Del mercado") : tr("De Cafetería");
+        }
         return typeText(m.type);
     case QtyTextRole:
         return (m.qtyMilli > 0 ? QStringLiteral("+") : QStringLiteral("-")) + Money::formatMilli(qAbs(m.qtyMilli));
@@ -59,7 +66,9 @@ QVariant MovementListModel::data(const QModelIndex &index, int role) const
     case StockAfterTextRole:
         return (m.stockAfterMilli < 0 ? QStringLiteral("-") : QString()) + Money::formatMilli(qAbs(m.stockAfterMilli));
     case UserNameRole: return m.userName;
-    case NoteRole: return !m_market && m.flow == MovementFlow::movedOut() ? QString() : m.note;
+    case NoteRole:
+        return !m_market && (m.flow == MovementFlow::movedOut() || m.flow == MovementFlow::movedIn()) ? QString()
+                                                                                                     : m.note;
     case ProductNameRole: return m.productName;
     case UnitRole: return m.unit;
     default: return QVariant();

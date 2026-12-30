@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(PosCuba VERSION 1.7.0 LANGUAGES C CXX)
+project(PosCuba VERSION 1.8.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -28,6 +28,7 @@ message(STATUS "Compilando con Qt ${QT_VERSION}")
 add_library(poscore OBJECT
     src/core/Money.cpp
     src/core/Money.h
+    src/core/Area.h
     src/core/Purchase.h
     src/core/Product.h
     src/core/ProductValidator.cpp
@@ -163,6 +164,8 @@ add_library(posapp OBJECT
     src/app/AppController.h
     src/app/Formatter.cpp
     src/app/Formatter.h
+    src/controllers/AreaController.cpp
+    src/controllers/AreaController.h
     src/controllers/BackupController.cpp
     src/controllers/BackupController.h
     src/controllers/CashController.cpp
@@ -289,6 +292,15 @@ if(POS_BUILD_TESTS)
     endif()
     add_test(NAME tst_supplies COMMAND tst_supplies)
     set_tests_properties(tst_supplies PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    # Areas Mercado y Cafeteria.
+    add_executable(tst_areas tests/tst_areas.cpp)
+    target_link_libraries(tst_areas PRIVATE posapp poscore posqr Qt${QT_VERSION_MAJOR}::Test)
+    if(MSVC)
+        target_compile_options(tst_areas PRIVATE /utf-8)
+    endif()
+    add_test(NAME tst_areas COMMAND tst_areas)
+    set_tests_properties(tst_areas PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     # Impresion: necesita GUI (fuentes), se ejecuta con la plataforma offscreen.
     add_executable(tst_ticketprinter tests/tst_ticketprinter.cpp src/printing/TicketPrinter.cpp)

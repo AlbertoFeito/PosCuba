@@ -15,7 +15,7 @@ public:
     explicit MarketService(QSqlDatabase db);
 
     // Productos activos marcados para el menu (withPrepared = false en la edicion Tienda).
-    QVector<MenuItem> menu(bool withPrepared);
+    QVector<MenuItem> menu(bool withPrepared, const QString &area);
     QVector<PortionRow> portions();             // elaboracion activos, con lo de hoy
     QVector<PortionActivity> activity();        // hoy, lo mas reciente primero
     QVector<PortionRow> leftovers();            // con raciones > 0 (activos o no)

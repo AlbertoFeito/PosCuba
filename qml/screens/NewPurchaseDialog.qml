@@ -20,7 +20,7 @@ AppDialog {
     property string errorText: ""
     property var savedInfo: ({})
     readonly property bool market: app.marketEdition === true
-    property string destination: "sale"  // "sale" para vender | "kitchen" para elaborar
+    property string destination: "market"  // "market" | "cafe" | "supply"
     readonly property real paidCents: payField.text.trim() === "" ? 0 : fmt.parseMoney(payField.text)
     signal saved()
 
@@ -33,7 +33,7 @@ AppDialog {
         dateField.text = Qt.formatDate(new Date(), "dd/MM/yyyy")
         noteField.text = ""
         lines.clear()
-        destination = "sale"
+        destination = market ? areaCtrl.area : "market"
         productField.text = ""
         productResults = []
         payField.text = ""
@@ -91,6 +91,7 @@ AppDialog {
     function showProducts(text) {
         productQuery = text
         productResults = text === "" ? [] : purchaseCtrl.searchProducts(text, destination)
+                .filter(function(p) { return p.createIn === "" })
         productList.currentIndex = Math.max(0, codeMatch(text))
     }
 
@@ -113,7 +114,7 @@ AppDialog {
         }
         showProducts(text)
         if (productResults.length === 0) {
-            errorText = destination === "kitchen"
+            errorText = destination === "supply"
                     ? qsTr("No hay ningún insumo «%1». Créalo con «Nuevo insumo».").arg(text)
                     : qsTr("No se encontró «%1». Créalo primero en Productos.").arg(text)
             productField.selectAll()
@@ -143,7 +144,7 @@ AppDialog {
             lines.append({
                 "productId": p.id, "code": String(p.code), "name": p.name, "unit": p.unit,
                 "stockText": p.stockText, "currentCost": p.costText,
-                "qty": "1", "cost": p.costText, "updateCost": true, "supply": p.supply === true,
+                "qty": "1", "cost": p.costText, "updateCost": true, "supply": p.supply === true, "area": p.area,
                 "lineText": "", "lineOk": true
             })
             row = lines.count - 1
@@ -165,7 +166,7 @@ AppDialog {
         var p = productCtrl.get(productId)
         if (!p.id)
             return
-        var found = purchaseCtrl.searchProducts(p.code, "kitchen")
+        var found = purchaseCtrl.searchProducts(p.code, "supply")
         for (var i = 0; i < found.length; ++i) {
             if (found[i].id === productId) {
                 addProduct(found[i])
@@ -381,23 +382,35 @@ AppDialog {
                 implicitHeight: 44
                 keepIcon: true
                 iconName: "sale"
-                text: qsTr("Para vender")
+                text: qsTr("Mercado")
                 tone: Theme.section("venta")
-                kind: dlg.destination === "sale" ? "primary" : "secondary"
+                kind: dlg.destination === "market" ? "primary" : "secondary"
                 focusPolicy: Qt.NoFocus
-                onClicked: dlg.setDestination("sale")
-                HelpTip { text: qsTr("El buscador muestra los productos que se venden.") }
+                onClicked: dlg.setDestination("market")
+                HelpTip { text: qsTr("El buscador muestra los productos del mercado.") }
+            }
+            AppButton {
+                visible: dlg.market
+                implicitHeight: 44
+                keepIcon: true
+                iconName: "kitchen"
+                text: qsTr("Cafetería")
+                tone: Theme.section("elaboracion")
+                kind: dlg.destination === "cafe" ? "primary" : "secondary"
+                focusPolicy: Qt.NoFocus
+                onClicked: dlg.setDestination("cafe")
+                HelpTip { text: qsTr("El buscador muestra lo que la cafetería vende cerrado.") }
             }
             AppButton {
                 visible: dlg.market
                 implicitHeight: 44
                 keepIcon: true
                 iconName: "container"
-                text: qsTr("Para elaborar")
+                text: qsTr("Insumos")
                 tone: Theme.section("insumos")
-                kind: dlg.destination === "kitchen" ? "primary" : "secondary"
+                kind: dlg.destination === "supply" ? "primary" : "secondary"
                 focusPolicy: Qt.NoFocus
-                onClicked: dlg.setDestination("kitchen")
+                onClicked: dlg.setDestination("supply")
                 HelpTip { text: qsTr("El buscador muestra los insumos de la cocina. Van a su propia existencia.") }
             }
 
@@ -456,7 +469,7 @@ AppDialog {
         }
 
             AppButton {
-                visible: dlg.market && dlg.destination === "kitchen"
+                visible: dlg.market && dlg.destination === "supply"
                 implicitHeight: 44
                 tone: Theme.section("insumos")
                 iconName: "add"
@@ -535,8 +548,8 @@ AppDialog {
                                     Badge {
                                         id: areaBadge
                                         visible: dlg.market
-                                        text: model.supply ? qsTr("Para elaborar") : qsTr("Para vender")
-                                        tone: Theme.section(model.supply ? "insumos" : "venta")
+                                        text: model.supply ? qsTr("Insumos") : model.area === "cafe" ? qsTr("Cafetería") : qsTr("Mercado")
+                                        tone: Theme.section(model.supply ? "insumos" : model.area === "cafe" ? "elaboracion" : "venta")
                                         implicitHeight: 18
                                     }
                                     Label {

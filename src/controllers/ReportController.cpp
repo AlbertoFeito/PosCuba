@@ -127,7 +127,9 @@ void ReportController::setTopArea(const QString &key)
 
 TopArea ReportController::area() const
 {
-    if (!m_market || m_topArea.isEmpty())
+    if (!m_market)
+        return TopArea::Market;   // la Tienda solo lista lo del mercado
+    if (m_topArea.isEmpty())
         return TopArea::All;
     return m_topArea == QLatin1String("cafe") ? TopArea::Cafe : TopArea::Market;
 }
@@ -184,13 +186,13 @@ void ReportController::refresh()
         {QStringLiteral("days"), int(days)},
     };
     if (m_market) {
-        const qint64 consumed = s.cafe.cost + s.wasteCost;
+        const qint64 consumed = s.preparedCost + s.wasteCost;
         const qint64 difference = s.suppliesUsed - consumed;
         const QString used = Money::formatCents(s.suppliesUsed);
         const QString spent = Money::formatCents(consumed);
         QString sentence;
         if (s.suppliesUsed == 0 && consumed == 0)
-            sentence = tr("Sin salidas de insumos ni ventas de cafetería.");
+            sentence = tr("Sin salidas de insumos ni ventas de lo elaborado.");
         else if (difference == 0)
             sentence = tr("Salieron insumos por %1; lo vendido y botado cuesta aprox. %2: cuadra.").arg(used, spent);
         else

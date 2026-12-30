@@ -16,7 +16,8 @@ public:
     // Une los dos movimientos de un traslado (moved_with).
     bool link(int first, int second);
     // productId 0 = todos; area "" = todas ("sale" = solo cerrados de venta | "kitchen").
-    QVector<StockMovement> list(int productId, int limit, const QString &area = QString());
+    QVector<StockMovement> list(int productId, int limit, const QString &dbArea = QString(),
+                                const QString &shelf = QString());
     QString lastError() const { return m_lastError; }
 
 private:

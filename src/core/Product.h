@@ -21,6 +21,8 @@ struct Product
     bool inMenu = false;      // sale en los botones del menu
 
     int supplyId = 0;         // insumo al que se pasa (solo lectura aqui)
+    QString area = QStringLiteral("market");   // Area: "market" | "cafe" (elaborados e insumos: cafe)
+    int twinId = 0;           // el mismo producto en la otra area (solo lectura aqui)
 
     bool isSupply() const { return kind == QLatin1String("supply"); }
     bool isClosed() const { return kind == QLatin1String("closed"); }   // cerrado de venta

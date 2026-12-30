@@ -15,25 +15,40 @@ InventoryController::InventoryController(QSqlDatabase db, const Session *session
     , m_session(session)
 {
     m_filter.kind = ProductFilter::Closed;   // las raciones se manejan en Elaboracion
+    m_filter.area = Area::market();
 }
 
 void InventoryController::setMarketEdition(bool market)
 {
     m_market = market;
     m_movements.setMarketEdition(market);
-    if (!market)
+    if (!market) {
         m_filter.kind = ProductFilter::Closed;
+        m_filter.area = Area::market();
+    }
 }
 
-QString InventoryController::area() const
+QString InventoryController::view() const
 {
-    return m_filter.kind == ProductFilter::Supply ? QStringLiteral("kitchen") : QStringLiteral("sale");
+    return m_filter.kind == ProductFilter::Supply ? QStringLiteral("supply") : QStringLiteral("sale");
 }
 
-void InventoryController::setArea(const QString &value)
+void InventoryController::setArea(const QString &area)
 {
-    const ProductFilter::Kind kind = m_market && value == QLatin1String("kitchen") ? ProductFilter::Supply
-                                                                                   : ProductFilter::Closed;
+    if (!m_market || !Area::isValid(area) || m_filter.area == area)
+        return;
+    m_filter.area = area;
+    m_filter.kind = ProductFilter::Closed;
+    m_selectedId = 0;
+    emit filterChanged();
+    reload();
+    emit lowStockCountChanged();
+}
+
+void InventoryController::setView(const QString &value)
+{
+    const ProductFilter::Kind kind = m_market && m_filter.area == Area::cafe() && value == QLatin1String("supply")
+                                         ? ProductFilter::Supply : ProductFilter::Closed;
     if (m_filter.kind == kind)
         return;
     m_filter.kind = kind;
@@ -47,7 +62,8 @@ void InventoryController::setArea(const QString &value)
 bool InventoryController::editable(int productId)
 {
     Product p;
-    return m_service.products().get(productId, &p) && !p.isPrepared() && (m_market || !p.isSupply());
+    return m_service.products().get(productId, &p) && !p.isPrepared()
+        && (m_market || (!p.isSupply() && p.area == Area::market()));
 }
 
 void InventoryController::setSearchText(const QString &text)
@@ -104,7 +120,7 @@ void InventoryController::reloadSelection()
 {
     Product p;
     if (m_selectedId > 0 && m_service.products().get(m_selectedId, &p) && !p.isPrepared()
-        && p.isSupply() == (m_filter.kind == ProductFilter::Supply)) {
+        && p.isSupply() == (m_filter.kind == ProductFilter::Supply) && p.area == m_filter.area) {
         m_selected = {
             {QStringLiteral("id"), p.id},
             {QStringLiteral("code"), p.code},
@@ -133,15 +149,20 @@ void InventoryController::reloadMovements()
         m_movements.setMovements({});
         return;
     }
-    m_movements.setMovements(m_service.history(productId, m_showAll ? 500 : 300, area()));
+    m_movements.setMovements(m_service.history(productId, m_showAll ? 500 : 300,
+                                               m_filter.kind == ProductFilter::Supply ? QStringLiteral("kitchen")
+                                                                                      : QStringLiteral("sale"),
+                                               m_filter.area));
 }
 
 void InventoryController::reloadLowStockCount()
 {
-    const int n = m_service.products().countLowStock();
+    const int n = m_service.products().countLowStock(Area::market());
+    const int cafe = m_market ? m_service.products().countLowStock(Area::cafe()) : 0;
     const int supplies = m_market ? m_service.products().countLowSupplies() : 0;
-    if (n != m_lowStockCount || supplies != m_lowSupplyCount) {
-        m_lowStockCount = n;
+    if (n != m_lowMarket || cafe != m_lowCafe || supplies != m_lowSupplyCount) {
+        m_lowMarket = n;
+        m_lowCafe = cafe;
         m_lowSupplyCount = supplies;
         emit lowStockCountChanged();
     }

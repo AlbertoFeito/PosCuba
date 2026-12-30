@@ -27,6 +27,9 @@ public:
 
     CatalogController(QSqlDatabase db, const Session *session, QObject *parent = nullptr);
 
+    // Precios en lote, exportar e importar: solo del area abierta.
+    void setArea(const QString &area);
+
     QString folder() const;   // Documentos\PosCuba\Productos
 
     // form: { categoryId, includeInactive, mode: "percent"|"margin", percent, step (centavos), rounding: "up"|"nearest" }

@@ -25,6 +25,7 @@ const Migration kMigrations[] = {
     {7, ":/sql/007_suppliers_purchases.sql"},
     {8, ":/sql/008_market.sql"},
     {9, ":/sql/009_supplies.sql"},
+    {10, ":/sql/010_areas.sql"},
 };
 
 // Copia la base tal como esta. Si ya hay una copia se conserva la primera.

@@ -159,7 +159,8 @@ bool InventoryService::adjustToCounted(int productId, qint64 countedMilli, const
     return true;
 }
 
-QVector<StockMovement> InventoryService::history(int productId, int limit, const QString &area)
+QVector<StockMovement> InventoryService::history(int productId, int limit, const QString &dbArea,
+                                                 const QString &shelf)
 {
-    return m_movements.list(productId, limit, area);
+    return m_movements.list(productId, limit, dbArea, shelf);
 }

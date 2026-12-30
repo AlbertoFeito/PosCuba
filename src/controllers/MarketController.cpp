@@ -69,11 +69,7 @@ void MarketController::refresh()
 void MarketController::reloadMenu()
 {
     m_allMenu.clear();
-    const bool cafe = m_menuArea == QLatin1String("cafe");
-    for (const MenuItem &m : m_service.menu(m_market)) {
-        if (m.prepared == cafe)
-            m_allMenu.append(m);
-    }
+    m_allMenu = m_service.menu(m_market, m_area);
 
     QVariantList categories{QVariantMap{{QStringLiteral("id"), 0}, {QStringLiteral("name"), tr("Todo")},
                                         {QStringLiteral("count"), m_allMenu.size()}}};
@@ -116,21 +112,18 @@ void MarketController::setMenuCategory(int id)
     reloadMenu();
 }
 
-void MarketController::setMenuArea(const QString &area)
+void MarketController::setArea(const QString &area)
 {
-    const QString value = m_market && area == QLatin1String("cafe") ? area : QStringLiteral("market");
-    if (m_menuArea == value)
+    if (!m_market || !Area::isValid(area) || m_area == area)
         return;
-    m_menuArea = value;
+    m_area = area;
     qSwap(m_menuCategory, m_otherCategory);
-    emit menuAreaChanged();
     emit menuCategoryChanged();
     reloadMenu();
 }
 
-void MarketController::resetMenuArea()
+void MarketController::resetCategories()
 {
-    setMenuArea(QStringLiteral("market"));
     m_otherCategory = 0;
     setMenuCategory(0);
 }
@@ -139,6 +132,10 @@ void MarketController::reloadOrders()
 {
     m_pending.clear();
     m_delivered.clear();
+    if (!seesCafe()) {
+        emit ordersChanged();
+        return;
+    }
     for (const Order &o : m_orderService.orders().pending())
         m_pending.append(orderMap(o));
     for (const Order &o : m_orderService.orders().deliveredToday(50))
@@ -150,6 +147,11 @@ void MarketController::reloadPortions()
 {
     m_portions.clear();
     m_activity.clear();
+    if (!seesCafe()) {
+        m_hasLeftovers = false;
+        emit portionsChanged();
+        return;
+    }
     for (const PortionRow &r : m_service.portions()) {
         m_portions.append(QVariantMap{
             {QStringLiteral("id"), r.productId},
@@ -183,7 +185,7 @@ void MarketController::reloadPortions()
 QVariantList MarketController::leftovers()
 {
     QVariantList out;
-    if (!m_market)
+    if (!m_market || !seesCafe())
         return out;
     for (const PortionRow &r : m_service.leftovers()) {
         out.append(QVariantMap{
@@ -316,6 +318,8 @@ QVariantList MarketController::containerChoices()
     f.kind = ProductFilter::Closed;
     f.limit = 100000;
     for (const Product &p : m_productsRepo.find(f))
-        out.append(QVariantMap{{QStringLiteral("id"), p.id}, {QStringLiteral("name"), p.name}});
+        out.append(QVariantMap{{QStringLiteral("id"), p.id},
+                               {QStringLiteral("name"), p.area == Area::cafe()
+                                                            ? tr("%1 (%2)").arg(p.name, Area::name(p.area)) : p.name}});
     return out;
 }

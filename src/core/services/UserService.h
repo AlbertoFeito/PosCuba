@@ -36,8 +36,11 @@ public:
     void clearLockouts() { m_attempts.clear(); }
 
     QVector<User> list(bool includeInactive) { return m_users.list(includeInactive); }
-    int create(const QString &name, const QString &role, const QString &pin, QString *error);
-    bool update(int id, const QString &name, const QString &role, QString *error);
+    // shelf: "" las dos, "market" o "cafe" (solo cajeros). En update, "keep" no la cambia.
+    int create(const QString &name, const QString &role, const QString &pin, QString *error,
+               const QString &shelf = QString());
+    bool update(int id, const QString &name, const QString &role, QString *error,
+                const QString &shelf = QStringLiteral("keep"));
     bool resetPin(int id, const QString &pin, QString *error);
     bool changeOwnPin(int id, const QString &oldPin, const QString &newPin, QString *error);
     bool setActive(int id, bool active, int actingUserId, QString *error);
