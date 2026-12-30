@@ -124,6 +124,7 @@ private slots:
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
+        qputenv("QT_QUICK_BACKEND", "software");   // el CI no tiene OpenGL
         QQuickStyle::setStyle(QStringLiteral("Fusion"));
     }
 
