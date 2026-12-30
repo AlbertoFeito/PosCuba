@@ -47,7 +47,7 @@ Item {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             color: Theme.textMuted
-            text: app.marketEdition ? qsTr("Administrador: acceso completo. Cajero: Venta, Pedidos, Elaboración, Caja y Clientes. Cada venta y movimiento queda registrado con el usuario que lo hizo.") : qsTr("Administrador: acceso completo. Cajero: Venta, Caja y Clientes. Cada venta y movimiento queda registrado con el usuario que lo hizo.")
+            text: app.marketEdition ? qsTr("Administrador: acceso completo. Cajero: Venta, Caja y Clientes, y en la Cafetería Pedidos, Raciones e Insumos. Un cajero puede atender las dos áreas o una sola.") : qsTr("Administrador: acceso completo. Cajero: Venta, Caja y Clientes. Cada venta y movimiento queda registrado con el usuario que lo hizo.")
         }
 
         Rectangle {
@@ -72,13 +72,15 @@ Item {
                         anchors.rightMargin: 12
                         Label { width: list.colName; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Nombre"); font.bold: true; color: Theme.textMuted }
                         Label { width: 160; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Rol"); font.bold: true; color: Theme.textMuted }
+                        Label { visible: list.colShelf > 0; width: list.colShelf; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Atiende"); font.bold: true; color: Theme.textMuted }
                         Label { width: 120; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Estado"); font.bold: true; color: Theme.textMuted }
                         Label { width: 180; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Último acceso"); font.bold: true; color: Theme.textMuted }
                     }
                 }
                 ListView {
                     id: list
-                    readonly property int colName: Math.max(160, width - 24 - 160 - 120 - 180)
+                    readonly property int colShelf: app.marketEdition ? 140 : 0
+                    readonly property int colName: Math.max(140, width - 24 - 160 - colShelf - 120 - 180)
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
@@ -105,6 +107,12 @@ Item {
                                 elide: Text.ElideRight
                             }
                             Label { width: 160; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.roleText }
+                            Label {
+                                visible: list.colShelf > 0
+                                width: list.colShelf; height: parent.height; verticalAlignment: Text.AlignVCenter
+                                text: modelData.role === "cashier" ? modelData.shelfText : "—"
+                                elide: Text.ElideRight
+                            }
                             Label {
                                 width: 120; height: parent.height; verticalAlignment: Text.AlignVCenter
                                 text: !modelData.active ? qsTr("Inactivo") : (modelData.hasPin ? qsTr("Activo") : qsTr("Sin PIN"))

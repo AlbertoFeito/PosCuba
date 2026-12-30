@@ -11,8 +11,6 @@ Item {
     readonly property var rows: marketCtrl.portions
     readonly property var activity: marketCtrl.activity
     property int selectedId: 0
-    property string tab: "portions"     // "portions" (Raciones) | "supplies" (Insumos)
-    readonly property bool portionsTab: tab === "portions"
     readonly property var current: {
         for (var i = 0; i < rows.length; ++i) {
             if (rows[i].id === selectedId)
@@ -21,7 +19,6 @@ Item {
         return rows.length > 0 ? rows[0] : null
     }
     readonly property bool interactive: visible && !leftoversDialog.visible && !productDialog.visible
-                                       && !supplyDialog.visible && !suppliesView.busy
     readonly property int colNum: Theme.compact ? 60 : 84
     readonly property int colCost: app.isAdmin ? (Theme.compact ? 62 : 90) : 0
     readonly property int headSize: Theme.compact ? Theme.fontSmall - 1 : Theme.fontSize
@@ -70,22 +67,12 @@ Item {
     }
 
     onSelectedIdChanged: { qtyField.text = ""; noteField.text = "" }
-    function showTab(name) {
-        tab = name
-        if (name === "supplies") {
-            supplyCtrl.refresh()
-            suppliesView.focusList()
-        } else {
-            list.forceActiveFocus()
-        }
-    }
-
-    onVisibleChanged: if (visible) { marketCtrl.refresh(); supplyCtrl.refresh(); showTab(tab) }
+    onVisibleChanged: if (visible) { marketCtrl.refresh(); list.forceActiveFocus() }
 
     Shortcut {
         sequence: "Ctrl+N"
         enabled: root.interactive && app.isAdmin
-        onActivated: root.portionsTab ? productDialog.openNew("prepared") : supplyDialog.openNew()
+        onActivated: productDialog.openNew("prepared")
     }
 
     ColumnLayout {
@@ -96,59 +83,23 @@ Item {
         ScreenHeader {
             Layout.fillWidth: true
             section: "elaboracion"
-            title: qsTr("Elaboración")
-            subtitle: root.portionsTab ? qsTr("Raciones preparadas y mermas") : qsTr("Insumos para elaborar")
+            areaBound: true
+            title: qsTr("Raciones")
+            subtitle: qsTr("Comida preparada y mermas")
             HelpButton { topic: "elaboracion" }
             PrimaryButton {
                 tone: Theme.section("elaboracion")
                 iconName: "add"
                 // Visible tambien sin sesion: si aparece con la pantalla oculta, Qt 6.4 no la acomoda.
                 visible: app.isAdmin || !app.loggedIn
-                text: root.portionsTab ? qsTr("Nuevo producto de elaboración") : qsTr("Nuevo insumo")
+                text: qsTr("Nuevo producto de elaboración")
                 focusPolicy: Qt.NoFocus
-                onClicked: root.portionsTab ? productDialog.openNew("prepared") : supplyDialog.openNew()
-                HelpTip { text: root.portionsTab ? qsTr("Crea un producto que se prepara aquí (Ctrl+N).")
-                                                 : qsTr("Crea un insumo: pan, arroz, queso… con su propia existencia (Ctrl+N).") }
+                onClicked: productDialog.openNew("prepared")
+                HelpTip { text: qsTr("Crea un producto que se prepara aquí (Ctrl+N).") }
             }
         }
 
         RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.sp2
-            AppButton {
-                Layout.preferredWidth: 220
-                keepIcon: true
-                iconName: "kitchen"
-                text: qsTr("Raciones")
-                tone: Theme.section("elaboracion")
-                kind: root.portionsTab ? "primary" : "secondary"
-                focusPolicy: Qt.NoFocus
-                onClicked: root.showTab("portions")
-                HelpTip { text: qsTr("Comida lista para vender: sumar raciones y anotar mermas.") }
-            }
-            AppButton {
-                Layout.preferredWidth: 220
-                keepIcon: true
-                iconName: "container"
-                text: supplyCtrl.lowCount > 0 ? qsTr("Insumos · %1 en poco").arg(supplyCtrl.lowCount) : qsTr("Insumos")
-                tone: Theme.section("insumos")
-                kind: root.portionsTab ? "secondary" : "primary"
-                focusPolicy: Qt.NoFocus
-                onClicked: root.showTab("supplies")
-                HelpTip { text: qsTr("Lo que se usa para elaborar: lo que queda y lo que sale para la cocina.") }
-            }
-            Item { Layout.fillWidth: true }
-        }
-
-        SuppliesView {
-            id: suppliesView
-            visible: !root.portionsTab
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-        }
-
-        RowLayout {
-            visible: root.portionsTab
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: Theme.sp3
@@ -419,15 +370,6 @@ Item {
                 }
             }
         }
-    }
-
-    SupplyDialog {
-        id: supplyDialog
-        onSaved: {
-            root.notify(qsTr("Insumo guardado."), false)
-            suppliesView.selectedId = supplyDialog.savedId
-        }
-        onClosed: suppliesView.focusList()
     }
 
     LeftoversDialog {

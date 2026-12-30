@@ -9,11 +9,15 @@ La pantalla **Inventario** (Ctrl+3, solo administrador) controla cuánto hay de 
 - **Derecha**: el producto elegido con su stock actual en grande y su historial de **movimientos**.
 - **Todos los productos**: el historial muestra los movimientos de todos, no solo del elegido.
 
-## En PosCuba Mercado
+<!-- mercado -->
+## En PosCuba Mercado: por área
 
-El interruptor de arriba, **Mercado** / **Insumos**, separa las dos existencias, cada una con su propio aviso de stock bajo. Las entradas, ajustes e historial funcionan igual en las dos.
+El inventario muestra solo el área abierta. En la **Cafetería**, dos botones separan **Para vender** (lo cerrado) de **Insumos**, cada uno con su aviso de stock bajo. Las entradas, ajustes e historial funcionan igual en todos.
 
-**Pasar a elaboración** (en Mercado) baja un producto de venta y lo sube a un insumo: cantidad que sale, a qué insumo (o uno nuevo con el mismo nombre) y cantidad que entra con su unidad. El valor no se pierde: el costo del insumo queda promediado. En el historial se ve *A elaborar* y *Del mercado*. Lo mismo se puede hacer desde [Elaboración](ayuda:elaboracion) → *Insumos* → **Traer del mercado**.
+**Pasar a Cafetería** (en el Mercado) y **Pasar a Mercado** (en la Cafetería) mueven unidades de un producto cerrado al mismo producto de la otra área, una por una. La ventana muestra cuántas hay en cada lado y cuántas quedarían; no se puede pasar más de lo que hay. El valor no se pierde: el costo del que recibe queda promediado. Si el producto todavía no existe al otro lado, se crea ahí mismo con su precio. En el historial se ve *A Cafetería*, *De Cafetería*, *A Mercado* y *Del mercado*.
+
+**Pasar a elaboración** (en el Mercado) baja un producto de venta y lo sube a un insumo: cantidad que sale, a qué insumo (o uno nuevo con el mismo nombre) y cantidad que entra con su unidad. En el historial se ve *A elaborar* y *Del mercado*. Lo mismo se puede hacer desde [Insumos](ayuda:elaboracion) → **Traer del Mercado**.
+<!-- /mercado -->
 
 ## Entrada de mercancía (F5)
 
@@ -52,11 +56,9 @@ Para corregir el stock cuando no coincide con lo que hay de verdad:
 | Saldo | El stock que quedó después |
 | Detalle | Nota o motivo, costo (en entradas) y usuario |
 
-En **PosCuba Mercado** los traslados a la cocina se ven como *A elaborar* y *Del mercado*.
-
 ## Stock negativo
 
-Si se vende más de lo que el sistema tenía (con confirmación al cobrar), el stock queda negativo y se ve en rojo. Corrígelo con una **entrada** si llegó mercancía sin registrar, o con un **ajuste** si el conteo estaba mal.
+Sin existencias no se vende, así que las ventas no dejan el stock por debajo de cero. Si un producto aparece en negativo (en rojo), viene de ventas hechas con una versión anterior: corrígelo con una **entrada** si llegó mercancía sin registrar, o con un **ajuste** con lo que contaste.
 
 ## Consejos
 

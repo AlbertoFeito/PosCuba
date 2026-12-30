@@ -191,6 +191,23 @@ QVariantMap SupplyController::saleProduct(int productId)
     return saleMap(p);
 }
 
+QVariantList SupplyController::inactiveSupplies()
+{
+    QVariantList out;
+    if (!active() || !isAdmin() || !seesCafe())
+        return out;
+    ProductFilter f;
+    f.kind = ProductFilter::Supply;
+    f.includeInactive = true;
+    for (const Product &p : m_products.find(f)) {
+        if (!p.active)
+            out.append(QVariantMap{{QStringLiteral("id"), p.id},
+                                   {QStringLiteral("code"), p.code},
+                                   {QStringLiteral("name"), p.name}});
+    }
+    return out;
+}
+
 QVariantList SupplyController::transferChoices(const QString &fromArea, const QString &text)
 {
     QVariantList out;

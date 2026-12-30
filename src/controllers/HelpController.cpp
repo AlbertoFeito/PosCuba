@@ -61,15 +61,17 @@ QString HelpController::manualTitle() const
 
 void HelpController::sessionChanged()
 {
-    if (role() == m_role)
+    const QString shelf = m_session && m_session->isValid() ? m_session->shelf : QString();
+    if (role() == m_role && shelf == m_shelf)
         return;
     m_role = role();
+    m_shelf = shelf;
     rebuild();
 }
 
 void HelpController::rebuild()
 {
-    m_sections = HelpCatalog::forRole(m_edition, m_role);
+    m_sections = HelpCatalog::forRole(m_edition, m_role, m_shelf);
     emit sectionsChanged();
     emit topicChanged();
 }

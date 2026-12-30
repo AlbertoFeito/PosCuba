@@ -10,7 +10,8 @@ ItemDelegate {
     property string section: "venta"
     property string shortcutText: ""
     property string badge: ""
-    property color badgeTone: Theme.section(section)
+    property color tone: Theme.section(section)     // color de la ficha y de la seleccion
+    property color badgeTone: tone
     property string tip: ""
 
     implicitHeight: 40
@@ -24,7 +25,7 @@ ItemDelegate {
         spacing: Theme.sp2
         IconTile {
             name: Theme.sectionIcon(control.section)
-            tone: Theme.section(control.section)
+            tone: control.tone
             size: 26
             radius: Theme.radiusSmall
         }
@@ -49,12 +50,12 @@ ItemDelegate {
     }
 
     background: Rectangle {
-        color: control.selected ? Theme.sectionSoft(control.section)
+        color: control.selected ? Theme.tint(control.tone, Theme.dark ? 0.20 : 0.18)
                                 : (control.hovered ? Theme.raised : "transparent")
         Rectangle {
             width: 4
             height: parent.height
-            color: Theme.section(control.section)
+            color: control.tone
             visible: control.selected
         }
     }

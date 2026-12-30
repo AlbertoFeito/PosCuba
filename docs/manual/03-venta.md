@@ -50,23 +50,33 @@ Al terminar, el carrito queda vacío y en el centro se muestra el número de la 
 
 **F10** muestra las últimas 50 ventas con la vista previa de su ticket. Desde ahí se puede reimprimir, volver a generar el PDF del día, o **devolver productos y anular la venta**. Ver [Tickets](ayuda:tickets) y [Devoluciones y anulaciones](ayuda:devoluciones).
 
-## En PosCuba Mercado
+<!-- mercado -->
+## En PosCuba Mercado: las dos áreas
 
-Debajo del buscador hay dos pestañas grandes: **Mercado** (productos cerrados) y **Cafetería** (lo que se elabora aquí). **F5** cambia de una a otra. Cada una tiene sus **categorías** y sus **botones**: toca uno para agregarlo. El buscador y el lector encuentran los de las dos, y todo va a **una sola cuenta** con un solo cobro.
+Arriba dice **Venta · Mercado** o **Venta · Cafetería**: es el área abierta, que se cambia con el selector de la barra, **Ctrl+M** o **F5**. Los botones, las categorías, el buscador y el lector son **solo de esa área**.
 
-En Cafetería, el botón muestra cuántas raciones quedan (amarillo si quedan pocas, *Agotado* si no hay). En el carrito, las líneas de comida llevan una franja coral y la etiqueta **Cafetería**.
+- Cada botón dice cuántos quedan. Con 0 sale gris, **Agotado**, y no se puede pulsar; en la lista del buscador tampoco se elige. Los agotados van al final.
+- Un producto sin botón se agrega con el buscador o el lector.
+- Si el código es de un producto de la otra área, no se agrega y se avisa, por ejemplo «Arroz es de Mercado. Cambia de área para venderlo.». Si ese producto está también en el área abierta, se toma el de esta.
+- La cuenta es **una sola** aunque lleve cosas de las dos áreas: sale en dos bloques, **Mercado** y **Cafetería**, cada uno con su subtotal, con un solo total y un solo cobro. El botón **+** se apaga al llegar a lo que hay.
+<!-- cafe -->
+- En la Cafetería un icono distingue lo que se **elabora** de lo que se vende **listo** (cerrado, como un refresco frío). El mismo refresco puede estar en las dos áreas: son dos productos, cada uno con su precio y su existencia, con el mismo código de barras. El lector toma el del área abierta.
 
-**Solo cuando hay comida en la cuenta** aparecen:
+**Solo cuando hay algo elaborado en la cuenta** aparecen:
 
 - **Para aquí** o **Para llevar** (F6).
 - **Nota para cocina**.
 - **Envase**: agrega el envase configurado y lo cobra.
 
-Al quitar la última línea de comida desaparecen, y lo que se puso con el botón **Envase** sale de la cuenta con un aviso. Lo que agregaste a mano, aunque sea el mismo producto, se queda. Una venta solo de mercado no tiene pedido.
+Al quitar la última línea elaborada desaparecen, y lo que se puso con el botón **Envase** sale de la cuenta con un aviso. Lo que agregaste a mano, aunque sea el mismo producto, se queda. Lo cerrado, también el de la cafetería, no crea pedido ni comanda.
 
-Al cobrar una cuenta con comida sale en grande el número del [pedido](ayuda:pedidos) y el vuelto. El cliente paga antes; si quiere algo más, es otra venta.
+Al cobrar una cuenta con algo elaborado sale en grande el número del [pedido](ayuda:pedidos) y el vuelto. El cliente paga antes; si quiere algo más, es otra venta.
+
+**Traer del Mercado** (arriba, en la Venta de la Cafetería, para quien atiende las dos áreas) pasa latas o botellas del Mercado a la nevera: busca el producto, escribe cuántas pasan y confirma. Se ve cuántas hay en cada lado y cuántas quedarían. Si el producto todavía no existe en la Cafetería, lo crea el administrador.
 
 Los [insumos](ayuda:elaboracion) no se venden: no aparecen en el buscador.
+<!-- /cafe -->
+<!-- /mercado -->
 
 ## Atajos de esta pantalla
 
@@ -79,8 +89,8 @@ Los [insumos](ayuda:elaboracion) no se venden: no aparecen en el buscador.
 | Supr | Quitar la línea elegida |
 | F7 | Descuento |
 | F4 | Cobrar |
-| F5 | Pestaña Mercado / Cafetería (Mercado) |
-| F6 | Para aquí / para llevar, con comida en la cuenta (Mercado) |
+| F5 | Cambiar de área (Mercado) |
+| F6 | Para aquí / para llevar, con algo elaborado (Mercado) | <!-- cafe -->
 | F10 | Ventas recientes: reimprimir, devolver o anular |
 | F8 | Abrir caja (si está cerrada) |
 | Esc | Limpiar el buscador o cancelar la venta |

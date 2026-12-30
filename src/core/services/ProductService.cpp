@@ -46,6 +46,11 @@ bool ProductService::save(Product &p, QString *error)
                               .arg(old.name));
             return false;
         }
+        if (found && old.kind != p.kind && old.twinId != 0) {
+            setErr(error, tr("«%1» está también en %2: no puede cambiar de tipo. Crea otro producto.")
+                              .arg(old.name, Area::name(Area::other(old.area))));
+            return false;
+        }
         if (found && old.kind != p.kind && old.stockMilli != 0) {
             setErr(error, tr("No se puede cambiar el tipo de «%1» mientras tenga existencias (%2). "
                              "Déjalo en cero primero.")

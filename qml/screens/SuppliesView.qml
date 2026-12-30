@@ -4,7 +4,7 @@ import QtQuick.Layouts 1.12
 import "../theme"
 import "../components"
 
-// Pestana "Insumos" de Elaboracion: lo que queda, lo que sale para la cocina y lo que vuelve.
+// Pantalla de Insumos: lo que queda, lo que sale para la cocina y lo que vuelve.
 RowLayout {
     id: root
     spacing: Theme.sp3
@@ -20,6 +20,9 @@ RowLayout {
         return rows.length > 0 ? rows[0] : null
     }
     readonly property bool busy: moveDialog.visible
+    signal editRequested(int supplyId)
+    signal deactivateRequested(int supplyId, string name)
+    signal inactiveRequested()
     readonly property int colNum: Theme.compact ? 70 : 100
     readonly property int colState: Theme.compact ? 64 : 90
     readonly property int colCost: app.isAdmin ? (Theme.compact ? 62 : 90) : 0
@@ -77,10 +80,15 @@ RowLayout {
     onSelectedIdChanged: { qtyField.text = ""; noteField.text = "" }
 
     // ---------- Tabla ----------
+    ColumnLayout {
+    Layout.fillWidth: true
+    Layout.fillHeight: true
+    Layout.preferredWidth: 618
+    spacing: Theme.sp2
+
     Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        Layout.preferredWidth: 618
         color: Theme.surface
         border.color: Theme.border
         radius: Theme.radius
@@ -150,6 +158,7 @@ RowLayout {
                     MouseArea {
                         anchors.fill: parent
                         onClicked: { root.selectedId = modelData.id; list.forceActiveFocus() }
+                        onDoubleClicked: if (app.isAdmin) root.editRequested(modelData.id)
                     }
                 }
 
@@ -164,6 +173,37 @@ RowLayout {
                 }
             }
         }
+    }
+
+    // El administrador edita y desactiva insumos aqui mismo.
+    RowLayout {
+        visible: app.isAdmin || !app.loggedIn
+        Layout.fillWidth: true
+        spacing: Theme.sp2
+        AppButton {
+            tone: Theme.section("insumos")
+            iconName: "edit"
+            text: qsTr("Editar (F3)")
+            enabled: root.current !== null
+            focusPolicy: Qt.NoFocus
+            onClicked: root.editRequested(root.current.id)
+        }
+        AppButton {
+            kind: "dangerOutline"
+            text: qsTr("Desactivar")
+            enabled: root.current !== null
+            focusPolicy: Qt.NoFocus
+            onClicked: root.deactivateRequested(root.current.id, root.current.name)
+        }
+        Item { Layout.fillWidth: true }
+        AppButton {
+            tone: Theme.section("insumos")
+            text: qsTr("Desactivados…")
+            focusPolicy: Qt.NoFocus
+            onClicked: root.inactiveRequested()
+            HelpTip { text: qsTr("Insumos desactivados, para reactivarlos.") }
+        }
+    }
     }
 
     // ---------- Panel del elegido ----------
@@ -217,7 +257,7 @@ RowLayout {
                         tone: Theme.section("insumos")
                         Layout.fillWidth: true
                         Layout.minimumWidth: 70
-                        placeholderText: qsTr("Cantidad")
+                        placeholderText: Theme.compact ? "0" : qsTr("Cantidad")
                         inputMethodHints: Qt.ImhFormattedNumbersOnly
                         enabled: root.current !== null
                         onAccepted: root.apply(false)
@@ -272,11 +312,13 @@ RowLayout {
                     }
                 }
                 AppButton {
+                    // Visible tambien sin sesion: si aparece con la pantalla oculta, Qt 6.4 no la acomoda.
+                    visible: supplyCtrl.canTransfer || !app.loggedIn
                     Layout.fillWidth: true
-                    tone: Theme.section("venta")
+                    tone: Theme.areaColor("market")
                     keepIcon: true
                     iconName: "sale"
-                    text: qsTr("Traer del mercado")
+                    text: qsTr("Traer del Mercado")
                     focusPolicy: Qt.NoFocus
                     onClicked: moveDialog.openPick()
                     HelpTip { text: qsTr("Pasa un producto de venta a un insumo: baja del mercado y sube aquí.") }

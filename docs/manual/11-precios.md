@@ -2,6 +2,10 @@
 
 Con la inflación, cambiar los precios uno por uno lleva mucho tiempo. **Cambiar precios…** (en **Productos**, solo administrador) cambia muchos a la vez y muestra la lista antes de aplicar.
 
+<!-- mercado -->
+En **PosCuba Mercado** cambia solo los precios del área abierta: el título de la ventana dice cuál.
+<!-- /mercado -->
+
 ## Pasos
 
 1. En **Productos**, pulsa **Cambiar precios…** (Ctrl+P).

@@ -19,8 +19,10 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 | Ctrl+Shift+C | Clientes |
 | Ctrl+Shift+G | Gastos | <!-- solo-admin -->
 | Ctrl+Shift+P | Compras | <!-- solo-admin -->
-| Ctrl+Shift+O | Pedidos (Mercado) |
-| Ctrl+Shift+E | Elaboración (Mercado) |
+| Ctrl+Shift+O | Pedidos (Mercado) | <!-- cafe -->
+| Ctrl+Shift+E | Raciones (Mercado) | <!-- cafe -->
+| Ctrl+Shift+I | Insumos (Mercado) | <!-- cafe -->
+| Ctrl+M | Cambiar de área: Mercado / Cafetería (Mercado) |
 | Ctrl+L | Cerrar sesión |
 | Ctrl+Q | Salir del programa |
 
@@ -38,19 +40,24 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 | Supr | Quitar la línea elegida (buscador vacío) |
 | F7 | Descuento (Tab cambia importe / %) |
 | F4 | Cobrar |
-| F5 | Cambiar entre las pestañas Mercado y Cafetería (Mercado) |
-| F6 | Para aquí / para llevar, si hay comida en la cuenta (Mercado) |
+| F5 | Cambiar de área (Mercado) |
+| F6 | Para aquí / para llevar, si hay comida en la cuenta (Mercado) | <!-- cafe -->
 | F10 | Ventas recientes: reimprimir, devolver o anular |
 | F8 | Abrir caja |
 | Esc | Limpiar el buscador; con el buscador vacío, cancelar la venta |
 
-## Pedidos y Elaboración (Mercado)
+<!-- mercado -->
+<!-- cafe -->
+## Pedidos, Raciones e Insumos (Mercado)
 
 | Tecla | Acción |
 |---|---|
 | Flechas | Elegir pedido o producto |
 | Enter (Pedidos) | Entregar el pedido elegido |
-| Ctrl+N (Elaboración) | Nuevo producto de elaboración o nuevo insumo, según la pestaña (administrador) | <!-- solo-admin -->
+| Ctrl+N (Raciones o Insumos) | Nuevo producto de elaboración o nuevo insumo (administrador) | <!-- solo-admin -->
+| F3 (Insumos) | Editar el insumo elegido (administrador) | <!-- solo-admin -->
+<!-- /cafe -->
+<!-- /mercado -->
 
 ## Cobro
 

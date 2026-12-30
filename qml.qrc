@@ -31,6 +31,7 @@
         <file>qml/components/PrimaryButton.qml</file>
         <file>qml/components/ScreenHeader.qml</file>
         <file>qml/components/SidebarButton.qml</file>
+        <file>qml/components/AreaSelector.qml</file>
         <file>qml/components/StatCard.qml</file>
         <file>qml/components/TableHeader.qml</file>
         <file>qml/components/Toast.qml</file>
@@ -198,6 +199,9 @@
         <file>qml/screens/OrdersScreen.qml</file>
         <file>qml/screens/KitchenScreen.qml</file>
         <file>qml/screens/SuppliesView.qml</file>
+        <file>qml/screens/SuppliesScreen.qml</file>
+        <file>qml/screens/TransferDialog.qml</file>
+        <file>qml/screens/TwinDialog.qml</file>
         <file>qml/screens/SupplyDialog.qml</file>
         <file>qml/screens/MoveToSupplyDialog.qml</file>
         <file>qml/screens/LeftoversDialog.qml</file>

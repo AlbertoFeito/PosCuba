@@ -400,7 +400,7 @@ AppDialog {
             }
             AppButton { tone: Theme.section("venta"); text: qsTr("Volver (Esc)"); onClicked: dlg.close(); HelpTip { text: qsTr("Regresa al carrito sin cobrar.") } }
             PrimaryButton {
-                tone: Theme.section("venta")
+                tone: Theme.areaColor("market")
                 iconName: "check"
                 text: qsTr("Confirmar venta (Enter)")
                 enabled: dlg.preview.valid === true && (!creditCheck.checked || dlg.selectedCustomer !== null)

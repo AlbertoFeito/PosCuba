@@ -53,7 +53,7 @@ AppDialog {
         pricesApplied()
     }
 
-    title: qsTr("Cambiar precios")
+    title: app.marketEdition ? qsTr("%1 · %2").arg(qsTr("Cambiar precios")).arg(Theme.areaName(Theme.area)) : qsTr("Cambiar precios")
     modal: true
     parent: Overlay.overlay
     anchors.centerIn: parent

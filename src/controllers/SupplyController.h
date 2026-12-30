@@ -35,6 +35,8 @@ public:
         return active() && m_session->canUse(Area::market()) && m_session->canUse(Area::cafe());
     }
 
+    // Insumos desactivados [{ id, code, name }] para reactivarlos (solo administrador).
+    Q_INVOKABLE QVariantList inactiveSupplies();
     // Productos cerrados de fromArea ("market"|"cafe") con existencia, por nombre o codigo (sin costos).
     // [{ id, code, name, unit, stockText, area, twinId, twinStockText, twinPriceText }]
     // Para un cajero solo se puede trasladar si twinId > 0.

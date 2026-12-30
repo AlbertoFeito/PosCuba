@@ -13,11 +13,19 @@ RowLayout {
     property string subtitleTip: ""
     default property alias actions: actionsRow.data
 
+    // Pantalla de un area (Mercado o Cafeteria): el titulo la nombra y toma su color.
+    property bool areaBound: false
+    // Las pantallas comunes a las dos areas van en tono neutro.
+    readonly property bool common: Theme.areas && (section === "caja" || section === "clientes"
+                                                   || section === "gastos" || section === "reportes")
+    readonly property bool inArea: areaBound && Theme.areas
+
     spacing: Theme.sp3
 
     IconTile {
         name: Theme.sectionIcon(header.section)
-        tone: Theme.section(header.section)
+        tone: header.inArea ? Theme.areaColor(Theme.area)
+              : Theme.section(header.common ? "estado" : header.section)
         size: 44
         Layout.alignment: Qt.AlignVCenter
     }
@@ -27,7 +35,8 @@ RowLayout {
         spacing: 0
         Label {
             Layout.fillWidth: true
-            text: header.title
+            text: header.inArea ? qsTr("%1 · %2").arg(header.title).arg(Theme.areaName(Theme.area)) : header.title
+            color: header.inArea ? Theme.areaColor(Theme.area) : Theme.text
             font.pixelSize: Theme.fontLarge
             font.bold: true
             elide: Text.ElideRight

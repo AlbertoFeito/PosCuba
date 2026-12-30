@@ -7,15 +7,17 @@ Rectangle {
     id: tile
     property string name: ""
     property string priceText: ""
-    property string portionsText: ""     // vacio en productos cerrados
+    property string portionsText: ""     // lo que queda
+    property string kindIcon: ""         // Cafeteria: elaborado o cerrado
     property bool soldOut: false
     property bool low: false
     property color tone: Theme.accent
     signal clicked()
 
     radius: Theme.radius
-    color: Theme.tint(tone, area.pressed ? 0.36 : area.containsMouse ? 0.26 : soldOut ? 0.07 : 0.16)
-    border.color: area.containsMouse ? tone : low && !soldOut ? Theme.warning : Theme.border
+    // Agotado: gris y sin efecto al pasar o pulsar.
+    color: soldOut ? Theme.surfaceAlt : Theme.tint(tone, area.pressed ? 0.36 : area.containsMouse ? 0.26 : 0.16)
+    border.color: soldOut ? Theme.border : area.containsMouse ? tone : low ? Theme.warning : Theme.border
     border.width: low && !soldOut ? 2 : 1
 
     Rectangle {
@@ -24,14 +26,13 @@ Rectangle {
         width: 5
         height: parent.height - 2 * Theme.sp2
         radius: 2
-        color: tile.tone
-        opacity: tile.soldOut ? 0.4 : 1.0
+        color: tile.soldOut ? Theme.borderStrong : tile.tone
     }
 
     Label {
         x: Theme.sp3
         y: Theme.sp1 + 2
-        width: parent.width - Theme.sp3 - Theme.sp2
+        width: parent.width - Theme.sp3 - Theme.sp2 - (tile.kindIcon !== "" ? 18 : 0)
         text: tile.name
         font.bold: true
         wrapMode: Text.Wrap
@@ -59,15 +60,27 @@ Rectangle {
         text: tile.soldOut ? qsTr("Agotado")
               : tile.portionsText === "" ? ""
               : tile.portionsText === "1" ? qsTr("1 queda") : qsTr("%1 quedan").arg(tile.portionsText)
-        color: tile.soldOut ? Theme.danger : tile.low ? Theme.warning : Theme.textMuted
+        color: tile.soldOut ? Theme.textMuted : tile.low ? Theme.warning : Theme.textMuted
         font.pixelSize: Theme.compact ? Theme.fontSmall - 1 : Theme.fontSmall
         font.bold: tile.soldOut || tile.low
+    }
+
+    AppIcon {
+        visible: tile.kindIcon !== ""
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: Theme.sp1 + 1
+        name: tile.kindIcon
+        size: 16
+        opacity: tile.soldOut ? 0.4 : 0.75
     }
 
     MouseArea {
         id: area
         anchors.fill: parent
-        hoverEnabled: true
+        enabled: !tile.soldOut
+        hoverEnabled: enabled
+        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: tile.clicked()
     }
 }

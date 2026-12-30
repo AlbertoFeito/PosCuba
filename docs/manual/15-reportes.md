@@ -32,8 +32,8 @@ La **ganancia** usa el costo que tenía cada producto **en el momento de la vent
 
 Debajo del resumen:
 
-- **Mercado** y **Cafetería**: lo vendido y la ganancia de cada uno, ya restados descuentos y devoluciones. Las dos sumadas dan el total. El descuento de una venta se reparte según el importe de cada línea.
-- **Control de insumos**: cuánto salió para la cocina (a costo, menos lo devuelto) frente al costo aproximado de lo vendido y botado en cafetería, y la diferencia. Es **aproximado** (no hay recetas) y sirve para detectar descuidos. **No se resta otra vez** de la ganancia: el costo de la comida ya está en lo vendido.
+- **Mercado** y **Cafetería**: lo vendido y la ganancia de cada uno según el área del producto vendido (un refresco frío es Cafetería), ya restados descuentos y devoluciones. Las dos sumadas dan el total. El descuento de una venta se reparte según el importe de cada línea.
+- **Control de insumos**: cuánto salió para la cocina (a costo, menos lo devuelto) frente al costo aproximado de lo elaborado que se vendió o se botó (lo cerrado no cuenta), y la diferencia. Es **aproximado** (no hay recetas) y sirve para detectar descuidos. **No se resta otra vez** de la ganancia: el costo de la comida ya está en lo vendido.
 
 En *Más vendidos* se puede elegir **Todo**, **Mercado** o **Cafetería**.
 

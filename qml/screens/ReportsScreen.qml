@@ -41,10 +41,10 @@ Item {
     // Las tarjetas se crean una sola vez y solo cambian sus textos: si este array fuera el modelo del Repeater,
     // se recrearian con cada dato nuevo y el layout podria dejarlas todas apiladas en x = 0.
     readonly property var cards: [
-        { "tone": Theme.section("venta"), "label": qsTr("Ventas"), "value": String(root.s.salesCount || 0),
+        { "tone": Theme.areaColor("market"), "label": qsTr("Ventas"), "value": String(root.s.salesCount || 0),
           "hint": (root.s.salesCount || 0) > 0 ? qsTr("promedio %1").arg(root.s.averageText) : "",
           "tip": qsTr("Cantidad de ventas del período y el ticket promedio (lo que gasta cada cliente).") },
-        { "tone": Theme.section("venta"), "label": qsTr("Total vendido"), "value": root.s.totalText || "", "hint": [ root.s.discountText && root.s.discountText !== "0.00" ? qsTr("descuentos %1").arg(root.s.discountText) : "",
+        { "tone": Theme.areaColor("market"), "label": qsTr("Total vendido"), "value": root.s.totalText || "", "hint": [ root.s.discountText && root.s.discountText !== "0.00" ? qsTr("descuentos %1").arg(root.s.discountText) : "",
                                                                             (root.s.refundsCount || 0) > 0 ? qsTr("devoluciones %1").arg(root.s.refundsText) : "" ].filter(function(t) { return t !== "" }).join("\n"),
           "tip": qsTr("Suma de los totales cobrados, ya restados los descuentos y lo devuelto a clientes en el período.") },
         { "tone": Theme.success, "label": qsTr("Ganancia bruta"), "value": root.s.profitText || "", "hint": qsTr("margen %1 %").arg(root.s.marginPercent || 0),
@@ -194,7 +194,7 @@ Item {
                 model: 2
                 delegate: Rectangle {
                     readonly property bool cafe: index === 1
-                    readonly property color areaTone: Theme.section(cafe ? "elaboracion" : "venta")
+                    readonly property color areaTone: Theme.areaColor(cafe ? "cafe" : "market")
                     Layout.preferredWidth: Theme.compact ? 215 : 290
                     Layout.fillHeight: true
                     implicitHeight: areaColumn.implicitHeight + 10

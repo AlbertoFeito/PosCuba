@@ -8,7 +8,8 @@ Item {
     id: group
     property string text: ""
     property string section: "venta"
-    readonly property bool low: ApplicationWindow.window ? ApplicationWindow.window.height < 700 : false
+    property color tone: Theme.section(section)
+    property bool low: ApplicationWindow.window ? ApplicationWindow.window.height < 740 : false
 
     Layout.fillWidth: true
     implicitHeight: low ? 7 : 24
@@ -19,7 +20,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 3
         text: group.text
-        color: Theme.section(group.section)
+        color: group.tone
         font.pixelSize: Theme.fontSmall - 2
         font.bold: true
         font.letterSpacing: 1
@@ -30,6 +31,6 @@ Item {
         width: parent.width - 2 * Theme.sp3
         anchors.verticalCenter: parent.verticalCenter
         height: 1
-        color: Theme.tint(Theme.section(group.section), 0.55)
+        color: Theme.tint(group.tone, 0.55)
     }
 }

@@ -78,6 +78,7 @@ private:
     QVector<HelpSection> m_sections;   // lo que ve el usuario
     const Session *m_session = nullptr;
     QString m_role = QStringLiteral("admin");
+    QString m_shelf;
     bool m_showTips = true;
     QString m_pageTopic;
     QStringList m_dialogTopics;

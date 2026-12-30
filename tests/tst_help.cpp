@@ -134,6 +134,10 @@ private slots:
             ids.insert(s.id);
         QVERIFY(!ids.contains(QStringLiteral("pedidos")) && !ids.contains(QStringLiteral("elaboracion")));
         for (const HelpSection &s : store) {
+            QVERIFY2(!s.markdown.contains(QLatin1String("<!-- mercado -->")), qPrintable(s.id));
+            // Las dos ediciones dicen que sin existencias no se vende.
+            if (s.id == QLatin1String("venta"))
+                QVERIFY(s.markdown.contains(QStringLiteral("nada agotado")));
             for (const QString &l : HelpCatalog::links(s.markdown))
                 QVERIFY2(ids.contains(l), qPrintable(s.id + QStringLiteral(" -> ") + l));
             if (s.id != QLatin1String("ediciones") && s.id != QLatin1String("inicio"))
@@ -189,10 +193,31 @@ private slots:
         const auto intro = [](const QVector<HelpSection> &edition) {
             return HelpCatalog::plainText(HelpCatalog::forRole(edition, QStringLiteral("cashier")).first().markdown);
         };
-        QVERIFY(intro(m_sections).contains(QStringLiteral("ve además Pedidos y Elaboración")));
+        QVERIFY(intro(m_sections).contains(QStringLiteral("ve además Pedidos, Raciones e Insumos")));
         const QString store = intro(HelpCatalog::withoutMarket(m_sections));
         QVERIFY(store.contains(QStringLiteral("El cajero ve Venta, Caja y Clientes.")));
         QVERIFY(!store.contains(QStringLiteral("Pedidos")));
+    }
+
+    // Un cajero de solo Mercado no lee nada de pedidos ni de elaboracion.
+    void marketOnlyCashierSeesNoCafe()
+    {
+        const QVector<HelpSection> market = HelpCatalog::forRole(m_sections, QStringLiteral("cashier"),
+                                                                 QStringLiteral("market"));
+        QStringList visible;
+        for (const HelpSection &s : market)
+            visible << s.id;
+        QVERIFY(!visible.contains(QStringLiteral("pedidos")) && !visible.contains(QStringLiteral("elaboracion")));
+        for (const HelpSection &s : market) {
+            for (const QString &target : HelpCatalog::links(s.markdown))
+                QVERIFY2(visible.contains(target), qPrintable(s.id + QStringLiteral(" -> ") + target));
+            const QString text = HelpCatalog::plainText(s.markdown);
+            for (const char *w : {"Para aquí", "Ctrl+Shift+E", "Ctrl+Shift+I", "Ctrl+Shift+O", "Raciones"})
+                QVERIFY2(!text.contains(QString::fromUtf8(w)), qPrintable(s.id + QStringLiteral(": ") + QString::fromUtf8(w)));
+        }
+        // El de las dos areas si los ve.
+        const QVector<HelpSection> both = HelpCatalog::forRole(m_sections, QStringLiteral("cashier"));
+        QCOMPARE(both.size(), market.size() + 2);
     }
 
     // El manual de la Tienda no habla de lo que solo tiene Mercado (salvo el tema de ediciones).

@@ -101,6 +101,7 @@ Item {
         ScreenHeader {
             Layout.fillWidth: true
             section: "pedidos"
+            areaBound: true
             title: qsTr("Pedidos")
             subtitle: marketCtrl.pendingCount > 0 ? qsTr("%n por entregar", "", marketCtrl.pendingCount)
                                                   : qsTr("Lo que se cobró y falta por entregar")

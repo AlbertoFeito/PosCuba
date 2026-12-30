@@ -7,6 +7,10 @@
 - Pasar el catálogo a otra PC o a otro negocio.
 - Revisar o imprimir la lista de precios en Excel.
 
+<!-- mercado -->
+En **PosCuba Mercado** se exporta e importa solo el catálogo del área abierta, y lo nuevo entra en ella. Una fila cuyo código es de la otra área sale con error y no se importa.
+<!-- /mercado -->
+
 ## Exportar
 
 1. Pestaña **Exportar**.

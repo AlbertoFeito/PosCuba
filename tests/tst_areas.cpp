@@ -178,6 +178,13 @@ private slots:
         int twin = 0;
         QVERIFY2(ProductService(Database::connection()).createTwin(m_soda.id, QString(), 15000, 0, &twin, &error),
                  qPrintable(error));
+        {   // Con gemelo no cambia de tipo.
+            Product other;
+            QVERIFY(ProductRepository(Database::connection()).get(twin, &other));
+            other.kind = ProductKind::prepared();
+            QString typeError;
+            QVERIFY(!ProductService(Database::connection()).save(other, &typeError));
+        }
         m_cold = reload(twin);
         m_soda = reload(m_soda.id);
         m_rice = make(QStringLiteral("A1"), QStringLiteral("Arroz"), 20000, 10000, kMarket,

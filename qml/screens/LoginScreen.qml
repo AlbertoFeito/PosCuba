@@ -81,7 +81,7 @@ Rectangle {
         width: card.width + 2 * Theme.sp5
         height: card.height + 2 * Theme.sp3
         radius: Theme.radiusLarge
-        tone: Theme.section("venta")
+        tone: Theme.areaColor("market")
     }
 
     ColumnLayout {
@@ -124,7 +124,7 @@ Rectangle {
                 color: Theme.textMuted
             }
             AppTextField {
-                tone: Theme.section("venta")
+                tone: Theme.areaColor("market")
                 id: setupPin
                 Layout.fillWidth: true
                 font.pixelSize: 22
@@ -137,7 +137,7 @@ Rectangle {
                 HelpTip { text: qsTr("PIN del administrador: de 4 a 8 dígitos, solo números. Anótalo en un lugar seguro.") }
             }
             AppTextField {
-                tone: Theme.section("venta")
+                tone: Theme.areaColor("market")
                 id: setupConfirm
                 Layout.fillWidth: true
                 font.pixelSize: 22
@@ -149,7 +149,7 @@ Rectangle {
                 onAccepted: root.trySetup()
             }
             PrimaryButton {
-                tone: Theme.section("venta")
+                tone: Theme.areaColor("market")
                 iconName: "save"
                 Layout.fillWidth: true
                 implicitHeight: 48
@@ -229,7 +229,7 @@ Rectangle {
             }
 
             AppTextField {
-                tone: Theme.section("venta")
+                tone: Theme.areaColor("market")
                 id: pinField
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: 260
@@ -255,7 +255,7 @@ Rectangle {
                 Repeater {
                     model: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK"]
                     delegate: AppButton {
-                        tone: Theme.section("venta")
+                        tone: Theme.areaColor("market")
                         Layout.preferredWidth: 80
                         Layout.preferredHeight: 44
                         text: modelData
@@ -295,7 +295,7 @@ Rectangle {
     }
 
     AppButton {
-        tone: Theme.section("venta")
+        tone: Theme.areaColor("market")
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.margins: 12

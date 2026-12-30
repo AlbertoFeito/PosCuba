@@ -157,6 +157,7 @@ Item {
         ScreenHeader {
             Layout.fillWidth: true
             section: "compras"
+            areaBound: true
             title: qsTr("Compras")
             subtitle: purchaseCtrl.creditorsCount > 0
                       ? qsTr("Por pagar: %1 %2 · %3 proveedor(es)").arg(purchaseCtrl.payablesText)
@@ -210,6 +211,17 @@ Item {
                     Layout.fillHeight: true
                     Layout.preferredWidth: 62
                     spacing: 8
+
+                    // Mercado: por defecto solo las compras con algo del area abierta.
+                    AppCheckBox {
+                        visible: app.marketEdition === true
+                        tone: Theme.section("compras")
+                        text: qsTr("Ver las de las dos áreas")
+                        focusPolicy: Qt.NoFocus
+                        checked: purchaseCtrl.showAllAreas
+                        onToggled: purchaseCtrl.showAllAreas = checked
+                        HelpTip { text: qsTr("Sin marcar, salen las compras que tienen algo del área abierta.") }
+                    }
 
                     RowLayout {
                         Layout.fillWidth: true
@@ -402,9 +414,9 @@ Item {
                                         RowLayout {
                                             Layout.fillWidth: true
                                             Badge {
-                                                visible: app.marketEdition && modelData.supply === true
-                                                text: qsTr("Para elaborar")
-                                                tone: Theme.section("insumos")
+                                                visible: app.marketEdition
+                                                text: modelData.area === "supply" ? qsTr("Insumos") : Theme.areaName(modelData.area)
+                                                tone: modelData.area === "supply" ? Theme.section("insumos") : Theme.areaColor(modelData.area)
                                                 implicitHeight: 18
                                             }
                                             Label { text: modelData.name; Layout.fillWidth: true; elide: Text.ElideRight }

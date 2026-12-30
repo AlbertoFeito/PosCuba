@@ -84,7 +84,20 @@ QtObject {
         "respaldos": "backups", "estado": "status", "ayuda": "help", "insumos": "container"
     })
 
+    // PosCuba Mercado: las pantallas de un area toman su color (main.qml enlaza areas y area).
+    property bool areas: false
+    property string area: "market"
+    readonly property var areaKeys: ({ "venta": true, "pedidos": true, "productos": true,
+                                       "inventario": true, "compras": true })
+    function areaColor(a) {
+        var c = sectionColors[a === "cafe" ? "elaboracion" : "venta"]
+        return Qt.darker(c[dark ? 0 : 1], 1.0)
+    }
+    function areaName(a) { return a === "cafe" ? qsTr("Cafetería") : qsTr("Mercado") }
+
     function section(key) {
+        if (areas && areaKeys[key] === true)
+            return areaColor(area)
         var c = sectionColors[key]
         return c ? Qt.darker(c[dark ? 0 : 1], 1.0) : accent
     }

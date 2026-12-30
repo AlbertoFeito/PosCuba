@@ -28,11 +28,15 @@ No registres la misma mercancía de las dos formas: entraría dos veces al inven
 
 Al guardar, la mercancía entra al inventario y en el historial aparece como *Compra #N · proveedor*.
 
-## En PosCuba Mercado: para vender o para elaborar
+<!-- mercado -->
+## En PosCuba Mercado: a dónde va cada línea
 
-Junto al buscador de productos se elige el destino: **Para vender** busca en el mercado y **Para elaborar** busca en los [insumos](ayuda:elaboracion). Cada línea lleva su etiqueta de color y una compra puede tener de los dos: si 50 panes se reparten, anota 30 *para vender* y 20 *para elaborar*, en dos líneas.
+Junto al buscador se elige el destino: **Mercado**, **Cafetería** o **Insumos**, cada uno con su color; viene puesto el del área abierta. El buscador muestra lo de ese destino y cada línea lleva su etiqueta. Una compra puede mezclar: de 48 latas, 24 para el Mercado y 24 para la Cafetería, en dos líneas.
 
-Con *Para elaborar*, **Nuevo insumo** crea uno sin salir de la compra.
+Si buscas para la Cafetería algo que solo existe en el Mercado (o al revés), el resultado ofrece **Crear en Cafetería**: escribe el precio de venta y queda añadido. Con destino **Insumos**, **Nuevo insumo** crea uno sin salir de la compra.
+
+La lista muestra las compras que tienen algo del área abierta; marca **Ver las de las dos áreas** para verlas todas. Los proveedores y lo que se les debe son comunes.
+<!-- /mercado -->
 
 ## A deber, parcial o pagada
 

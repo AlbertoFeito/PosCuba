@@ -24,25 +24,40 @@ ApplicationWindow {
     readonly property int pagePurchases: 11
     readonly property int pageOrders: 12
     readonly property int pageKitchen: 13
-    // La edicion Mercado agrega Pedidos y Elaboracion.
+    readonly property int pageSupplies: 14
+    // La edicion Mercado tiene dos areas: Mercado y Cafeteria.
     readonly property bool market: app.marketEdition === true
+    readonly property bool cafe: market && areaCtrl.area === "cafe"
+    readonly property bool cafeAllowed: market && areaCtrl.allowedAreas.indexOf("cafe") >= 0
+    readonly property color areaColor: Theme.areaColor(cafe ? "cafe" : "market")
+    readonly property color neutral: Theme.section("estado")
     property int currentPage: app.dbReady ? pageSale : pageStatus
 
     readonly property bool working: app.dbReady && app.loggedIn
     readonly property bool admin: working && app.isAdmin
-    // Un cajero nunca ve paginas de administrador aunque currentPage apunte a una.
+    // Un cajero nunca ve paginas de administrador aunque currentPage apunte a una, y las
+    // paginas de la cafeteria solo se abren con esa area.
     readonly property int shownPage: !app.dbReady ? pageStatus
-                                     : (!app.isAdmin && currentPage !== pageSale && currentPage !== pageCash
-                                        && currentPage !== pageCustomers
-                                        && !(market && (currentPage === pageOrders || currentPage === pageKitchen)))
+                                     : (cafeOnly(currentPage) && !cafe)
+                                       || (!app.isAdmin && currentPage !== pageSale && currentPage !== pageCash
+                                           && currentPage !== pageCustomers && !cafeOnly(currentPage))
                                        ? pageSale : currentPage
+    // Paginas de un area (el resto son comunes y van en tono neutro).
+    readonly property bool areaPage: market && (shownPage === pageSale || shownPage === pageProducts
+                                                || shownPage === pageInventory || shownPage === pagePurchases
+                                                || cafeOnly(shownPage))
+
+    function cafeOnly(page) {
+        return page === pageOrders || page === pageKitchen || page === pageSupplies
+    }
 
     // Seccion del manual para lo que se ve ahora (F1). Los dialogos la cambian con help.enter/leave.
     readonly property string pageTopic: !app.dbReady ? "problemas"
                                         : !app.loggedIn ? (app.needsSetup ? "inicio" : "sesion")
                                         : [ "venta", "productos", "inventario", "caja", "reportes",
                                             settingsScreen.helpTopic, "usuarios", "respaldos", "problemas",
-                                            "clientes", "gastos", "compras", "pedidos", "elaboracion" ][shownPage]
+                                            "clientes", "gastos", "compras", "pedidos", "elaboracion",
+                                            "elaboracion" ][shownPage]
     onPageTopicChanged: help.pageTopic = pageTopic
 
     function openHelp(topic) {
@@ -54,6 +69,12 @@ ApplicationWindow {
     }
 
     function go(page) {
+        // Pedidos, Raciones e Insumos cambian a la cafeteria.
+        if (cafeOnly(page)) {
+            if (!cafeAllowed)
+                return
+            areaCtrl.area = "cafe"
+        }
         currentPage = page
     }
 
@@ -95,6 +116,13 @@ ApplicationWindow {
 
     Component.onCompleted: {
         help.pageTopic = pageTopic
+        Theme.areas = Qt.binding(function() { return window.market })
+        Theme.area = Qt.binding(function() { return areaCtrl.area })
+        // Si la pantalla abierta no existe en la otra area, va a Venta de esa area.
+        areaCtrl.areaChanged.connect(function() {
+            if (areaCtrl.area !== "cafe" && window.cafeOnly(window.currentPage))
+                window.currentPage = window.pageSale
+        })
         Theme.compact = Qt.binding(function() { return window.width < 1280 })
         Theme.dark = Qt.binding(function() { return app.darkTheme })
         // placeholderText solo existe en el palette de Qt 6; en Qt 5 Fusion lo deriva del color del texto.
@@ -123,8 +151,9 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+Shift+C"; enabled: window.working; onActivated: window.go(window.pageCustomers) }
     Shortcut { sequence: "Ctrl+Shift+G"; enabled: window.admin; onActivated: window.go(window.pageExpenses) }
     Shortcut { sequence: "Ctrl+Shift+P"; enabled: window.admin; onActivated: window.go(window.pagePurchases) }
-    Shortcut { sequence: "Ctrl+Shift+O"; enabled: window.working && window.market; onActivated: window.go(window.pageOrders) }
-    Shortcut { sequence: "Ctrl+Shift+E"; enabled: window.working && window.market; onActivated: window.go(window.pageKitchen) }
+    Shortcut { sequence: "Ctrl+Shift+O"; enabled: window.working && window.cafeAllowed; onActivated: window.go(window.pageOrders) }
+    Shortcut { sequence: "Ctrl+Shift+E"; enabled: window.working && window.cafeAllowed; onActivated: window.go(window.pageKitchen) }
+    Shortcut { sequence: "Ctrl+Shift+I"; enabled: window.working && window.cafeAllowed; onActivated: window.go(window.pageSupplies) }
     Shortcut { sequence: "Ctrl+L"; enabled: window.working; onActivated: window.logout() }
 
     RowLayout {
@@ -135,13 +164,26 @@ ApplicationWindow {
             id: sidebar
             Layout.fillHeight: true
             Layout.preferredWidth: Theme.compact ? 176 : 222
-            color: Theme.sidebar
+            // Matiz muy suave del area abierta.
+            color: window.market && window.working ? Theme.mix(Theme.sidebar, window.areaColor, Theme.dark ? 0.07 : 0.09)
+                                                   : Theme.sidebar
 
-            // Ventanas bajas: titulos de grupo y filas mas apretados para que quepan las 14 entradas.
-            readonly property bool low: window.height < 700
+            // Ventanas bajas: titulos de grupo y filas mas apretados para que quepan las 15 entradas.
+            readonly property bool low: window.height < (window.market ? 740 : 700)
             // Alto de cada entrada segun el sitio que queda (las pantallas de 768 px pierden la barra de tareas).
-            readonly property int itemHeight: Math.max(30, Math.min(low ? 34 : 38, Math.floor(
-                (navFlick.height - 4 * (low ? 7 : 24)) / (window.market ? 14 : 12))))
+            readonly property int entries: window.market && window.cafe ? 15 : 12
+            readonly property int groups: !window.market ? 4 : low ? 2 : 3
+            readonly property int itemHeight: Math.max(29, Math.min(low ? (window.market ? 36 : 34) : 38, Math.floor(
+                (navFlick.height - groups * (low ? 7 : 24)) / entries)))
+
+            // Franja del area.
+            Rectangle {
+                width: 5
+                height: parent.height
+                color: window.areaColor
+                visible: window.market && window.working
+                z: 2
+            }
 
             ColumnLayout {
                 anchors.fill: parent
@@ -149,14 +191,14 @@ ApplicationWindow {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: sidebar.low ? 40 : 55
+                    Layout.preferredHeight: sidebar.low ? (window.market ? 34 : 40) : 55
                     Layout.leftMargin: Theme.sp3
                     Layout.rightMargin: Theme.sp2
                     spacing: Theme.sp2
                     Image {
                         source: window.market ? "qrc:/icons/poscuba-mercado.png" : "qrc:/icons/poscuba.png"
-                        Layout.preferredWidth: 30
-                        Layout.preferredHeight: 30
+                        Layout.preferredWidth: sidebar.low && window.market ? 26 : 30
+                        Layout.preferredHeight: sidebar.low && window.market ? 26 : 30
                         smooth: true
                         mipmap: true
                     }
@@ -170,6 +212,15 @@ ApplicationWindow {
                     }
                 }
 
+                AreaSelector {
+                    visible: window.market && window.working
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Theme.sp2 + 2
+                    Layout.rightMargin: Theme.sp2 - 2
+                    Layout.bottomMargin: sidebar.low ? 4 : 0
+                    low: sidebar.low
+                }
+
                 Flickable {
                     id: navFlick
                     Layout.fillWidth: true
@@ -181,16 +232,23 @@ ApplicationWindow {
 
                     ColumnLayout {
                         id: nav
-                        width: navFlick.width
+                        x: window.market ? 5 : 0
+                        width: navFlick.width - x
                         spacing: 0
 
-                        NavGroup { text: qsTr("VENDER"); section: "venta"; visible: window.working }
+                        NavGroup {
+                            low: sidebar.low
+                            text: !window.market ? qsTr("VENDER") : window.cafe ? qsTr("CAFETERÍA") : qsTr("MERCADO")
+                            tone: window.market ? window.areaColor : Theme.section("venta")
+                            visible: window.working && (!window.market || !sidebar.low)
+                        }
 
                         SidebarButton {
                             Layout.fillWidth: true
                             implicitHeight: sidebar.itemHeight
                             visible: window.working
                             section: "venta"
+                            tone: window.market ? window.areaColor : Theme.section(section)
                             text: qsTr("Venta")
                             tip: qsTr("Cobrar a los clientes: buscar productos, armar el carrito, aplicar descuentos y cobrar en efectivo, transferencia o mixto.")
                             shortcutText: "Ctrl+1"
@@ -201,12 +259,13 @@ ApplicationWindow {
                         SidebarButton {
                             Layout.fillWidth: true
                             implicitHeight: sidebar.itemHeight
-                            visible: window.working && window.market
+                            visible: window.working && window.cafe
                             section: "pedidos"
+                            tone: window.market ? window.areaColor : Theme.section(section)
                             text: qsTr("Pedidos")
                             tip: qsTr("Pedidos por entregar y entregados hoy. El número es cuántos esperan.")
                             shortcutText: "Ctrl+Shift+O"
-                            badge: typeof marketCtrl !== "undefined" && marketCtrl.pendingCount > 0 ? String(marketCtrl.pendingCount) : ""
+                            badge: marketCtrl.pendingCount > 0 ? String(marketCtrl.pendingCount) : ""
                             selected: window.shownPage === window.pageOrders
                             onClicked: window.go(window.pageOrders)
                         }
@@ -214,13 +273,12 @@ ApplicationWindow {
                         SidebarButton {
                             Layout.fillWidth: true
                             implicitHeight: sidebar.itemHeight
-                            visible: window.working && window.market
+                            visible: window.working && window.cafe
                             section: "elaboracion"
-                            text: qsTr("Elaboración")
-                            tip: qsTr("Raciones preparadas e insumos de la cocina. El número es cuántos insumos quedan en poco.")
+                            tone: window.market ? window.areaColor : Theme.section(section)
+                            text: qsTr("Raciones")
+                            tip: qsTr("Comida preparada: sumar raciones y anotar mermas.")
                             shortcutText: "Ctrl+Shift+E"
-                            badge: supplyCtrl.lowCount > 0 ? String(supplyCtrl.lowCount) : ""
-                            badgeTone: Theme.warning
                             selected: window.shownPage === window.pageKitchen
                             onClicked: window.go(window.pageKitchen)
                         }
@@ -228,38 +286,27 @@ ApplicationWindow {
                         SidebarButton {
                             Layout.fillWidth: true
                             implicitHeight: sidebar.itemHeight
-                            visible: window.working
-                            section: "caja"
-                            text: qsTr("Caja")
-                            tip: qsTr("Abrir y cerrar la caja (arqueo), registrar ingresos y retiros de efectivo y ver los cierres anteriores.")
-                            shortcutText: "Ctrl+4"
-                            badge: cashCtrl.isOpen ? qsTr("abierta") : qsTr("cerrada")
-                            badgeTone: cashCtrl.isOpen ? Theme.success : Theme.danger
-                            selected: window.shownPage === window.pageCash
-                            onClicked: window.go(window.pageCash)
+                            visible: window.working && window.cafe
+                            section: "insumos"
+                            tone: window.market ? window.areaColor : Theme.section(section)
+                            text: qsTr("Insumos")
+                            tip: qsTr("Lo que se usa para elaborar. El número es cuántos insumos quedan en poco.")
+                            shortcutText: "Ctrl+Shift+I"
+                            badge: supplyCtrl.lowCount > 0 ? String(supplyCtrl.lowCount) : ""
+                            badgeTone: Theme.warning
+                            selected: window.shownPage === window.pageSupplies
+                            onClicked: window.go(window.pageSupplies)
                         }
 
-                        SidebarButton {
-                            Layout.fillWidth: true
-                            implicitHeight: sidebar.itemHeight
-                            visible: window.working
-                            section: "clientes"
-                            text: qsTr("Clientes")
-                            tip: qsTr("Clientes que compran a crédito (fiado): cuánto debe cada uno, su historial y los abonos. El número es cuántos deben.")
-                            shortcutText: "Ctrl+Shift+C"
-                            badge: customerCtrl.debtorsCount > 0 ? String(customerCtrl.debtorsCount) : ""
-                            selected: window.shownPage === window.pageCustomers
-                            onClicked: window.go(window.pageCustomers)
-                        }
-
-                        NavGroup { text: qsTr("MERCANCÍA"); section: "productos"; visible: window.admin }
+                        NavGroup { low: sidebar.low; text: qsTr("MERCANCÍA"); section: "productos"; visible: window.admin && !window.market }
 
                         SidebarButton {
                             Layout.fillWidth: true
                             implicitHeight: sidebar.itemHeight
                             visible: window.admin
                             section: "productos"
-                            text: qsTr("Productos")
+                            tone: window.market ? window.areaColor : Theme.section(section)
+                            text: window.cafe ? qsTr("Menú") : qsTr("Productos")
                             tip: qsTr("Catálogo: crear y editar productos, precios, costos, códigos, categorías y stock mínimo.")
                             shortcutText: "Ctrl+2"
                             selected: window.shownPage === window.pageProducts
@@ -271,6 +318,7 @@ ApplicationWindow {
                             implicitHeight: sidebar.itemHeight
                             visible: window.admin
                             section: "inventario"
+                            tone: window.market ? window.areaColor : Theme.section(section)
                             text: qsTr("Inventario")
                             tip: qsTr("Entradas de mercancía, ajustes de stock y el historial de movimientos de cada producto. El número es cuántos tienen stock bajo.")
                             shortcutText: "Ctrl+3"
@@ -285,6 +333,7 @@ ApplicationWindow {
                             implicitHeight: sidebar.itemHeight
                             visible: window.admin
                             section: "compras"
+                            tone: window.market ? window.areaColor : Theme.section(section)
                             text: qsTr("Compras")
                             tip: qsTr("Compras a proveedores y lo que se les debe. El número es a cuántos proveedores se les debe.")
                             shortcutText: "Ctrl+Shift+P"
@@ -293,13 +342,48 @@ ApplicationWindow {
                             onClicked: window.go(window.pagePurchases)
                         }
 
-                        NavGroup { text: qsTr("NEGOCIO"); section: "gastos"; visible: window.admin }
+                        NavGroup {
+                            low: sidebar.low
+                            text: qsTr("NEGOCIO")
+                            tone: window.market ? window.neutral : Theme.section("gastos")
+                            visible: window.market ? window.working : window.admin
+                        }
+
+                        SidebarButton {
+                            Layout.fillWidth: true
+                            implicitHeight: sidebar.itemHeight
+                            visible: window.working
+                            section: "caja"
+                            tone: window.market ? window.neutral : Theme.section(section)
+                            text: qsTr("Caja")
+                            tip: qsTr("Abrir y cerrar la caja (arqueo), registrar ingresos y retiros de efectivo y ver los cierres anteriores.")
+                            shortcutText: "Ctrl+4"
+                            badge: cashCtrl.isOpen ? qsTr("abierta") : qsTr("cerrada")
+                            badgeTone: cashCtrl.isOpen ? Theme.success : Theme.danger
+                            selected: window.shownPage === window.pageCash
+                            onClicked: window.go(window.pageCash)
+                        }
+
+                        SidebarButton {
+                            Layout.fillWidth: true
+                            implicitHeight: sidebar.itemHeight
+                            visible: window.working
+                            section: "clientes"
+                            tone: window.market ? window.neutral : Theme.section(section)
+                            text: qsTr("Clientes")
+                            tip: qsTr("Clientes que compran a crédito (fiado): cuánto debe cada uno, su historial y los abonos. El número es cuántos deben.")
+                            shortcutText: "Ctrl+Shift+C"
+                            badge: customerCtrl.debtorsCount > 0 ? String(customerCtrl.debtorsCount) : ""
+                            selected: window.shownPage === window.pageCustomers
+                            onClicked: window.go(window.pageCustomers)
+                        }
 
                         SidebarButton {
                             Layout.fillWidth: true
                             implicitHeight: sidebar.itemHeight
                             visible: window.admin
                             section: "gastos"
+                            tone: window.market ? window.neutral : Theme.section(section)
                             text: qsTr("Gastos")
                             tip: qsTr("Gastos del negocio (alquiler, electricidad, salarios…), gastos fijos mensuales y ganancia neta.")
                             shortcutText: "Ctrl+Shift+G"
@@ -312,6 +396,7 @@ ApplicationWindow {
                             implicitHeight: sidebar.itemHeight
                             visible: window.admin
                             section: "reportes"
+                            tone: window.market ? window.neutral : Theme.section(section)
                             text: qsTr("Reportes")
                             tip: qsTr("Ventas por día, semana o mes, productos más vendidos, ganancia y exportación a Excel (CSV).")
                             shortcutText: "Ctrl+5"
@@ -319,7 +404,7 @@ ApplicationWindow {
                             onClicked: window.go(window.pageReports)
                         }
 
-                        NavGroup { text: qsTr("SISTEMA"); section: "configuracion"; visible: window.admin || !app.dbReady }
+                        NavGroup { low: sidebar.low; text: qsTr("SISTEMA"); section: "configuracion"; visible: window.admin || !app.dbReady }
 
                         SidebarButton {
                             Layout.fillWidth: true
@@ -382,7 +467,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.leftMargin: Theme.sp3
                     Layout.rightMargin: Theme.sp2
-                    Layout.topMargin: sidebar.low ? 2 : Theme.sp2
+                    Layout.topMargin: sidebar.low ? (window.market ? 1 : 2) : Theme.sp2
                     spacing: Theme.sp2
                     Rectangle {
                         Layout.preferredWidth: 30
@@ -409,7 +494,7 @@ ApplicationWindow {
                 }
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.margins: sidebar.low ? 3 : Theme.sp2
+                    Layout.margins: sidebar.low ? (window.market ? 1 : 3) : Theme.sp2
                     spacing: Theme.sp1
                     AppButton {
                         Layout.fillWidth: true
@@ -480,6 +565,17 @@ ApplicationWindow {
             PurchasesScreen { }
             OrdersScreen { }
             KitchenScreen { }
+            SuppliesScreen { }
+        }
+
+        // Borde superior de la pagina con el color del area (neutro en las comunes).
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: 5
+            visible: window.market && window.working
+            color: window.areaPage ? window.areaColor : Theme.borderStrong
         }
         }
     }

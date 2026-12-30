@@ -60,7 +60,7 @@ AppDialog {
     readonly property bool planReady: plan.ok === true && checkedPath === pathField.text
     readonly property int importable: planReady ? plan.newCount + plan.updateCount : 0
 
-    title: qsTr("Importar y exportar productos")
+    title: app.marketEdition ? qsTr("%1 · %2").arg(qsTr("Importar y exportar productos")).arg(Theme.areaName(Theme.area)) : qsTr("Importar y exportar productos")
     modal: true
     parent: Overlay.overlay
     anchors.centerIn: parent

@@ -14,9 +14,9 @@ Item {
     // Las tarjetas se crean una sola vez y solo cambian sus textos: si este array fuera el modelo del Repeater,
     // se recrearian con cada dato nuevo y el layout podria dejarlas todas apiladas en x = 0.
     readonly property var cards: [
-        { "tone": Theme.section("venta"), "label": qsTr("Ventas"), "value": String(root.s.salesCount || 0),
+        { "tone": Theme.areaColor("market"), "label": qsTr("Ventas"), "value": String(root.s.salesCount || 0),
           "tip": qsTr("Cantidad de ventas desde que se abrió la caja.") },
-        { "tone": Theme.section("venta"), "label": qsTr("Total vendido"), "value": root.s.salesTotalText || "",
+        { "tone": Theme.areaColor("market"), "label": qsTr("Total vendido"), "value": root.s.salesTotalText || "",
           "tip": qsTr("Suma de las ventas en la moneda base, con los descuentos ya restados.") },
         { "tone": Theme.section("productos"), "label": qsTr("Transferencias"), "value": root.s.transferText || "",
           "tip": qsTr("Cobrado por transferencia. No está en la gaveta.") },
@@ -26,7 +26,7 @@ Item {
           "tip": qsTr("Dinero agregado a la gaveta con el botón Ingreso.") },
         { "tone": Theme.section("gastos"), "label": qsTr("Retiros"), "value": root.s.movementsOutText || "",
           "tip": qsTr("Dinero sacado de la gaveta con el botón Retiro.") },
-        { "tone": Theme.section("pedidos"), "label": qsTr("Devoluciones"),
+        { "tone": Theme.section(Theme.areas ? "gastos" : "pedidos"), "label": qsTr("Devoluciones"),
           "value": (root.s.refundsCount || 0) > 0 ? root.s.refundsText + "  (" + root.s.refundsCount + ")" : "0.00",
           "tip": qsTr("Dinero devuelto a clientes en esta caja (efectivo y transferencia). Ya está restado del total vendido y del efectivo esperado.") },
         { "tone": Theme.section("clientes"), "label": qsTr("A crédito (fiado)"), "value": root.s.creditSalesText || "0.00",

@@ -331,6 +331,21 @@ private slots:
         QCOMPARE(after.suppliesUsed, qint64(12000));   // 6 x 20.00
     }
 
+    void inactiveSuppliesOnlyForAdmin()
+    {
+        SupplyController admin(Database::connection(), &m_admin);
+        QVERIFY(admin.inactiveSupplies().isEmpty());
+        ProductController products(Database::connection(), &m_admin);
+        products.setMarketEdition(true);
+        QVERIFY(ok(products.setActive(m_flour.id, false)));
+        const QVariantList off = admin.inactiveSupplies();
+        QCOMPARE(off.size(), 1);
+        QCOMPARE(off.first().toMap().value(QStringLiteral("id")).toInt(), m_flour.id);
+        QVERIFY(SupplyController(Database::connection(), &m_cashier).inactiveSupplies().isEmpty());
+        QVERIFY(ok(products.setActive(m_flour.id, true)));
+        QVERIFY(admin.inactiveSupplies().isEmpty());
+    }
+
     void cashierSeesQuantitiesNotCosts()
     {
         stock(m_flour.id, 10000);

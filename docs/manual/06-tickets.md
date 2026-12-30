@@ -7,6 +7,10 @@ El administrador elige si sale en PDF o por impresora.
 Se elige en [Configuración](ayuda:configuracion) → *Salida del ticket*.
 <!-- /admin -->
 
+<!-- mercado -->
+En una venta con algo de la cafetería el ticket separa **MERCADO** y **CAFETERÍA**, con el subtotal de cada uno y un solo total. Las ventas solo del mercado salen como siempre.
+<!-- /mercado -->
+
 ## PDF diario (sin impresora)
 
 Es la opción por defecto. Todos los tickets de un día van a **un solo PDF**:

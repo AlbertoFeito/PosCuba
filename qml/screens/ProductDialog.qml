@@ -21,6 +21,18 @@ AppDialog {
     property string kind: "closed"
     property bool inMenu: false
     readonly property bool prepared: kind === "prepared"
+    // Area del producto (la abierta al crear) y el mismo producto en la otra.
+    property string area: "market"
+    property var twin: ({})
+    readonly property string otherArea: area === "cafe" ? "market" : "cafe"
+    readonly property bool hasTwin: twin.id !== undefined
+
+    function goTwin() {
+        var id = twin.id
+        close()
+        areaCtrl.area = otherArea
+        openEdit(id)
+    }
 
     function setKind(k) {
         if (kind === k)
@@ -38,6 +50,8 @@ AppDialog {
         kind = newKind === "prepared" ? "prepared" : "closed"
         inMenu = kind === "prepared"
         editingId = 0
+        area = market ? areaCtrl.area : "market"
+        twin = ({})
         currentStock = ""
         codeField.text = productCtrl.nextCode()
         barcodeField.text = ""
@@ -56,6 +70,8 @@ AppDialog {
         if (!p.id)
             return
         editingId = p.id
+        area = p.area
+        twin = p.twin
         kind = p.kind
         inMenu = p.inMenu
         currentStock = p.stock + " " + p.unit
@@ -94,8 +110,11 @@ AppDialog {
         }
     }
 
-    title: editingId ? qsTr("Editar producto")
-                     : prepared ? qsTr("Nuevo producto de elaboración") : qsTr("Nuevo producto")
+    title: {
+        var t = editingId ? qsTr("Editar producto")
+                          : prepared ? qsTr("Nuevo producto de elaboración") : qsTr("Nuevo producto")
+        return market ? qsTr("%1 · %2").arg(t).arg(Theme.areaName(area)) : t
+    }
     modal: true
     parent: Overlay.overlay
     anchors.centerIn: parent
@@ -105,8 +124,13 @@ AppDialog {
 
     Shortcut {
         sequence: "Ctrl+S"
-        enabled: dlg.visible && !categoryDialog.visible
+        enabled: dlg.visible && !categoryDialog.visible && !twinDialog.visible
         onActivated: dlg.trySave()
+    }
+
+    TwinDialog {
+        id: twinDialog
+        onCreated: dlg.twin = productCtrl.get(dlg.editingId).twin
     }
 
     CategoryDialog {
@@ -124,9 +148,10 @@ AppDialog {
             columnSpacing: Theme.spacing
             rowSpacing: Theme.compact ? 6 : 10
 
-            Label { text: qsTr("Tipo"); visible: dlg.market }
+            // En el Mercado todo es cerrado: el tipo solo se elige en la Cafeteria.
+            Label { text: qsTr("Tipo"); visible: dlg.market && dlg.area === "cafe" }
             RowLayout {
-                visible: dlg.market
+                visible: dlg.market && dlg.area === "cafe"
                 Layout.fillWidth: true
                 spacing: Theme.sp2
                 AppButton {
@@ -278,6 +303,36 @@ AppDialog {
             }
         }
 
+        // El mismo producto en la otra area: precio y existencia propios.
+        RowLayout {
+            visible: dlg.market && dlg.editingId > 0 && !dlg.prepared
+            Layout.fillWidth: true
+            spacing: Theme.sp2
+            Rectangle {
+                width: 6
+                Layout.preferredHeight: 34
+                color: Theme.areaColor(dlg.otherArea)
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: dlg.hasTwin ? qsTr("También en %1: %2 %3, %4").arg(Theme.areaName(dlg.otherArea))
+                                    .arg(dlg.twin.stockText).arg(dlg.twin.unit).arg(dlg.twin.priceText)
+                                  : qsTr("No está en %1.").arg(Theme.areaName(dlg.otherArea))
+            }
+            AppButton {
+                tone: Theme.areaColor(dlg.otherArea)
+                text: dlg.hasTwin ? qsTr("Ir a %1").arg(Theme.areaName(dlg.otherArea))
+                                  : qsTr("Crear en %1").arg(Theme.areaName(dlg.otherArea))
+                onClicked: dlg.hasTwin ? dlg.goTwin()
+                                       : twinDialog.openFor(dlg.editingId, nameField.text, dlg.otherArea)
+                HelpTip {
+                    text: dlg.hasTwin ? qsTr("Abre su ficha en la otra área. Guarda antes lo que hayas cambiado aquí.")
+                                      : qsTr("Crea el mismo producto en la otra área, con su precio, sin existencia y con el mismo código de barras.")
+                }
+            }
+        }
+
         Label {
             id: marginLabel
             Layout.fillWidth: true
@@ -304,7 +359,7 @@ AppDialog {
         RowLayout {
             Layout.fillWidth: true
             Label {
-                text: dlg.prepared ? qsTr("Las raciones se suman en Elaboración.") : qsTr("El stock se modifica en Inventario.")
+                text: dlg.prepared ? qsTr("Las raciones se suman en Raciones.") : qsTr("El stock se modifica en Inventario.")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall
                 Layout.fillWidth: true

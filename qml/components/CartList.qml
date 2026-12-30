@@ -71,6 +71,26 @@ Rectangle {
             ScrollBar.vertical: ScrollBar { }
             onCountChanged: if (count === 0) currentIndex = -1
 
+            // Mercado: un bloque por area (las lineas vienen ordenadas, primero Mercado).
+            section.property: root.compactRows ? "area" : ""
+            section.labelPositioning: ViewSection.InlineLabels | ViewSection.CurrentLabelAtStart
+            section.delegate: Rectangle {
+                width: list.width
+                height: 30
+                color: Theme.tint(Theme.areaColor(section), Theme.dark ? 0.28 : 0.20)
+                Rectangle { width: parent.width; height: 2; anchors.bottom: parent.bottom; color: Theme.areaColor(section) }
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Theme.sp3
+                    anchors.rightMargin: Theme.sp3
+                    Label { Layout.fillWidth: true; text: Theme.areaName(section); font.bold: true }
+                    Label {
+                        text: section === "cafe" ? saleCtrl.cafeSubtotalText : saleCtrl.marketSubtotalText
+                        font.bold: true
+                    }
+                }
+            }
+
             delegate: Rectangle {
                 id: line
                 readonly property string lineName: model.name
@@ -79,12 +99,12 @@ Rectangle {
                 height: root.compactRows ? 66 : 46
                 color: ListView.isCurrentItem ? Theme.selected("venta") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
 
-                // Franja coral: linea de cafeteria; verde: linea elegida del mercado.
+                // Franja del area de la linea (en la Tienda, la de la linea elegida).
                 Rectangle {
-                    width: model.prepared ? 6 : 4
-                    height: parent.height - (model.prepared ? 2 : 0)
-                    color: Theme.section(model.prepared ? "elaboracion" : "venta")
-                    visible: model.prepared || line.ListView.isCurrentItem
+                    width: line.ListView.isCurrentItem ? 6 : 4
+                    height: parent.height
+                    color: Theme.areaColor(model.area)
+                    visible: root.compactRows || line.ListView.isCurrentItem
                 }
 
                 MouseArea {
@@ -129,12 +149,6 @@ Rectangle {
                     RowLayout {
                         Layout.fillWidth: true
                         Label { Layout.fillWidth: true; text: model.name; elide: Text.ElideRight; font.pixelSize: Theme.fontSize + 1 }
-                        Badge {
-                            visible: model.prepared
-                            text: qsTr("Cafetería")
-                            tone: Theme.section("elaboracion")
-                            implicitHeight: 18
-                        }
                         Label { text: model.totalText; font.bold: true; font.pixelSize: Theme.fontSize + 1 }
                     }
                     RowLayout {
@@ -163,6 +177,7 @@ Rectangle {
                             leftPadding: 0
                             rightPadding: 0
                             iconName: "add"
+                            enabled: !model.atMax
                             focusPolicy: Qt.NoFocus
                             onClicked: { list.currentIndex = index; root.changeQty(index, 1); root.lineClicked() }
                         }

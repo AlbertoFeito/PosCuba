@@ -12,7 +12,7 @@ AppDialog {
     property var product: ({})       // saleProduct(); vacio = todavia hay que elegirlo
     property var choices: []
     property var results: []
-    property bool picking: false     // abierto con "Traer del mercado"
+    property bool picking: false     // abierto con "Traer del Mercado"
     property bool inEdited: false
     property string errorText: ""
     property string helpTopic: "inventario"
@@ -109,7 +109,7 @@ AppDialog {
 
     onAboutToShow: help.enter(helpTopic)
     onAboutToHide: help.leave(helpTopic)
-    title: picking ? qsTr("Traer del mercado") : qsTr("Pasar a elaboración")
+    title: picking ? qsTr("Traer del Mercado") : qsTr("Pasar a elaboración")
     modal: true
     parent: Overlay.overlay
     anchors.centerIn: parent

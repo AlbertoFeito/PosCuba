@@ -59,9 +59,25 @@ Después, en este orden:
 ## La pantalla
 
 - **Barra izquierda**: las pantallas del programa, cada una con su atajo de teclado. El cajero ve *Venta*, *Caja* y *Clientes*.
-En **PosCuba Mercado** el cajero ve además *Pedidos* y *Elaboración*.
 - **Abajo a la izquierda**: tu nombre y rol, *Cambiar mi PIN*, *Cerrar sesión*, *Ayuda* y el tema oscuro.
 - **Mensajes**: los avisos aparecen abajo unos segundos; en verde si todo salió bien, en rojo si hubo un problema.
+
+<!-- mercado -->
+## Las dos áreas: Mercado y Cafetería
+
+**PosCuba Mercado** se divide en dos áreas, cada una con su color. Arriba de la barra hay un selector: **Mercado** (verde) y **Cafetería** (coral); **Ctrl+M** cambia desde cualquier pantalla. Debajo salen solo las pantallas del área abierta, y el título de cada una dice en cuál estás («Venta · Mercado»). *Caja*, *Clientes* y lo del negocio son comunes y van en gris.
+
+- **Mercado**: *Venta*.
+<!-- cafe -->
+- **Cafetería**: *Venta*, *Pedidos*, *Raciones* e *Insumos*. El número sobre el botón **Cafetería** son los pedidos que esperan.
+- En la Cafetería el cajero ve además Pedidos, Raciones e Insumos.
+<!-- /cafe -->
+<!-- admin -->
+El administrador tiene además *Productos* (en la Cafetería se llama *Menú*), *Inventario* y *Compras* en cada área.
+<!-- /admin -->
+
+Un cajero puede atender las dos áreas o una sola. Con una sola no hay selector: arriba queda fijo el nombre de su área.
+<!-- /mercado -->
 
 ## Ayuda dentro del programa
 

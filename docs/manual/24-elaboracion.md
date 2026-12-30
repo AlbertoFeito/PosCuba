@@ -1,18 +1,18 @@
-# Elaboración, raciones e insumos
+# Elaboración: raciones e insumos
 
 Solo en **PosCuba Mercado**. Un producto **de elaboración** es el que se prepara en el negocio: pizza, pan con jamón, batido. No lleva recetas: se cuentan las **raciones** listas para vender.
 
-La pantalla tiene dos pestañas: **Raciones** (la comida lista) e **Insumos** (lo que se usa para prepararla).
+En el área **Cafetería** hay dos pantallas: **Raciones** (la comida lista, Ctrl+Shift+E) e **Insumos** (lo que se usa para prepararla, Ctrl+Shift+I).
 
 <!-- admin -->
 ## Crear el producto
 
-Solo el administrador: **Nuevo producto de elaboración** (Ctrl+N), o en [Productos](ayuda:productos) con el tipo *De elaboración*. Se pone el nombre, el precio, el **costo aproximado por ración** (para calcular la ganancia) y **Avisar cuando queden**.
+Solo el administrador: **Nuevo producto de elaboración** (Ctrl+N) en Raciones, o **Nuevo elaborado** en [Menú](ayuda:productos). Se pone el nombre, el precio, el **costo aproximado por ración** (para calcular la ganancia) y **Avisar cuando queden**.
 <!-- /admin -->
 
 ## Sumar raciones
 
-En **Elaboración** (Ctrl+Shift+E):
+En **Raciones** (Ctrl+Shift+E):
 
 1. Elige el producto en la lista.
 2. Toca **+5**, **+10** o **+20** (se van sumando) o escribe la cantidad.
@@ -21,7 +21,7 @@ En **Elaboración** (Ctrl+Shift+E):
 
 Lo pueden hacer el administrador y el cajero; queda el nombre de quien lo hizo.
 
-Al vender, las raciones bajan solas. Si no alcanzan, el programa avisa y se puede seguir. En el menú de [Venta](ayuda:venta) se ve cuántas quedan, o *Agotado*.
+Al vender, las raciones bajan solas. **Sin raciones no se vende**: hay que sumarlas antes. En el menú de [Venta](ayuda:venta) se ve cuántas quedan, o *Agotado*.
 
 ## La tabla
 
@@ -44,7 +44,7 @@ No hay recetas: nada descuenta insumos solo. **Se anota cada vez** que sale algo
 
 ## Sacar para la cocina
 
-En la pestaña **Insumos**:
+En la pantalla **Insumos**:
 
 1. Elige el insumo. A la derecha se ve cuánto queda.
 2. En **Sale para la cocina**, escribe la cantidad o toca **+1**, **+5**, **+10**.
@@ -57,24 +57,25 @@ No se puede sacar más de lo que hay. Queda anotado quién lo sacó y a qué hor
 
 Escribe la cantidad y pulsa **Devolver**. No puede ser más de lo sacado hoy.
 
-## Traer del mercado
+## Traer del Mercado
 
-Cuando falta un insumo y hay en el mercado: **Traer del mercado**, busca el producto, escribe cuánto sale y en qué insumo entra. Si el insumo todavía no existe, pide al administrador que lo cree. Si el insumo usa otra unidad, cambia la **cantidad que entra** (por ejemplo, sale 1 paquete y entran 5 lb). Antes de confirmar se lee la frase completa. El programa recuerda el insumo para la próxima vez.
+Para quien atiende las dos áreas. Cuando falta un insumo y hay en el mercado: **Traer del Mercado**, busca el producto, escribe cuánto sale y en qué insumo entra. Si el insumo todavía no existe, pide al administrador que lo cree. Si el insumo usa otra unidad, cambia la **cantidad que entra** (por ejemplo, sale 1 paquete y entran 5 lb). Antes de confirmar se lee la frase completa. El programa recuerda el insumo para la próxima vez.
 
 ## Quedan pocos
 
-Los insumos en su mínimo se ven en amarillo (o rojo si no hay) y el número junto a **Elaboración**, en la barra izquierda, dice cuántos son.
+Los insumos en su mínimo se ven en amarillo (o rojo si no hay) y el número junto a **Insumos**, en la barra izquierda, dice cuántos son.
 
 <!-- admin -->
 ## Crear y abastecer insumos
 
 Solo el administrador:
 
-- **Nuevo insumo** (Ctrl+N en la pestaña Insumos, o en [Productos](ayuda:productos) → *Insumos*): nombre, código, unidad, costo y *Avisar cuando queden*.
-- Comprarlo en [Compras](ayuda:compras), con el destino **Para elaborar**.
+- **Nuevo insumo** (Ctrl+N en Insumos): nombre, código, unidad, costo y *Avisar cuando queden*.
+- **Editar** (F3 o doble clic) y **Desactivar**, debajo de la lista; **Desactivados…** los reactiva.
+- Comprarlo en [Compras](ayuda:compras), con el destino **Insumos**.
 - Corregir su existencia en [Inventario](ayuda:inventario) → *Insumos*.
 
-El cajero saca, devuelve y trae del mercado, pero no ve costos ni crea insumos.
+El cajero saca, devuelve y trae del Mercado, pero no ve costos ni crea insumos.
 
 En [Reportes](ayuda:reportes), el **control de insumos** compara lo que salió para la cocina con el costo de lo vendido y botado.
 <!-- /admin -->

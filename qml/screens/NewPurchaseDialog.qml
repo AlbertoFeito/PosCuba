@@ -90,8 +90,7 @@ AppDialog {
 
     function showProducts(text) {
         productQuery = text
-        productResults = text === "" ? [] : purchaseCtrl.searchProducts(text, destination)
-                .filter(function(p) { return p.createIn === "" })
+        productResults = text === "" ? [] : purchaseCtrl.searchProducts(text, market ? destination : "")
         productList.currentIndex = Math.max(0, codeMatch(text))
     }
 
@@ -135,7 +134,18 @@ AppDialog {
         return -1
     }
 
+    // Lo que solo existe en la otra area: se ofrece crearlo en el destino.
+    function offerTwin(p) {
+        productField.text = ""
+        productResults = []
+        twinDialog.openFor(p.id, p.name, p.createIn)
+    }
+
     function addProduct(p) {
+        if (p.createIn !== undefined && p.createIn !== "") {
+            offerTwin(p)
+            return
+        }
         errorText = ""
         productField.text = ""
         productResults = []
@@ -236,7 +246,7 @@ AppDialog {
     }
 
     readonly property bool shortcutsActive: visible && !supplierDialog.visible && !confirmDiscard.visible
-                                            && !supplyDialog.visible
+                                            && !supplyDialog.visible && !twinDialog.visible
 
     title: qsTr("Nueva compra")
     modal: true
@@ -383,7 +393,7 @@ AppDialog {
                 keepIcon: true
                 iconName: "sale"
                 text: qsTr("Mercado")
-                tone: Theme.section("venta")
+                tone: Theme.areaColor("market")
                 kind: dlg.destination === "market" ? "primary" : "secondary"
                 focusPolicy: Qt.NoFocus
                 onClicked: dlg.setDestination("market")
@@ -395,7 +405,7 @@ AppDialog {
                 keepIcon: true
                 iconName: "kitchen"
                 text: qsTr("Cafetería")
-                tone: Theme.section("elaboracion")
+                tone: Theme.areaColor("cafe")
                 kind: dlg.destination === "cafe" ? "primary" : "secondary"
                 focusPolicy: Qt.NoFocus
                 onClicked: dlg.setDestination("cafe")
@@ -456,8 +466,23 @@ AppDialog {
                             anchors.rightMargin: 12
                             Label { text: modelData.code; color: Theme.textMuted; Layout.preferredWidth: 90; elide: Text.ElideRight }
                             Label { text: modelData.name; Layout.fillWidth: true; elide: Text.ElideRight }
-                            Label { text: qsTr("stock %1 %2").arg(modelData.stockText).arg(modelData.unit); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
-                            Label { text: qsTr("costo %1").arg(modelData.costText); Layout.preferredWidth: 110; horizontalAlignment: Text.AlignRight }
+                            Label {
+                                visible: modelData.createIn === ""
+                                text: qsTr("stock %1 %2").arg(modelData.stockText).arg(modelData.unit)
+                                color: Theme.textMuted
+                                font.pixelSize: Theme.fontSmall
+                            }
+                            Label {
+                                visible: modelData.createIn === ""
+                                text: qsTr("costo %1").arg(modelData.costText)
+                                Layout.preferredWidth: 110
+                                horizontalAlignment: Text.AlignRight
+                            }
+                            Badge {
+                                visible: modelData.createIn !== ""
+                                text: qsTr("Crear en %1").arg(Theme.areaName(modelData.createIn))
+                                tone: Theme.areaColor(modelData.createIn)
+                            }
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -549,7 +574,7 @@ AppDialog {
                                         id: areaBadge
                                         visible: dlg.market
                                         text: model.supply ? qsTr("Insumos") : model.area === "cafe" ? qsTr("Cafetería") : qsTr("Mercado")
-                                        tone: Theme.section(model.supply ? "insumos" : model.area === "cafe" ? "elaboracion" : "venta")
+                                        tone: model.supply ? Theme.section("insumos") : Theme.areaColor(model.area)
                                         implicitHeight: 18
                                     }
                                     Label {
@@ -734,6 +759,13 @@ AppDialog {
             AppButton { tone: Theme.section("compras"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.requestClose() }
             PrimaryButton { tone: Theme.section("compras"); iconName: "save"; text: qsTr("Guardar compra (Ctrl+S)"); onClicked: dlg.save() }
         }
+    }
+
+    TwinDialog {
+        id: twinDialog
+        helpTopic: "compras"
+        onCreated: dlg.addProduct(createdProduct)
+        onClosed: dlg.focusProductSearch()
     }
 
     SupplyDialog {

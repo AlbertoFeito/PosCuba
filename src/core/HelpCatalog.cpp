@@ -75,8 +75,17 @@ QVector<HelpSection> HelpCatalog::withoutMarket(const QVector<HelpSection> &sect
             continue;
         QStringList kept;
         bool skipping = false;   // dentro de un apartado "## ... Mercado"
+        bool marked = false;     // dentro de <!-- mercado -->
         const QStringList lines = s.markdown.split(QLatin1Char('\n'));
         for (const QString &line : lines) {
+            const QString mark = line.trimmed();
+            if (mark == QLatin1String("<!-- mercado -->") || mark == QLatin1String("<!-- /mercado -->")) {
+                marked = !mark.contains(QLatin1Char('/'));
+                skipping = false;
+                continue;
+            }
+            if (marked)
+                continue;
             if (line.startsWith(QLatin1String("## ")))
                 skipping = line.contains(QLatin1String("Mercado"));
             if (line.startsWith(QLatin1String("<!--"))) {   // las marcas se conservan siempre
@@ -95,7 +104,8 @@ QVector<HelpSection> HelpCatalog::withoutMarket(const QVector<HelpSection> &sect
     return out;
 }
 
-QVector<HelpSection> HelpCatalog::forRole(const QVector<HelpSection> &sections, const QString &role)
+QVector<HelpSection> HelpCatalog::forRole(const QVector<HelpSection> &sections, const QString &role,
+                                          const QString &shelf)
 {
     static const QStringList adminOnly = {
         QStringLiteral("productos"), QStringLiteral("precios"), QStringLiteral("importar"),
@@ -110,7 +120,9 @@ QVector<HelpSection> HelpCatalog::forRole(const QVector<HelpSection> &sections, 
     QVector<HelpSection> out;
     QStringList visible;
     for (const HelpSection &s : sections) {
+        const bool cafeTopic = s.id == QLatin1String("pedidos") || s.id == QLatin1String("elaboracion");
         const bool show = admin || (session ? !adminOnly.contains(s.id)
+                                                  && !(cafeTopic && shelf == QLatin1String("market"))
                                             : s.id == QLatin1String("inicio") || s.id == QLatin1String("sesion"));
         if (show) {
             out.append(s);
@@ -118,7 +130,7 @@ QVector<HelpSection> HelpCatalog::forRole(const QVector<HelpSection> &sections, 
         }
     }
     for (HelpSection &s : out) {
-        const QString text = stripHidden(s.markdown, role);
+        const QString text = stripHidden(s.markdown, role, shelf);
         // Enlaces a temas que este usuario no ve: queda solo el texto.
         QString result;
         int last = 0;
@@ -135,13 +147,15 @@ QVector<HelpSection> HelpCatalog::forRole(const QVector<HelpSection> &sections, 
     return out;
 }
 
-QString HelpCatalog::stripHidden(const QString &markdown, const QString &role)
+QString HelpCatalog::stripHidden(const QString &markdown, const QString &role, const QString &shelf)
 {
     const bool admin = role == QLatin1String("admin");
     const bool session = admin || role == QLatin1String("cashier");
     QStringList kept;
     bool hideAdmin = false;
     bool hideSession = false;
+    bool hideCafe = false;
+    const bool noCafe = !admin && shelf == QLatin1String("market");
     const QStringList lines = markdown.split(QLatin1Char('\n'));
     for (QString line : lines) {
         const QString mark = line.trimmed();
@@ -153,11 +167,20 @@ QString HelpCatalog::stripHidden(const QString &markdown, const QString &role)
             hideSession = !session && !mark.contains(QLatin1Char('/'));
             continue;
         }
+        if (mark == QLatin1String("<!-- cafe -->") || mark == QLatin1String("<!-- /cafe -->")) {
+            hideCafe = noCafe && !mark.contains(QLatin1Char('/'));
+            continue;
+        }
+        if (mark == QLatin1String("<!-- mercado -->") || mark == QLatin1String("<!-- /mercado -->"))
+            continue;
         const int tag = line.indexOf(QLatin1String("<!-- solo-admin -->"));
-        if (hideAdmin || hideSession || (tag >= 0 && !admin))
+        const int cafeTag = line.indexOf(QLatin1String("<!-- cafe -->"));
+        if (hideAdmin || hideSession || hideCafe || (tag >= 0 && !admin) || (cafeTag >= 0 && noCafe))
             continue;
         if (tag >= 0)
             line = line.left(tag).trimmed();
+        else if (cafeTag >= 0)
+            line = line.left(cafeTag).trimmed();
         kept.append(line);
     }
     return kept.join(QLatin1Char('\n'));

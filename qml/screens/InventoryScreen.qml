@@ -9,6 +9,7 @@ Item {
 
     readonly property bool interactive: visible && !purchaseDialog.visible && !adjustDialog.visible
                                         && !priceHistoryDialog.visible && !moveDialog.visible
+                                        && !transferDialog.visible
     readonly property bool hasSelection: inventoryCtrl.selectedProduct.id !== undefined
     readonly property bool market: app.marketEdition === true
     readonly property bool supplies: inventoryCtrl.view === "supply"
@@ -19,6 +20,15 @@ Item {
         list.currentIndex = -1
         list.currentIndex = list.count > 0 ? 0 : -1
         root.syncSelection()
+    }
+
+    // Traslado a la otra area (solo cerrados de venta y con existencia).
+    readonly property bool canTransfer: market && !supplies && hasSelection && supplyCtrl.canTransfer
+                                        && inventoryCtrl.selectedProduct.stockMilli > 0
+
+    function openTransfer() {
+        if (canTransfer)
+            transferDialog.openFor(inventoryCtrl.selectedProduct.id, areaCtrl.area)
     }
 
     function openMove() {
@@ -99,6 +109,7 @@ Item {
             ScreenHeader {
                 Layout.fillWidth: true
                 section: "inventario"
+                areaBound: true
                 title: qsTr("Inventario")
                 subtitle: qsTr("Entradas, ajustes e historial")
                 HelpButton { topic: "inventario" }
@@ -114,7 +125,7 @@ Item {
                     keepIcon: true
                     iconName: "sale"
                     text: inventoryCtrl.lowStockCount > 0 ? qsTr("Para vender · %1 en poco").arg(inventoryCtrl.lowStockCount) : qsTr("Para vender")
-                    tone: Theme.section("venta")
+                    tone: Theme.areaColor("cafe")
                     kind: root.supplies ? "secondary" : "primary"
                     focusPolicy: Qt.NoFocus
                     onClicked: root.showArea("sale")
@@ -353,6 +364,18 @@ Item {
                         Layout.fillWidth: true
                         spacing: 8
                         AppButton {
+                            visible: root.market && !root.supplies && supplyCtrl.canTransfer
+                            tone: Theme.areaColor(root.cafeArea ? "market" : "cafe")
+                            iconName: root.cafeArea ? "sale" : "kitchen"
+                            keepIcon: true
+                            text: root.cafeArea ? qsTr("Pasar a Mercado") : qsTr("Pasar a Cafetería")
+                            enabled: root.canTransfer
+                            focusPolicy: Qt.NoFocus
+                            onClicked: root.openTransfer()
+                            HelpTip { text: root.cafeArea ? qsTr("Devuelve al Mercado lo que sobra en la Cafetería.")
+                                                          : qsTr("Baja del Mercado y entra al mismo producto de la Cafetería (la nevera).") }
+                        }
+                        AppButton {
                             visible: root.market && !root.cafeArea
                             tone: Theme.section("insumos")
                             iconName: "kitchen"
@@ -517,6 +540,15 @@ Item {
 
     MoveToSupplyDialog {
         id: moveDialog
+        onDone: {
+            root.restoreSelection(inventoryCtrl.selectedProductId)
+            root.notify(lastSummary, false)
+        }
+        onClosed: list.forceActiveFocus()
+    }
+
+    TransferDialog {
+        id: transferDialog
         onDone: {
             root.restoreSelection(inventoryCtrl.selectedProductId)
             root.notify(lastSummary, false)

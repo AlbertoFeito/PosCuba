@@ -9,15 +9,15 @@ Item {
 
     readonly property bool dialogOpen: paymentDialog.visible || quantityDialog.visible || discountDialog.visible
                                        || cancelDialog.visible || openCashDialog.visible || recentDialog.visible
+                                       || transferDialog.visible
     readonly property bool interactive: visible && !dialogOpen && saleCtrl.hasOpenSession
     property string lastSaleText: ""
 
     // Edicion Mercado: menu de botones a la izquierda y pedido a la derecha.
     readonly property bool market: app.marketEdition === true
     readonly property color tone: Theme.section("venta")
-    // Pestana de botones: mercado (cerrados) o cafeteria (elaboracion). Una sola cuenta.
+    // Area abierta: botones, buscador y lector. La cuenta es una sola.
     readonly property bool cafe: market && areaCtrl.area === "cafe"
-    readonly property color areaTone: Theme.section(cafe ? "elaboracion" : "venta")
     // Aqui/llevar, nota y envase solo cuando hay comida en la cuenta.
     readonly property bool hasOrder: market && saleCtrl.hasPrepared
     onHasOrderChanged: if (!hasOrder && visible && noteField.activeFocus) focusSearch()
@@ -156,6 +156,7 @@ Item {
 
     Shortcut { sequence: "F2"; enabled: root.interactive; onActivated: root.focusSearch() }
     Shortcut { sequence: "F3"; enabled: root.interactive; onActivated: root.editQty() }
+    readonly property string f5Area: !areaCtrl.canSwitch ? "" : Theme.compact ? qsTr("F5 área · ") : qsTr("F5 cambiar de área · ")
     Shortcut { sequence: "F5"; enabled: root.interactive && root.market && areaCtrl.canSwitch; onActivated: root.showArea(root.cafe ? "market" : "cafe") }
     Shortcut { sequence: "F6"; enabled: root.interactive && root.hasOrder; onActivated: root.toggleService() }
     Shortcut { sequence: "F4"; enabled: root.interactive; onActivated: root.pay() }
@@ -188,6 +189,42 @@ Item {
             Layout.fillHeight: true
             Layout.preferredWidth: 618
             spacing: Theme.spacing
+
+            // Que area se esta vendiendo.
+            Rectangle {
+                visible: root.market
+                Layout.fillWidth: true
+                Layout.preferredHeight: 46
+                radius: Theme.radius
+                color: Theme.tint(root.tone, Theme.dark ? 0.20 : 0.16)
+                border.color: root.tone
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Theme.sp2
+                    anchors.rightMargin: Theme.sp2
+                    spacing: Theme.sp2
+                    IconTile { name: root.cafe ? "kitchen" : "sale"; tone: root.tone; size: 32 }
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("Venta · %1").arg(Theme.areaName(Theme.area))
+                        font.pixelSize: Theme.fontLarge
+                        font.bold: true
+                        color: root.tone
+                        elide: Text.ElideRight
+                    }
+                    AppButton {
+                        visible: root.cafe && supplyCtrl.canTransfer
+                        tone: Theme.areaColor("market")
+                        keepIcon: true
+                        iconName: "sale"
+                        text: qsTr("Traer del Mercado")
+                        focusPolicy: Qt.NoFocus
+                        onClicked: transferDialog.openPick("market")
+                        HelpTip { text: qsTr("Pasa latas u otro producto cerrado del Mercado a la Cafetería (a la nevera).") }
+                    }
+                    HelpButton { topic: "venta" }
+                }
+            }
 
             RowLayout {
                 Layout.fillWidth: true
@@ -258,14 +295,16 @@ Item {
                             model: saleCtrl.searchResults
                             highlightMoveDuration: 0
                             boundsBehavior: Flickable.StopAtBounds
-                            Keys.onReturnPressed: root.addResult(currentIndex)
-                            Keys.onEnterPressed: root.addResult(currentIndex)
+                            // Los agotados no se eligen.
+                            Keys.onReturnPressed: if (currentItem && !currentItem.isSoldOut) root.addResult(currentIndex)
+                            Keys.onEnterPressed: if (currentItem && !currentItem.isSoldOut) root.addResult(currentIndex)
                             Keys.onUpPressed: {
                                 if (currentIndex <= 0) root.focusSearch()
                                 else decrementCurrentIndex()
                             }
 
                             delegate: Rectangle {
+                                readonly property bool isSoldOut: model.soldOut
                                 width: resultsList.width
                                 height: 42
                                 opacity: model.soldOut ? 0.5 : 1
@@ -278,8 +317,10 @@ Item {
                                     Label { text: model.code; color: Theme.textMuted; Layout.preferredWidth: 90; elide: Text.ElideRight }
                                     Label { text: model.name; Layout.fillWidth: true; elide: Text.ElideRight }
                                     Label {
-                                        text: model.soldOut ? qsTr("Agotado") : qsTr("stock %1").arg(model.stockText)
-                                        color: model.lowStock ? Theme.danger : Theme.textMuted
+                                        text: model.soldOut ? qsTr("Agotado")
+                                              : !root.market ? qsTr("stock %1").arg(model.stockText)
+                                              : model.stockText === "1" ? qsTr("1 queda") : qsTr("%1 quedan").arg(model.stockText)
+                                        color: model.soldOut ? Theme.textMuted : model.lowStock ? Theme.danger : Theme.textMuted
                                         font.pixelSize: Theme.fontSmall
                                     }
                                     Label { text: model.priceText; font.bold: true; Layout.preferredWidth: 90; horizontalAlignment: Text.AlignRight }
@@ -288,50 +329,13 @@ Item {
                                     id: mouse
                                     anchors.fill: parent
                                     hoverEnabled: true
+                                    cursorShape: model.soldOut ? Qt.ArrowCursor : Qt.PointingHandCursor
                                     onClicked: if (!model.soldOut) root.addResult(index)
                                 }
                             }
                         }
                     }
                     HelpTip { text: qsTr("Escanea el código de barras o escribe el código y pulsa Enter. Si escribes parte del nombre aparece una lista: ↓ para elegir, Enter para agregar. Para varias unidades: 3*código. Con el buscador vacío, + y − cambian la cantidad de la línea elegida y Supr la quita.") }
-                }
-                HelpButton { topic: "venta"; visible: root.market }
-            }
-
-            // ---- Mercado / Cafeteria ----
-            RowLayout {
-                visible: root.market && areaCtrl.canSwitch
-                Layout.fillWidth: true
-                spacing: Theme.sp2
-                AppButton {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 100
-                    implicitHeight: 46
-                    keepIcon: true
-                    iconName: "sale"
-                    text: qsTr("Mercado")
-                    font.pixelSize: Theme.fontMedium
-                    font.bold: true
-                    tone: Theme.section("venta")
-                    kind: root.cafe ? "secondary" : "primary"
-                    focusPolicy: Qt.NoFocus
-                    onClicked: root.showArea("market")
-                    HelpTip { text: qsTr("Productos cerrados del mercado (F5 cambia de pestaña).") }
-                }
-                AppButton {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 100
-                    implicitHeight: 46
-                    keepIcon: true
-                    iconName: "kitchen"
-                    text: qsTr("Cafetería")
-                    font.pixelSize: Theme.fontMedium
-                    font.bold: true
-                    tone: Theme.section("elaboracion")
-                    kind: root.cafe ? "primary" : "secondary"
-                    focusPolicy: Qt.NoFocus
-                    onClicked: root.showArea("cafe")
-                    HelpTip { text: qsTr("Lo que se prepara aquí: con pedido, para aquí o para llevar (F5 cambia de pestaña).") }
                 }
             }
 
@@ -350,7 +354,7 @@ Item {
 
                 delegate: AppButton {
                     id: chip
-                    readonly property color chipTone: modelData.id ? Theme.category(modelData.id) : root.areaTone
+                    readonly property color chipTone: modelData.id ? Theme.category(modelData.id) : root.tone
                     height: 38
                     tone: chipTone
                     text: modelData.name + "  " + modelData.count
@@ -395,7 +399,8 @@ Item {
                             anchors.bottomMargin: Theme.sp2
                             name: model.name
                             priceText: model.priceText
-                            portionsText: model.portionsText
+                            portionsText: model.stockText
+                            kindIcon: !root.cafe ? "" : model.prepared ? "kitchen" : "container"
                             soldOut: model.soldOut
                             low: model.low
                             tone: Theme.category(model.colorIndex)
@@ -411,18 +416,18 @@ Item {
                     title: root.cafe ? qsTr("No hay nada en Cafetería.") : qsTr("No hay botones en Mercado.")
                     hint: !app.isAdmin
                           ? qsTr("Pide a un administrador que añada productos. Mientras tanto, usa el buscador.")
-                          : root.cafe ? qsTr("Crea los productos del menú en Productos (Ctrl+2), pestaña «Menú», o en Elaboración.")
+                          : root.cafe ? qsTr("Crea los productos en Menú (Ctrl+2).")
                                       : qsTr("Entra en Productos (Ctrl+2), abre un producto y marca «Mostrar como botón en Venta».")
                 }
             }
 
             Label {
                 Layout.fillWidth: true
-                text: root.market && Theme.compact ? (root.hasOrder ? qsTr("F5 pestaña · F6 aquí/llevar · F4 cobrar · Esc cancelar")
-                                                                     : qsTr("F2 buscar · F5 pestaña · F4 cobrar · Esc cancelar"))
+                text: root.market && Theme.compact ? (root.hasOrder ? (root.f5Area + qsTr("F6 aquí/llevar · F4 cobrar · Esc cancelar"))
+                                                                     : qsTr("F2 buscar · ") + root.f5Area + qsTr("F4 cobrar · Esc cancelar"))
                       : root.market ? (root.hasOrder
-                            ? qsTr("F2 buscar · F5 Mercado/Cafetería · F6 aquí/llevar · F3 cantidad · F4 cobrar · F10 reimprimir · Esc cancelar")
-                            : qsTr("F2 buscar · F5 Mercado/Cafetería · +/− ajustar · F3 cantidad · F4 cobrar · F10 reimprimir · Esc cancelar"))
+                            ? qsTr("F2 buscar · ") + root.f5Area + qsTr("F6 aquí/llevar · F3 cantidad · F4 cobrar · F10 reimprimir · Esc cancelar")
+                            : qsTr("F2 buscar · ") + root.f5Area + qsTr("+/− ajustar · F3 cantidad · F4 cobrar · F10 reimprimir · Esc cancelar"))
                                   : Theme.compact ? qsTr("F3 cantidad · Supr quitar · F7 descuento · F4 cobrar · Esc cancelar")
                                   : qsTr("F3 cantidad · +/− ajustar · Supr quitar · F7 descuento · F4 cobrar · F10 reimprimir · Esc cancelar")
                 color: Theme.textMuted
@@ -459,7 +464,7 @@ Item {
                         iconName: "here"
                         text: qsTr("Para aquí")
                         font.pixelSize: Theme.fontSize + 2
-                        tone: Theme.section("pedidos")
+                        tone: Theme.areaColor("cafe")
                         kind: saleCtrl.service === "here" ? "primary" : "secondary"
                         focusPolicy: Qt.NoFocus
                         onClicked: { saleCtrl.service = "here"; root.focusSearch() }
@@ -473,7 +478,7 @@ Item {
                         iconName: "takeaway"
                         text: qsTr("Para llevar")
                         font.pixelSize: Theme.fontSize + 2
-                        tone: Theme.section("pedidos")
+                        tone: Theme.areaColor("cafe")
                         kind: saleCtrl.service === "takeaway" ? "primary" : "secondary"
                         focusPolicy: Qt.NoFocus
                         onClicked: { saleCtrl.service = "takeaway"; root.focusSearch() }
@@ -584,7 +589,7 @@ Item {
                         horizontalAlignment: Text.AlignRight
                         text: saleCtrl.totalText
                         font.pixelSize: root.market ? Theme.fontTotal : Theme.fontTotal + 5
-                        color: root.tone
+                        color: Theme.areaColor("market")   // la cuenta es una sola: no cambia con el area
                         font.bold: true
                         fontSizeMode: Text.HorizontalFit
                         minimumPixelSize: 24
@@ -613,7 +618,7 @@ Item {
                         HelpTip { text: qsTr("Cancelar venta: vacía el carrito sin registrar nada (Esc). Pide confirmación.") }
                     }
                     PrimaryButton {
-                        tone: root.tone
+                        tone: Theme.areaColor("market")
                         keepIcon: true
                         iconName: "pay"
                         Layout.fillWidth: true
@@ -773,6 +778,12 @@ Item {
             else
                 root.notify(toastText, false)
         }
+        onClosed: root.focusSearch()
+    }
+
+    TransferDialog {
+        id: transferDialog
+        onDone: root.notify(lastSummary, false)
         onClosed: root.focusSearch()
     }
 

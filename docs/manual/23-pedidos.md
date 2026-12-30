@@ -1,10 +1,10 @@
 # Pedidos
 
-Solo en **PosCuba Mercado**. La pantalla **Pedidos** (Ctrl+Shift+O) muestra lo que ya se cobró y falta por entregar. La usan el cajero y el administrador.
+Solo en **PosCuba Mercado**, en el área **Cafetería**. La pantalla **Pedidos** (Ctrl+Shift+O) muestra lo que ya se cobró y falta por entregar. La usan el cajero y el administrador.
 
 ## Cómo nace un pedido
 
-Al cobrar una venta que lleva al menos un producto de [elaboración](ayuda:elaboracion), el programa crea un pedido. Las ventas de productos cerrados solamente **no** crean pedido.
+Al cobrar una venta que lleva al menos un producto de [elaboración](ayuda:elaboracion), el programa crea un pedido. Las ventas de productos cerrados solamente, también los de la cafetería, **no** crean pedido.
 
 El número empieza en 1 cada día. Con comida en la cuenta, antes de cobrar se elige **Para aquí** o **Para llevar** (F6) y, si hace falta, se escribe una nota para la cocina.
 

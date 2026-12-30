@@ -17,6 +17,19 @@ Abre la caja con **F8** y el fondo inicial. Ver [Caja](ayuda:caja).
 - Si es un código de barras nuevo, agrégalo al producto en Productos → Editar → *Código de barras*.
 <!-- /admin -->
 
+## Un producto sale «Agotado» o no deja subir la cantidad
+
+No queda más: sin existencias no se vende. Si en el estante sí hay, pide al administrador que corrija la existencia.
+<!-- admin -->
+Se corrige con una entrada o un ajuste en [Inventario](ayuda:inventario).
+<!-- /admin -->
+
+<!-- mercado -->
+## «… es de Mercado» o no encuentro un producto
+
+El buscador y el lector son solo del área abierta. Cambia de área con el selector de la barra o **Ctrl+M**. Si tu usuario atiende una sola área, pide al administrador que lo venda otra persona o que cambie tu usuario.
+<!-- /mercado -->
+
 ## El lector de barras no hace nada
 
 - Comprueba que el cursor esté en el buscador (**F2**).
@@ -51,7 +64,7 @@ Instala su driver de Windows, enciéndela y pulsa **Actualizar** junto a la list
 <!-- admin -->
 ## Un producto tiene stock negativo
 
-Se vendió más de lo registrado. Corrígelo con una entrada o un ajuste en [Inventario](ayuda:inventario).
+Viene de ventas hechas con una versión anterior. Corrígelo con una entrada o un ajuste en [Inventario](ayuda:inventario).
 <!-- /admin -->
 
 <!-- admin -->

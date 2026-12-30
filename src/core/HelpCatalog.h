@@ -37,11 +37,16 @@ public:
     //      <!-- admin -->  ... lineas ...  <!-- /admin -->     (cada marca sola en su linea)
     //      una linea (p. ej. fila de tabla) terminada en <!-- solo-admin -->
     //  - <!-- con-sesion --> ... <!-- /con-sesion -->: solo con un usuario dentro (cajero o admin).
+    //  - <!-- cafe --> ... <!-- /cafe --> (o una linea terminada en <!-- cafe -->): no lo ve un cajero que
+    //    atiende solo el Mercado (shelf "market"), que tampoco ve los temas "pedidos" y "elaboracion".
+    //  - <!-- mercado --> ... <!-- /mercado -->: solo PosCuba Mercado (withoutMarket lo quita).
     //  - Los enlaces a temas ocultos quedan como texto.
-    static QVector<HelpSection> forRole(const QVector<HelpSection> &sections, const QString &role);
+    static QVector<HelpSection> forRole(const QVector<HelpSection> &sections, const QString &role,
+                                        const QString &shelf = QString());
 
     // Quita los apartados que ese usuario no ve (sin tocar los enlaces).
-    static QString stripHidden(const QString &markdown, const QString &role);
+    static QString stripHidden(const QString &markdown, const QString &role,
+                               const QString &shelf = QString());
 
     // Minusculas y sin tildes: "Configuración" -> "configuracion".
     static QString fold(const QString &text);
