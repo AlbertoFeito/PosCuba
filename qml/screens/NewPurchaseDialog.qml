@@ -574,7 +574,9 @@ AppDialog {
                     boundsBehavior: Flickable.StopAtBounds
                     ScrollBar.vertical: ScrollBar { }
 
-                    delegate: Rectangle {
+                    // FocusScope: al cambiar la linea actual, la lista le da el foco a la linea entera;
+                    // asi vuelve al campo donde se hizo clic en vez de quitarselo.
+                    delegate: FocusScope {
                         id: lineRow
                         function focusQty() {
                             qtyInput.forceActiveFocus()
@@ -582,7 +584,10 @@ AppDialog {
                         }
                         width: linesView.width
                         height: 46
-                        color: ListView.isCurrentItem ? Theme.selected("compras") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                        Rectangle {
+                            anchors.fill: parent
+                            color: lineRow.ListView.isCurrentItem ? Theme.selected("compras") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                        }
                         Row {
                             anchors.fill: parent
                             anchors.leftMargin: 10

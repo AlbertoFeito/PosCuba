@@ -33,6 +33,7 @@
         <file>qml/components/ScreenHeader.qml</file>
         <file>qml/components/SidebarButton.qml</file>
         <file>qml/components/AreaSelector.qml</file>
+        <file>qml/components/QuantityDoubt.qml</file>
         <file>qml/components/StatCard.qml</file>
         <file>qml/components/TableHeader.qml</file>
         <file>qml/components/Toast.qml</file>

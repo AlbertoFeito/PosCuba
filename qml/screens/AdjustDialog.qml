@@ -14,6 +14,7 @@ AppDialog {
     onAboutToHide: help.leave("inventario")
     property var product: ({})
     property string errorText: ""
+    property string doubtText: ""   // cantidad poco creible: hay que confirmarla
     signal done()
 
     readonly property real countedValue: fmt.parseQty(countedField.text)
@@ -25,21 +26,28 @@ AppDialog {
         reasonCombo.currentIndex = 0
         noteField.text = ""
         errorText = ""
+        doubtText = ""
         open()
     }
 
-    function trySave() {
+    function trySave(confirmed) {
         var r = inventoryCtrl.adjust({
             "productId": product.id,
             "counted": countedField.text,
             "reason": reasonCombo.currentText,
-            "note": noteField.text
+            "note": noteField.text,
+            "confirmed": confirmed === true
         })
         if (r.ok) {
             done()
             close()
         } else {
             errorText = r.error
+            doubtText = r.doubt || ""
+            if (doubtText !== "") {
+                countedField.forceActiveFocus()
+                countedField.selectAll()
+            }
         }
     }
 
@@ -88,6 +96,7 @@ AppDialog {
                     Layout.preferredWidth: 160
                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                     color: text !== "" && dlg.countedValue < 0 ? Theme.danger : Theme.text
+                    onTextChanged: dlg.doubtText = ""
                     onAccepted: dlg.trySave()
                     HelpTip { text: qsTr("La cantidad REAL que hay ahora, no la diferencia. El programa calcula cuánto sube o baja.") }
                 }
@@ -134,10 +143,21 @@ AppDialog {
             wrapMode: Text.Wrap
         }
 
+        QuantityDoubt {
+            Layout.fillWidth: true
+            text: dlg.doubtText
+            onConfirmed: dlg.trySave(true)
+            onRejected: {
+                dlg.doubtText = ""
+                countedField.forceActiveFocus()
+                countedField.selectAll()
+            }
+        }
+
         RowLayout {
             Layout.alignment: Qt.AlignRight
             AppButton { tone: Theme.section("inventario"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { tone: Theme.section("inventario"); text: qsTr("Aplicar ajuste (Enter)"); onClicked: dlg.trySave() }
+            PrimaryButton { tone: Theme.section("inventario"); text: qsTr("Aplicar ajuste (Enter)"); enabled: dlg.doubtText === ""; onClicked: dlg.trySave() }
         }
     }
 }

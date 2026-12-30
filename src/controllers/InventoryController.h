@@ -58,9 +58,11 @@ public:
     QVariantMap selectedProduct() const { return m_selected; }
     int lowStockCount() const { return m_filter.area == Area::cafe() ? m_lowCafe : m_lowMarket; }
 
-    // Entrada: productId, qty, cost (texto, opcional), updateCost (bool), note. Salida: { ok, error }
+    // Entrada: productId, qty, cost (texto, opcional), updateCost (bool), note, confirmed (bool).
+    // Salida: { ok, error, doubt }. Con doubt no se guarda: la cantidad parece un codigo o es
+    // desproporcionada y hay que repetir con confirmed.
     Q_INVOKABLE QVariantMap registerPurchase(const QVariantMap &form);
-    // Entrada: productId, counted (texto), reason, note. Salida: { ok, error }
+    // Entrada: productId, counted (texto), reason, note, confirmed (bool). Salida: { ok, error, doubt }
     Q_INVOKABLE QVariantMap adjust(const QVariantMap &form);
 
 public slots:
@@ -94,4 +96,6 @@ private:
 
     // El producto existe y es del area que se ve (nunca de elaboracion).
     bool editable(int productId);
+    // Pregunta para el usuario si la cantidad no es creible; vacio si es normal.
+    QString quantityDoubt(int productId, const QString &text, qint64 qtyMilli, bool counted);
 };

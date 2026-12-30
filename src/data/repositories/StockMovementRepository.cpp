@@ -50,6 +50,15 @@ bool StockMovementRepository::link(int first, int second)
     return q.numRowsAffected() == 2;
 }
 
+qint64 StockMovementRepository::largestEntry(int productId)
+{
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral(
+        "SELECT COALESCE(MAX(qty_milli), 0) FROM stock_movements WHERE product_id = :p AND type = 'purchase'"));
+    q.bindValue(QStringLiteral(":p"), productId);
+    return q.exec() && q.next() ? q.value(0).toLongLong() : 0;
+}
+
 QVector<StockMovement> StockMovementRepository::list(int productId, int limit, const QString &area,
                                                     const QString &shelf)
 {

@@ -8,6 +8,7 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QSignalSpy>
+#include <QSqlQuery>
 #include <QStandardPaths>
 
 #include <memory>
@@ -17,6 +18,7 @@
 #include "controllers/AreaController.h"
 #include "controllers/CashController.h"
 #include "controllers/HelpController.h"
+#include "controllers/InventoryController.h"
 #include "controllers/ProductController.h"
 #include "controllers/PurchaseController.h"
 #include "controllers/SaleController.h"
@@ -96,6 +98,8 @@ ApplicationWindow {
     property alias searchField: searchField
     property alias button: button
     property alias purchase: purchase
+    property alias entry: entry
+    property alias adjust: adjust
     property int hits: 0
     property int edited: 0
     property string total: "total " + safeField.text
@@ -112,6 +116,8 @@ ApplicationWindow {
         }
     }
     NewPurchaseDialog { id: purchase }
+    PurchaseDialog { id: entry }
+    AdjustDialog { id: adjust }
 }
 )";
 } // namespace
@@ -190,6 +196,7 @@ private slots:
         PurchaseController purchases(Database::connection(), &session);
         purchases.setMarketEdition(true);
         SupplyController supplies(Database::connection(), &session);
+        InventoryController inventory(Database::connection(), &session);
         HelpController help(Database::connection());
         ScanGuard guard;
 
@@ -206,6 +213,7 @@ private slots:
         ctx->setContextProperty(QStringLiteral("cashCtrl"), &cash);
         ctx->setContextProperty(QStringLiteral("purchaseCtrl"), &purchases);
         ctx->setContextProperty(QStringLiteral("supplyCtrl"), &supplies);
+        ctx->setContextProperty(QStringLiteral("inventoryCtrl"), &inventory);
         ctx->setContextProperty(QStringLiteral("help"), &help);
         QQmlComponent component(&engine);
         component.setData(kQml, QUrl(QStringLiteral("qrc:/qml/test.qml")));
@@ -221,6 +229,12 @@ private slots:
         protectedDialog(w, spy);
         if (!QTest::currentTestFailed())
             purchaseLines(w, spy);
+        if (!QTest::currentTestFailed())
+            oneClickPerField(w);
+        for (const char *name : {"entry", "adjust"}) {
+            if (!QTest::currentTestFailed())
+                doubtfulQuantity(w, inventory, name);
+        }
     }
 
 private:
@@ -374,6 +388,121 @@ private:
         human(w, QStringLiteral("503"), Qt::Key_Return);
         QCOMPARE(line(purchase, 0, "qty"), QStringLiteral("503"));
         QTRY_VERIFY(hasText(w->contentItem(), QStringLiteral("503 unidades? También es el código de Galletas")));
+    }
+
+    static void click(QQuickWindow *w, QQuickItem *item)
+    {
+        QTest::mouseClick(w, Qt::LeftButton, Qt::NoModifier,
+                          item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
+    }
+    // Campos de texto visibles con ese contenido.
+    static QQuickItem *field(QQuickItem *item, const QString &text)
+    {
+        if (item->inherits("QQuickTextInput") && item->isVisible() && prop(item, "text") == text)
+            return item;
+        for (QQuickItem *child : item->childItems()) {
+            if (QQuickItem *found = field(child, text))
+                return found;
+        }
+        return nullptr;
+    }
+
+    // Un solo clic en Cantidad o Costo de otra linea basta para escribir ahi.
+    void oneClickPerField(QQuickWindow *w)
+    {
+        QObject *purchase = w->property("purchase").value<QObject *>();
+        human(w, QStringLiteral("45"));                       // costo de la primera linea
+        QCOMPARE(line(purchase, 0, "cost"), QStringLiteral("45"));
+        for (int turn = 0; turn < 2; ++turn) {
+            for (const QPair<int, const char *> &target : QVector<QPair<int, const char *>>{{1, "qty"}, {0, "cost"}, {1, "cost"}, {0, "qty"}}) {
+                QQuickItem *item = field(w->contentItem(), line(purchase, target.first, target.second));
+                QVERIFY(item);
+                click(w, item);
+                QCOMPARE(w->activeFocusItem(), item);
+                const QString value = QString::number(100 * (turn + 1) + 10 * target.first + (target.second[0] == 'q' ? 1 : 2));
+                press(w, Qt::Key_A, QString(), g_clock += 1000, false, Qt::ControlModifier);
+                human(w, value);
+                QCOMPARE(line(purchase, target.first, target.second), value);
+            }
+        }
+        QVERIFY(QMetaObject::invokeMethod(purchase, "close"));
+        QTRY_VERIFY(!purchase->property("visible").toBool());
+    }
+
+    static qint64 stock(int id)
+    {
+        Product p;
+        ProductRepository(Database::connection()).get(id, &p);
+        return p.stockMilli;
+    }
+    static QQuickItem *named(QQuickItem *item, const QString &name)
+    {
+        if (item->objectName() == name && item->isVisible())
+            return item;
+        for (QQuickItem *child : item->childItems()) {
+            if (QQuickItem *found = named(child, name))
+                return found;
+        }
+        return nullptr;
+    }
+
+    // Una cantidad que parece un codigo no se guarda con Enter, Tab ni Ctrl+S: hay que confirmarla.
+    void doubtfulQuantity(QQuickWindow *w, InventoryController &inventory, const char *name)
+    {
+        QObject *dialog = w->property(name).value<QObject *>();
+        const bool entry = qstrcmp(name, "entry") == 0;
+        Product p;
+        QVERIFY(ProductRepository(Database::connection()).getByCode(QStringLiteral("77"), &p));
+        inventory.reload();
+        inventory.setSelectedProductId(0);
+        inventory.setSelectedProductId(p.id);
+        const qint64 before = p.stockMilli;
+        QVERIFY(QMetaObject::invokeMethod(dialog, "openFor", Q_ARG(QVariant, QVariant(inventory.selectedProduct()))));
+        QTRY_VERIFY(dialog->property("opened").toBool());
+
+        // Lectura cortada: 5 a mano, 503 sin Enter y otro Enter despues.
+        human(w, QStringLiteral("5503"), Qt::Key_Return);
+        QVERIFY(prop(dialog, "doubtText").contains(QStringLiteral("Termina en 503")));
+        QTRY_VERIFY(named(w->contentItem(), QStringLiteral("confirmDoubt")));
+        for (int i = 0; i < 8; ++i) {
+            press(w, Qt::Key_Return, QStringLiteral("\r"), g_clock += 1000);
+            press(w, Qt::Key_Space, QStringLiteral(" "), g_clock += 1000);
+            press(w, Qt::Key_Tab, QStringLiteral("\t"), g_clock += 1000);
+        }
+        press(w, Qt::Key_S, QString(), g_clock += 1000, false, Qt::ControlModifier);
+        scan(w, QStringLiteral("7501234567890"));
+        QCOMPARE(stock(p.id), before);   // el Espacio en Cancelar puede haber cerrado: nada guardado
+
+        // Otra cantidad quita la pregunta y vuelve a comprobarse.
+        QVERIFY(QMetaObject::invokeMethod(dialog, "close"));
+        QTRY_VERIFY(!dialog->property("visible").toBool());
+        QVERIFY(QMetaObject::invokeMethod(dialog, "openFor", Q_ARG(QVariant, QVariant(inventory.selectedProduct()))));
+        QTRY_VERIFY(dialog->property("opened").toBool());
+        QCOMPARE(prop(dialog, "doubtText"), QString());
+        human(w, QStringLiteral("503"), Qt::Key_Return);
+        QVERIFY(prop(dialog, "doubtText").contains(QStringLiteral("503 también es el código de Galletas")));
+        human(w, QStringLiteral("5000"));
+        QCOMPARE(prop(dialog, "doubtText"), QString());
+        press(w, Qt::Key_Return, QStringLiteral("\r"), g_clock += 1000);
+        QVERIFY(prop(dialog, "doubtText").contains(QStringLiteral("mucho más de lo habitual")));
+        QCOMPARE(stock(p.id), before);
+        QTRY_VERIFY(named(w->contentItem(), QStringLiteral("confirmDoubt")));
+        QTest::qWait(50);
+        click(w, named(w->contentItem(), QStringLiteral("confirmDoubt")));
+        QTRY_VERIFY(!dialog->property("visible").toBool());
+        QCOMPARE(stock(p.id), entry ? before + 5000000 : 5000000);
+
+        // Lo normal entra a la primera; se deja el stock en 20.
+        inventory.setSelectedProductId(0);
+        inventory.setSelectedProductId(p.id);
+        QVERIFY(inventory.adjust({{QStringLiteral("productId"), p.id}, {QStringLiteral("counted"), QStringLiteral("20")},
+                                  {QStringLiteral("reason"), inventory.adjustReasons().first()}}).value(QStringLiteral("ok")).toBool());
+        QVERIFY(QMetaObject::invokeMethod(dialog, "openFor", Q_ARG(QVariant, QVariant(inventory.selectedProduct()))));
+        QTRY_VERIFY(dialog->property("opened").toBool());
+        human(w, QStringLiteral("24"), Qt::Key_Return);
+        QTRY_VERIFY(!dialog->property("visible").toBool());
+        QCOMPARE(stock(p.id), entry ? qint64(44000) : qint64(24000));
+        QSqlQuery(Database::connection()).exec(QStringLiteral("DELETE FROM stock_movements"));
     }
 };
 

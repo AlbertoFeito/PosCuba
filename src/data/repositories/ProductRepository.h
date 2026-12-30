@@ -36,6 +36,8 @@ public:
     bool codeExists(const QString &code, int excludeId);
     // El codigo de barras es unico dentro de cada area.
     bool barcodeExists(const QString &barcode, int excludeId, const QString &area);
+    // Nombre del producto activo cuyo codigo (3 o mas caracteres) es el final de text; code: ese codigo.
+    QString nameByCodeAtEnd(const QString &text, QString *code);
     // Enlaza (en las dos filas) el mismo producto de las dos areas.
     bool setTwin(int first, int second);
     int insert(const Product &p);            // id, o -1 si falla

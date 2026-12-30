@@ -32,6 +32,8 @@ Cuando llega mercancía:
 5. **Proveedor / nota**: opcional, por ejemplo el nombre del proveedor o el número de factura.
 6. **Enter** registra la entrada. Antes se muestra cuánto quedará en stock.
 
+Si la cantidad coincide con el código de un producto, termina en uno o es mucho mayor de lo habitual, el programa pregunta antes de guardar. Se acepta con un clic o **Alt+S**, nunca con Enter, para que un lector no la confirme. El ajuste hace la misma pregunta.
+
 ## Precios de compra
 
 El botón **Precios de compra** del producto elegido muestra a cómo se ha comprado cada vez y cuánto cambió. Ver [Compras y proveedores](ayuda:compras).

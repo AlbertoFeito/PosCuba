@@ -175,6 +175,25 @@ bool ProductRepository::getByBarcode(const QString &barcode, Product *out, const
     return true;
 }
 
+QString ProductRepository::nameByCodeAtEnd(const QString &text, QString *code)
+{
+    if (text.size() < 3)
+        return QString();
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral(
+        "SELECT name, c FROM (SELECT name, code AS c FROM products WHERE active = 1 "
+        "UNION ALL SELECT name, barcode FROM products WHERE active = 1 "
+        "UNION ALL SELECT name, cafe_barcode FROM products WHERE active = 1) "
+        "WHERE LENGTH(c) >= 3 AND LENGTH(c) <= LENGTH(:t) AND SUBSTR(:t2, -LENGTH(c)) = c "
+        "ORDER BY LENGTH(c) DESC LIMIT 1"));
+    q.bindValue(QStringLiteral(":t"), text);
+    q.bindValue(QStringLiteral(":t2"), text);
+    if (!q.exec() || !q.next())
+        return QString();
+    *code = q.value(1).toString();
+    return q.value(0).toString();
+}
+
 bool ProductRepository::codeExists(const QString &code, int excludeId)
 {
     QSqlQuery q(m_db);

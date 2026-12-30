@@ -168,6 +168,31 @@ void InventoryController::reloadLowStockCount()
     }
 }
 
+QString InventoryController::quantityDoubt(int productId, const QString &text, qint64 qtyMilli, bool counted)
+{
+    Product p;
+    if (!m_service.products().get(productId, &p) || (counted && qtyMilli == p.stockMilli))
+        return QString();
+
+    const QString amount = Money::formatMilli(qtyMilli) + QLatin1Char(' ') + p.unit;
+    const QString question = counted ? tr("¿Seguro que hay %1?").arg(amount) : tr("¿Seguro que entran %1?").arg(amount);
+
+    // Un lector cortado a medias deja el codigo solo o pegado detras de lo escrito.
+    QString code;
+    const QString other = m_service.products().nameByCodeAtEnd(text.trimmed(), &code);
+    if (!other.isEmpty())
+        return question + QLatin1Char(' ')
+            + (code == text.trimmed() ? tr("%1 también es el código de %2.").arg(code, other)
+                                      : tr("Termina en %1, que es el código de %2.").arg(code, other));
+
+    // Diez veces lo mayor que se conoce del producto; sin referencia, mas de 1000.
+    const qint64 known = qMax(qMax(qAbs(p.stockMilli), p.minStockMilli), m_service.movements().largestEntry(productId));
+    const qint64 limit = known > 0 ? qMax<qint64>(100000, known * 10) : 1000000;
+    if (qtyMilli > limit)
+        return question + QLatin1Char(' ') + tr("Es mucho más de lo habitual en este producto.");
+    return QString();
+}
+
 QVariantMap InventoryController::registerPurchase(const QVariantMap &form)
 {
     if (!m_session || !m_session->isAdmin())
@@ -184,6 +209,12 @@ QVariantMap InventoryController::registerPurchase(const QVariantMap &form)
     const QString costText = form.value(QStringLiteral("cost")).toString().trimmed();
     if (!costText.isEmpty() && !Money::parseCents(costText, &cost))
         return result(false, tr("Costo unitario no válido (ej.: 125.50)."));
+
+    if (!form.value(QStringLiteral("confirmed")).toBool()) {
+        const QString doubt = quantityDoubt(productId, form.value(QStringLiteral("qty")).toString(), qty, false);
+        if (!doubt.isEmpty())
+            return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QString()}, {QStringLiteral("doubt"), doubt}};
+    }
 
     QString error;
     if (!m_service.registerPurchase(productId, qty, cost, form.value(QStringLiteral("updateCost")).toBool(),
@@ -207,6 +238,13 @@ QVariantMap InventoryController::adjust(const QVariantMap &form)
 
     if (!m_market && !editable(productId))
         return result(false, tr("Ese producto no admite ajustes aquí."));
+
+    if (!form.value(QStringLiteral("confirmed")).toBool()) {
+        const QString doubt = quantityDoubt(productId, form.value(QStringLiteral("counted")).toString(), counted, true);
+        if (!doubt.isEmpty())
+            return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QString()}, {QStringLiteral("doubt"), doubt}};
+    }
+
     QString error;
     if (!m_service.adjustToCounted(productId, counted, form.value(QStringLiteral("reason")).toString(),
                                    form.value(QStringLiteral("note")).toString(),

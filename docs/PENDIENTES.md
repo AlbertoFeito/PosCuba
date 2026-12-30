@@ -24,3 +24,14 @@ Formato: JSON con `id_transaccion`, `importe`, `moneda`, `numero_proveedor` y `v
 ### Si algo falla
 
 Los formatos están en `src/core/TransfermovilQr.cpp` y sus pruebas en `tests/tst_transfermovil.cpp`. No subir al repositorio números reales de tarjeta, móvil o proveedor.
+
+## Ideas para la próxima versión
+
+- [ ] Que las búsquedas no distingan acentos («jabon» debe encontrar «Jabón»).
+- [ ] En pantallas de 1024 px, los nombres de «Más vendidos» salen muy cortados.
+- [ ] Reconocer lectores lentos o que no terminan en Enter o Tab.
+
+## Falta probar con equipos reales
+
+- [ ] Comanda en una impresora térmica.
+- [ ] Escaneo con un lector físico.
