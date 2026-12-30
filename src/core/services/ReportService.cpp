@@ -293,7 +293,7 @@ QVector<ProductRow> ReportService::topProducts(const QDate &from, const QDate &t
     QSqlQuery q(m_db);
     q.prepare(QString::fromLatin1(
         "SELECT i.product_id, MAX(i.product_name), COALESCE(p.unit, 'u'), SUM(i.qty_milli), "
-        "SUM(i.line_total_cents), SUM((i.qty_milli * i.cost_cents + 500) / 1000) "
+        "SUM(i.line_total_cents), SUM((i.qty_milli * i.cost_cents + 500) / 1000), MAX(i.shelf = 'cafe') "
         "FROM sale_items i JOIN sales s ON s.id = i.sale_id LEFT JOIN products p ON p.id = i.product_id "
         "WHERE s.created_at >= :from AND s.created_at < :to %1GROUP BY i.product_id")
                   .arg(area == TopArea::Cafe ? QStringLiteral("AND i.shelf = 'cafe' ")
@@ -308,6 +308,7 @@ QVector<ProductRow> ReportService::topProducts(const QDate &from, const QDate &t
             r.qtyMilli = q.value(3).toLongLong();
             r.revenue = q.value(4).toLongLong();
             r.cost = q.value(5).toLongLong();
+            r.cafe = q.value(6).toBool();
         }
     }
     // Lo devuelto en el periodo se resta (importe de linea proporcional, antes del descuento general).
@@ -364,7 +365,9 @@ QVector<SaleReportRow> ReportService::sales(const QDate &from, const QDate &to)
         "(SELECT COALESCE(SUM(base_cents), 0) FROM payments WHERE sale_id = s.id AND method = 'cash') - s.change_cents, "
         "(SELECT COALESCE(SUM(base_cents), 0) FROM payments WHERE sale_id = s.id AND method = 'transfer'), "
         "(SELECT COALESCE(SUM(total_cents), 0) FROM refunds WHERE sale_id = s.id), s.status, s.credit_cents, "
-        "COALESCE(c.name, '') "
+        "COALESCE(c.name, ''), "
+        "EXISTS (SELECT 1 FROM sale_items WHERE sale_id = s.id AND shelf = 'market'), "
+        "EXISTS (SELECT 1 FROM sale_items WHERE sale_id = s.id AND shelf = 'cafe') "
         "FROM sales s LEFT JOIN users u ON u.id = s.user_id LEFT JOIN customers c ON c.id = s.customer_id "
         "WHERE s.created_at >= :from AND s.created_at < :to ORDER BY s.id")
                   .arg(QString::fromLatin1(kSaleCost)));
@@ -385,6 +388,8 @@ QVector<SaleReportRow> ReportService::sales(const QDate &from, const QDate &to)
             r.voided = q.value(10).toString() == QLatin1String("voided");
             r.credit = q.value(11).toLongLong();
             r.customerName = q.value(12).toString();
+            r.hasMarket = q.value(13).toBool();
+            r.hasCafe = q.value(14).toBool();
             out.append(r);
         }
     }

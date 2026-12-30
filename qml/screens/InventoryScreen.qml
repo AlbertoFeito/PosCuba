@@ -160,6 +160,8 @@ Item {
                     root.syncSelection()
                     if (list.count > 0)
                         list.forceActiveFocus()
+                    else
+                        searchField.selectAll()   // rechazado: el siguiente escaneo lo reemplaza
                 }
                 Keys.onEscapePressed: searchField.text = ""
                 HelpTip { text: qsTr("Filtra por nombre o código; también se puede escanear. Enter o ↓ pasa a la lista.") }
@@ -220,6 +222,11 @@ Item {
                         ScrollBar.vertical: ScrollBar { }
 
                         onCurrentIndexChanged: root.syncSelection()
+                        Keys.forwardTo: [listCatcher]
+                        ScanCatcher {
+                            id: listCatcher
+                            target: searchField
+                        }
                         Keys.onReturnPressed: root.openPurchase()
                         Keys.onEnterPressed: root.openPurchase()
                         Keys.onEscapePressed: root.focusSearch()

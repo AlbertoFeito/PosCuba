@@ -205,6 +205,8 @@ Item {
                     } else if (list.count > 1) {
                         list.currentIndex = 0
                         list.forceActiveFocus()
+                    } else {
+                        searchField.selectAll()   // rechazado: el siguiente escaneo lo reemplaza
                     }
                 }
                 Keys.onEscapePressed: searchField.text = ""
@@ -277,6 +279,11 @@ Item {
                     boundsBehavior: Flickable.StopAtBounds
                     ScrollBar.vertical: ScrollBar { }
 
+                    Keys.forwardTo: [listCatcher]
+                    ScanCatcher {
+                        id: listCatcher
+                        target: searchField
+                    }
                     Keys.onReturnPressed: root.editCurrent()
                     Keys.onEnterPressed: root.editCurrent()
                     Keys.onDeletePressed: root.toggleActiveCurrent()

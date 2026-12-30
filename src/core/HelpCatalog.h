@@ -39,6 +39,13 @@ public:
     //  - <!-- con-sesion --> ... <!-- /con-sesion -->: solo con un usuario dentro (cajero o admin).
     //  - <!-- cafe --> ... <!-- /cafe --> (o una linea terminada en <!-- cafe -->): no lo ve un cajero que
     //    atiende solo el Mercado (shelf "market"), que tampoco ve los temas "pedidos" y "elaboracion".
+    //  - <!-- area-mercado --> ... <!-- /area-mercado -->: al reves, no lo ve quien atiende solo la
+    //    Cafeteria (shelf "cafe").
+    //  - <!-- varias-areas --> ... <!-- /varias-areas -->: lo de cambiar de area (selector, Ctrl+M, F5,
+    //    traslados); no lo ve un cajero de una sola area. <!-- una-area --> ... <!-- /una-area -->: el
+    //    texto que ve en su lugar, y nadie mas.
+    //  - Las marcas de area tambien valen al final de una linea; si hay varias, deben cumplirse todas.
+    //  - Para un cajero de una sola area se quita ademas la etiqueta " (Mercado)" de las lineas.
     //  - <!-- mercado --> ... <!-- /mercado -->: solo PosCuba Mercado (withoutMarket lo quita).
     //  - Los enlaces a temas ocultos quedan como texto.
     static QVector<HelpSection> forRole(const QVector<HelpSection> &sections, const QString &role,

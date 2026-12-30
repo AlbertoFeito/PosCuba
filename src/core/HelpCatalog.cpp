@@ -8,6 +8,7 @@
 #include <QTextStream>
 
 #include <algorithm>
+#include <utility>
 
 namespace {
 
@@ -155,7 +156,12 @@ QString HelpCatalog::stripHidden(const QString &markdown, const QString &role, c
     bool hideAdmin = false;
     bool hideSession = false;
     bool hideCafe = false;
+    bool hideMarket = false;
+    bool hideBoth = false;
+    bool hideOne = false;
     const bool noCafe = !admin && shelf == QLatin1String("market");
+    const bool noMarket = !admin && shelf == QLatin1String("cafe");
+    const bool oneArea = noCafe || noMarket;
     const QStringList lines = markdown.split(QLatin1Char('\n'));
     for (QString line : lines) {
         const QString mark = line.trimmed();
@@ -171,16 +177,41 @@ QString HelpCatalog::stripHidden(const QString &markdown, const QString &role, c
             hideCafe = noCafe && !mark.contains(QLatin1Char('/'));
             continue;
         }
+        if (mark == QLatin1String("<!-- area-mercado -->") || mark == QLatin1String("<!-- /area-mercado -->")) {
+            hideMarket = noMarket && !mark.contains(QLatin1Char('/'));
+            continue;
+        }
+        if (mark == QLatin1String("<!-- varias-areas -->") || mark == QLatin1String("<!-- /varias-areas -->")) {
+            hideBoth = oneArea && !mark.contains(QLatin1Char('/'));
+            continue;
+        }
+        if (mark == QLatin1String("<!-- una-area -->") || mark == QLatin1String("<!-- /una-area -->")) {
+            hideOne = !oneArea && !mark.contains(QLatin1Char('/'));
+            continue;
+        }
         if (mark == QLatin1String("<!-- mercado -->") || mark == QLatin1String("<!-- /mercado -->"))
             continue;
-        const int tag = line.indexOf(QLatin1String("<!-- solo-admin -->"));
-        const int cafeTag = line.indexOf(QLatin1String("<!-- cafe -->"));
-        if (hideAdmin || hideSession || hideCafe || (tag >= 0 && !admin) || (cafeTag >= 0 && noCafe))
+        // Marcas al final de la linea: cada una decide si la linea se ve.
+        bool hidden = hideAdmin || hideSession || hideCafe || hideMarket || hideBoth || hideOne;
+        const std::pair<QLatin1String, bool> suffixes[] = {
+            {QLatin1String("<!-- solo-admin -->"), !admin},
+            {QLatin1String("<!-- cafe -->"), noCafe},
+            {QLatin1String("<!-- area-mercado -->"), noMarket},
+            {QLatin1String("<!-- varias-areas -->"), oneArea},
+            {QLatin1String("<!-- una-area -->"), !oneArea},
+        };
+        for (const auto &suffix : suffixes) {
+            const int at = line.indexOf(suffix.first);
+            if (at >= 0) {
+                hidden = hidden || suffix.second;
+                line = line.left(at).trimmed();
+            }
+        }
+        if (hidden)
             continue;
-        if (tag >= 0)
-            line = line.left(tag).trimmed();
-        else if (cafeTag >= 0)
-            line = line.left(cafeTag).trimmed();
+        // Con una sola area la etiqueta de edicion "(Mercado)" solo confunde.
+        if (oneArea)
+            line.remove(QStringLiteral(" (Mercado)"));
         kept.append(line);
     }
     return kept.join(QLatin1Char('\n'));

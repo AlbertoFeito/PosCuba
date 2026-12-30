@@ -40,6 +40,7 @@ struct ProductRow
     qint64 revenue = 0;   // importes de linea (antes del descuento general de la venta)
     qint64 cost = 0;
     qint64 profit = 0;
+    bool cafe = false;    // vendido en la cafeteria
 };
 
 struct ReportSummary
@@ -81,4 +82,6 @@ struct SaleReportRow
     qint64 credit = 0;    // a credito (fiado)
     QString customerName;
     bool voided = false;
+    bool hasMarket = false;
+    bool hasCafe = false;
 };

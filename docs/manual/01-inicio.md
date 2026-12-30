@@ -63,20 +63,30 @@ Después, en este orden:
 - **Mensajes**: los avisos aparecen abajo unos segundos; en verde si todo salió bien, en rojo si hubo un problema.
 
 <!-- mercado -->
+<!-- varias-areas -->
 ## Las dos áreas: Mercado y Cafetería
 
 **PosCuba Mercado** se divide en dos áreas, cada una con su color. Arriba de la barra hay un selector: **Mercado** (verde) y **Cafetería** (coral); **Ctrl+M** cambia desde cualquier pantalla. Debajo salen solo las pantallas del área abierta, y el título de cada una dice en cuál estás («Venta · Mercado»). *Caja*, *Clientes* y lo del negocio son comunes y van en gris.
 
 - **Mercado**: *Venta*.
-<!-- cafe -->
 - **Cafetería**: *Venta*, *Pedidos*, *Raciones* e *Insumos*. El número sobre el botón **Cafetería** son los pedidos que esperan.
 - En la Cafetería el cajero ve además Pedidos, Raciones e Insumos.
-<!-- /cafe -->
 <!-- admin -->
 El administrador tiene además *Productos* (en la Cafetería se llama *Menú*), *Inventario* y *Compras* en cada área.
 <!-- /admin -->
 
 Un cajero puede atender las dos áreas o una sola. Con una sola no hay selector: arriba queda fijo el nombre de su área.
+<!-- /varias-areas -->
+<!-- una-area -->
+## Tu área
+
+Tu usuario atiende **una sola área**: su nombre está fijo arriba en la barra, con su color, y los títulos la repiten. Ahí salen las pantallas que te tocan. *Caja* y *Clientes* van en gris.
+
+- Lo tuyo es *Venta*, *Caja* y *Clientes*. <!-- area-mercado -->
+- Lo tuyo es *Venta*, *Pedidos*, *Raciones*, *Insumos*, *Caja* y *Clientes*. El número junto a *Pedidos* son los que esperan. <!-- cafe -->
+
+Si necesitas otra cosa, pídesela al administrador.
+<!-- /una-area -->
 <!-- /mercado -->
 
 ## Ayuda dentro del programa

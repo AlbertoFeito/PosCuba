@@ -6,6 +6,7 @@
 #include <QStandardPaths>
 #include <QUrl>
 
+#include "core/Area.h"
 #include "core/CsvWriter.h"
 #include "core/Money.h"
 
@@ -214,6 +215,12 @@ void ReportController::refresh()
         m_summary.insert(QStringLiteral("controlText"), sentence);
     }
 
+    // La Tienda suma lo de la cafeteria (datos compartidos) pero no lo lista: se avisa.
+    if (!m_market && s.cafe.total > 0)
+        m_summary.insert(QStringLiteral("cafeNoteText"),
+                         tr("Los totales incluyen %1 vendidos en la Cafetería; la lista de productos muestra "
+                            "solo el Mercado.").arg(Money::formatCents(s.cafe.total)));
+
     m_periods.clear();
     m_maxPeriodTotal = 0;
     for (const PeriodRow &r : m_service.byPeriod(m_from, m_to, m_effectiveGroup)) {
@@ -238,6 +245,9 @@ void ReportController::refresh()
             {QStringLiteral("revenueText"), Money::formatCents(r.revenue)},
             {QStringLiteral("profitText"), Money::formatCents(r.profit)},
             {QStringLiteral("profitNegative"), r.profit < 0},
+            // Solo en "Todo" hace falta decir de que area es cada fila.
+            {QStringLiteral("area"), m_market && m_topArea.isEmpty()
+                                         ? (r.cafe ? Area::cafe() : Area::market()) : QString()},
         });
     }
     emit changed();
@@ -285,11 +295,15 @@ QVariantMap ReportController::exportProducts()
         rows.append({r.name, csv.number(Money::formatMilli(r.qtyMilli)), r.unit,
                      csv.number(Money::formatCents(r.revenue)), csv.number(Money::formatCents(r.cost)),
                      csv.number(Money::formatCents(r.profit))});
+        if (m_market)
+            rows.last().append(Area::name(r.cafe ? Area::cafe() : Area::market()));
     }
+    QStringList header{tr("Producto"), tr("Cantidad"), tr("Unidad"), tr("Importe"), tr("Costo"), tr("Ganancia")};
+    if (m_market)
+        header << tr("Área");
     const QString path = fileName(QStringLiteral("productos_vendidos"));
     QString error;
-    if (!csv.write(path, {tr("Producto"), tr("Cantidad"), tr("Unidad"), tr("Importe"), tr("Costo"), tr("Ganancia")},
-                   rows, &error))
+    if (!csv.write(path, header, rows, &error))
         return result(false, error);
     return result(true, QString(), QDir::toNativeSeparators(path));
 }
@@ -310,13 +324,18 @@ QVariantMap ReportController::exportSales()
                      csv.number(Money::formatCents(r.transfer)), csv.number(Money::formatCents(r.credit)), r.customerName,
                      csv.number(Money::formatCents(r.refunded)),
                      r.voided ? tr("Anulada") : (r.refunded > 0 ? tr("Con devolución") : tr("Completada"))});
+        if (m_market)
+            rows.last().append(r.hasMarket && r.hasCafe ? tr("Mercado y Cafetería")
+                                                        : Area::name(r.hasCafe ? Area::cafe() : Area::market()));
     }
+    QStringList header{tr("Venta"), tr("Fecha"), tr("Cajero"), tr("Subtotal"), tr("Descuento"), tr("Total"),
+                       tr("Costo"), tr("Ganancia"), tr("Efectivo"), tr("Transferencia"), tr("A crédito"),
+                       tr("Cliente"), tr("Devuelto"), tr("Estado")};
+    if (m_market)
+        header << tr("Área");
     const QString path = fileName(QStringLiteral("detalle_ventas"));
     QString error;
-    if (!csv.write(path, {tr("Venta"), tr("Fecha"), tr("Cajero"), tr("Subtotal"), tr("Descuento"), tr("Total"),
-                          tr("Costo"), tr("Ganancia"), tr("Efectivo"), tr("Transferencia"), tr("A crédito"),
-                          tr("Cliente"), tr("Devuelto"),
-                          tr("Estado")}, rows, &error))
+    if (!csv.write(path, header, rows, &error))
         return result(false, error);
     return result(true, QString(), QDir::toNativeSeparators(path));
 }

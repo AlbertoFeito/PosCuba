@@ -183,6 +183,7 @@ struct SaleRow
 
 struct RefundableItem
 {
+    bool cafe = false;       // vendido en la cafeteria
     int saleItemId = 0;
     int productId = 0;
     QString name;

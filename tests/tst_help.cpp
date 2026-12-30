@@ -22,6 +22,17 @@ private:
         return out;
     }
 
+    static QString withoutCafeNote(const HelpSection &s)
+    {
+        QString out = s.markdown;
+        if (s.id == QLatin1String("reportes")) {
+            const int at = out.indexOf(QStringLiteral("En PosCuba (tienda), si comparte los datos y en el período"));
+            if (at >= 0)
+                out.remove(at, out.indexOf(QLatin1Char('\n'), at) - at);
+        }
+        return out;
+    }
+
 private slots:
     void initTestCase()
     {
@@ -141,7 +152,7 @@ private slots:
             for (const QString &l : HelpCatalog::links(s.markdown))
                 QVERIFY2(ids.contains(l), qPrintable(s.id + QStringLiteral(" -> ") + l));
             if (s.id != QLatin1String("ediciones") && s.id != QLatin1String("inicio"))
-                QVERIFY2(!s.markdown.contains(QLatin1String("Mercado")), qPrintable(s.id));
+                QVERIFY2(!withoutCafeNote(s).contains(QLatin1String("Mercado")), qPrintable(s.id));
         }
     }
 
@@ -220,6 +231,45 @@ private slots:
         QCOMPARE(both.size(), market.size() + 2);
     }
 
+    // Un cajero de una sola area no lee nada de cambiar de area ni de lo que no le toca.
+    void oneAreaCashierHelp()
+    {
+        const QStringList common = {"ctrl\\+m", "selector", "cambi(a|ar) de area", "dos areas", "otra area",
+                                    "traer del mercado", "\\bf5\\b"};
+        const QStringList cafeWords = {"cafeter", "cocina", "pedido", "racion", "insumo", "elabora", "merma",
+                                       "comanda", "para aqui", "para llevar", "envase"};
+        const QStringList marketWords = {"mercado\\b"};
+        for (const QString &shelf : {QStringLiteral("market"), QStringLiteral("cafe")}) {
+            const QStringList words = common + (shelf == QLatin1String("market") ? cafeWords : marketWords);
+            for (const HelpSection &s : HelpCatalog::forRole(m_sections, QStringLiteral("cashier"), shelf)) {
+                QStringList kept;
+                for (QString line : HelpCatalog::plainText(s.markdown).split(QLatin1Char('\n'))) {
+                    line.remove(QStringLiteral("PosCuba Mercado"));   // el nombre del programa
+                    if (!line.contains(QLatin1String("abono"), Qt::CaseInsensitive))   // F5 en Clientes es el abono
+                        kept << line;
+                }
+                const QString text = HelpCatalog::fold(kept.join(QLatin1Char('\n')));
+                QVERIFY2(!text.contains(QLatin1String("<!--")), qPrintable(s.id));
+                for (const QString &w : words)
+                    QVERIFY2(!text.contains(QRegularExpression(w)),
+                             qPrintable(shelf + QLatin1Char(' ') + s.id + QStringLiteral(": ") + w));
+            }
+        }
+        const auto venta = [this](const QString &shelf) {
+            for (const HelpSection &s : HelpCatalog::forRole(m_sections, QStringLiteral("cashier"), shelf)) {
+                if (s.id == QLatin1String("venta"))
+                    return HelpCatalog::plainText(s.markdown);
+            }
+            return QString();
+        };
+        QVERIFY(venta(QStringLiteral("cafe")).contains(QStringLiteral("tu área")));
+        QVERIFY(venta(QStringLiteral("market")).contains(QStringLiteral("ese lo cobra otra persona")));
+        QVERIFY(venta(QString()).contains(QStringLiteral("Ctrl+M")));
+        QVERIFY(!venta(QString()).contains(QStringLiteral("tu área")));
+        for (const HelpSection &s : HelpCatalog::forRole(m_sections, QStringLiteral("admin")))
+            QVERIFY2(!s.markdown.contains(QStringLiteral("## Tu área")), qPrintable(s.id));
+    }
+
     // El manual de la Tienda no habla de lo que solo tiene Mercado (salvo el tema de ediciones).
     void storeManualHasNoMarketWords()
     {
@@ -228,7 +278,7 @@ private slots:
             if (s.id == QLatin1String("ediciones"))
                 continue;
             const QString text = HelpCatalog::fold(HelpCatalog::plainText(
-                HelpCatalog::stripHidden(s.markdown, QStringLiteral("admin"))));
+                HelpCatalog::stripHidden(withoutCafeNote(s), QStringLiteral("admin"))));
             for (const char *w : words) {
                 // "Merma" es tambien un motivo de ajuste de inventario en la Tienda, y Reportes la
                 // resta si las dos ediciones comparten los datos.

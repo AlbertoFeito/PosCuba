@@ -26,6 +26,8 @@ Las **devoluciones** se restan en la fecha en que se hicieron, no en la de la ve
 
 La venta a crédito cuenta en el total y en la ganancia **el día que se vende**, aunque se cobre después. Los abonos no son ventas nuevas: no suman al total.
 
+En PosCuba (tienda), si comparte los datos y en el período hubo ventas de la Cafetería, una línea lo avisa: los totales las incluyen, pero la lista de productos muestra solo el Mercado.
+
 La **ganancia** usa el costo que tenía cada producto **en el momento de la venta**. Si un producto no tiene costo, toda su venta cuenta como ganancia: carga los costos para que este número sea real.
 
 ## En PosCuba Mercado: mercado, cafetería e insumos
@@ -35,7 +37,7 @@ Debajo del resumen:
 - **Mercado** y **Cafetería**: lo vendido y la ganancia de cada uno según el área del producto vendido (un refresco frío es Cafetería), ya restados descuentos y devoluciones. Las dos sumadas dan el total. El descuento de una venta se reparte según el importe de cada línea.
 - **Control de insumos**: cuánto salió para la cocina (a costo, menos lo devuelto) frente al costo aproximado de lo elaborado que se vendió o se botó (lo cerrado no cuenta), y la diferencia. Es **aproximado** (no hay recetas) y sirve para detectar descuidos. **No se resta otra vez** de la ganancia: el costo de la comida ya está en lo vendido.
 
-En *Más vendidos* se puede elegir **Todo**, **Mercado** o **Cafetería**.
+En *Más vendidos* se puede elegir **Todo**, **Mercado** o **Cafetería**. En *Todo*, cada fila lleva al borde la letra y el color de su área (**M** o **C**). Los CSV de productos y de detalle de ventas traen al final la columna **Área**.
 
 ## Ventas por período
 

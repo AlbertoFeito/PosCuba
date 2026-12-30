@@ -27,6 +27,7 @@
         <file>qml/components/IconTile.qml</file>
         <file>qml/components/NavGroup.qml</file>
         <file>qml/components/Panel.qml</file>
+        <file>qml/components/ScanCatcher.qml</file>
         <file>qml/components/MenuTile.qml</file>
         <file>qml/components/PrimaryButton.qml</file>
         <file>qml/components/ScreenHeader.qml</file>

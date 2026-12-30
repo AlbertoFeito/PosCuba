@@ -8,7 +8,9 @@ Se elige en [Configuración](ayuda:configuracion) → *Salida del ticket*.
 <!-- /admin -->
 
 <!-- mercado -->
+<!-- varias-areas -->
 En una venta con algo de la cafetería el ticket separa **MERCADO** y **CAFETERÍA**, con el subtotal de cada uno y un solo total. Las ventas solo del mercado salen como siempre.
+<!-- /varias-areas -->
 <!-- /mercado -->
 
 ## PDF diario (sin impresora)

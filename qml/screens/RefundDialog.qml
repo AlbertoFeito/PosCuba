@@ -198,7 +198,28 @@ AppDialog {
                             anchors.leftMargin: 10
                             anchors.rightMargin: 10
                             spacing: 8
-                            Label { width: lines.nameWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.name; elide: Text.ElideRight }
+                            Item {
+                                width: lines.nameWidth
+                                height: parent.height
+                                // Con algo de cafeteria en la venta, cada linea dice su area.
+                                Badge {
+                                    id: areaTag
+                                    visible: dlg.sale.hasCafe === true
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: visible ? 92 : 0
+                                    text: Theme.areaName(modelData.area)
+                                    tone: Theme.areaColor(modelData.area)
+                                }
+                                Label {
+                                    anchors.left: areaTag.right
+                                    anchors.leftMargin: areaTag.visible ? 8 : 0
+                                    anchors.right: parent.right
+                                    height: parent.height
+                                    verticalAlignment: Text.AlignVCenter
+                                    text: modelData.name
+                                    elide: Text.ElideRight
+                                }
+                            }
                             Label { width: 90; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: modelData.soldText + " " + modelData.unit }
                             Label {
                                 width: 90; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight

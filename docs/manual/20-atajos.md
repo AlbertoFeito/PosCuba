@@ -22,7 +22,7 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 | Ctrl+Shift+O | Pedidos (Mercado) | <!-- cafe -->
 | Ctrl+Shift+E | Raciones (Mercado) | <!-- cafe -->
 | Ctrl+Shift+I | Insumos (Mercado) | <!-- cafe -->
-| Ctrl+M | Cambiar de área: Mercado / Cafetería (Mercado) |
+| Ctrl+M | Cambiar de área: Mercado / Cafetería (Mercado) | <!-- varias-areas -->
 | Ctrl+L | Cerrar sesión |
 | Ctrl+Q | Salir del programa |
 
@@ -40,7 +40,7 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 | Supr | Quitar la línea elegida (buscador vacío) |
 | F7 | Descuento (Tab cambia importe / %) |
 | F4 | Cobrar |
-| F5 | Cambiar de área (Mercado) |
+| F5 | Cambiar de área (Mercado) | <!-- varias-areas -->
 | F6 | Para aquí / para llevar, si hay comida en la cuenta (Mercado) | <!-- cafe -->
 | F10 | Ventas recientes: reimprimir, devolver o anular |
 | F8 | Abrir caja |

@@ -111,7 +111,12 @@ AppDialog {
             Layout.fillWidth: true
             placeholderText: qsTr("Buscar en %1: nombre, código o escanear").arg(Theme.areaName(dlg.fromArea))
             onTextEdited: dlg.results = supplyCtrl.transferChoices(dlg.fromArea, text)
-            onAccepted: if (dlg.results.length > 0) dlg.choose(dlg.results[0].id)
+            onAccepted: {
+                if (dlg.results.length > 0)
+                    dlg.choose(dlg.results[0].id)
+                else
+                    selectAll()   // rechazado: el siguiente escaneo lo reemplaza
+            }
             Keys.onDownPressed: pickList.forceActiveFocus()
         }
         Rectangle {
@@ -130,6 +135,12 @@ AppDialog {
                 model: dlg.results
                 boundsBehavior: Flickable.StopAtBounds
                 ScrollBar.vertical: ScrollBar { }
+                Keys.forwardTo: [pickCatcher]
+                ScanCatcher {
+                    id: pickCatcher
+                    target: searchField
+                    onTyped: dlg.results = supplyCtrl.transferChoices(dlg.fromArea, searchField.text)
+                }
                 Keys.onReturnPressed: if (currentIndex >= 0) dlg.choose(dlg.results[currentIndex].id)
                 Keys.onEnterPressed: if (currentIndex >= 0) dlg.choose(dlg.results[currentIndex].id)
                 delegate: Rectangle {

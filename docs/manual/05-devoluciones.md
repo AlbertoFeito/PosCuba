@@ -18,6 +18,12 @@ Cuando un cliente devuelve productos, o una venta se registró mal, no se borra 
 
 La caja debe estar abierta. Una devolución no se puede deshacer.
 
+<!-- mercado -->
+<!-- varias-areas -->
+Si la venta lleva algo de la cafetería, cada línea dice su área, **Mercado** o **Cafetería**, y salen agrupadas: el mismo refresco puede estar en las dos con precios distintos.
+<!-- /varias-areas -->
+<!-- /mercado -->
+
 ## Cuánto se devuelve
 
 Abajo se ve **A devolver** antes de confirmar. Se calcula así:

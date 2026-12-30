@@ -131,7 +131,12 @@ AppDialog {
             Layout.fillWidth: true
             placeholderText: qsTr("Buscar en el mercado: nombre, código o escanear")
             onTextEdited: dlg.results = supplyCtrl.searchSaleProducts(text)
-            onAccepted: if (dlg.results.length > 0) dlg.choose(dlg.results[0].id)
+            onAccepted: {
+                if (dlg.results.length > 0)
+                    dlg.choose(dlg.results[0].id)
+                else
+                    selectAll()   // rechazado: el siguiente escaneo lo reemplaza
+            }
             Keys.onDownPressed: pickList.forceActiveFocus()
         }
         Rectangle {
@@ -150,6 +155,12 @@ AppDialog {
                 model: dlg.results
                 boundsBehavior: Flickable.StopAtBounds
                 ScrollBar.vertical: ScrollBar { }
+                Keys.forwardTo: [pickCatcher]
+                ScanCatcher {
+                    id: pickCatcher
+                    target: searchField
+                    onTyped: dlg.results = supplyCtrl.searchSaleProducts(searchField.text)
+                }
                 Keys.onReturnPressed: if (currentIndex >= 0) dlg.choose(dlg.results[currentIndex].id)
                 Keys.onEnterPressed: if (currentIndex >= 0) dlg.choose(dlg.results[currentIndex].id)
                 delegate: Rectangle {

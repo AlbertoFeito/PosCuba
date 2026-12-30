@@ -159,7 +159,7 @@ QStringList TicketFormatter::format(const SaleDetail &sale, const TicketInfo &in
     int cafeLines = 0;
     for (const SaleItemDetail &it : sale.items)
         cafeLines += it.cafe ? 1 : 0;
-    if (info.showAreas && cafeLines > 0) {
+    if (cafeLines > 0) {
         const bool both = cafeLines < sale.items.size();
         for (const bool cafe : {false, true}) {
             if (!cafe && !both)

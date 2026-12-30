@@ -38,7 +38,7 @@ La merma, a costo, se resta de la ganancia neta en [Reportes](ayuda:reportes). <
 
 ## Insumos: qué son
 
-Un **insumo** es lo que se gasta para elaborar: pan, arroz, espaguetis, queso. Tiene **su propia existencia**, aparte del mercado, y **nunca se vende**. Si el mismo pan se vende y también se usa en la cocina, son dos productos: el de venta y el insumo, cada uno con su código y su cuenta.
+Un **insumo** es lo que se gasta para elaborar: pan, arroz, espaguetis, queso. Tiene **su propia existencia**, aparte de lo que se vende, y **nunca se vende**. Si el mismo pan se vende y también se usa en la cocina, son dos productos: el de venta y el insumo, cada uno con su código y su cuenta.
 
 No hay recetas: nada descuenta insumos solo. **Se anota cada vez** que sale algo para la cocina.
 
@@ -57,9 +57,11 @@ No se puede sacar más de lo que hay. Queda anotado quién lo sacó y a qué hor
 
 Escribe la cantidad y pulsa **Devolver**. No puede ser más de lo sacado hoy.
 
+<!-- varias-areas -->
 ## Traer del Mercado
 
 Para quien atiende las dos áreas. Cuando falta un insumo y hay en el mercado: **Traer del Mercado**, busca el producto, escribe cuánto sale y en qué insumo entra. Si el insumo todavía no existe, pide al administrador que lo cree. Si el insumo usa otra unidad, cambia la **cantidad que entra** (por ejemplo, sale 1 paquete y entran 5 lb). Antes de confirmar se lee la frase completa. El programa recuerda el insumo para la próxima vez.
+<!-- /varias-areas -->
 
 ## Quedan pocos
 

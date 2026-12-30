@@ -148,7 +148,6 @@ int main(int argc, char *argv[])
     inventoryController.setMarketEdition(market);
     purchaseController.setMarketEdition(market);
     reportController.setMarketEdition(market);
-    ticketController.setMarketEdition(market);
 
     // Insumos: se releen con compras, inventario, catalogo y sesion; al moverlos se relee el resto.
     SupplyController supplyController(Database::connection(), controller.session());

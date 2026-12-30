@@ -47,16 +47,23 @@ Item {
         saleCtrl.searchText = ""
     }
 
+    // Tras un rechazo el texto queda seleccionado: el siguiente escaneo lo reemplaza.
+    function reject(message) {
+        notify(message, true)
+        searchField.selectAll()
+    }
+
     function afterAdd(r) {
         if (r.ok) {
             lastSaleText = ""
             cartList.currentIndex = r.row
             cartList.positionViewAtIndex(r.row, ListView.Contain)
             clearSearch()
+            focusSearch()
         } else {
-            notify(r.error, true)
+            focusSearch()
+            reject(r.error)
         }
-        focusSearch()
     }
 
     function addFromSearch() {
@@ -77,7 +84,7 @@ Item {
             resultsList.currentIndex = 0
             resultsList.forceActiveFocus()
         } else {
-            notify(qsTr("No se encontró «%1».").arg(text), true)
+            reject(qsTr("No se encontró «%1».").arg(text))
         }
     }
 
@@ -295,6 +302,12 @@ Item {
                             model: saleCtrl.searchResults
                             highlightMoveDuration: 0
                             boundsBehavior: Flickable.StopAtBounds
+                            // Un escaneo con la lista enfocada va al buscador.
+                            Keys.forwardTo: [resultsCatcher]
+                            ScanCatcher {
+                                id: resultsCatcher
+                                target: searchField
+                            }
                             // Los agotados no se eligen.
                             Keys.onReturnPressed: if (currentItem && !currentItem.isSoldOut) root.addResult(currentIndex)
                             Keys.onEnterPressed: if (currentItem && !currentItem.isSoldOut) root.addResult(currentIndex)

@@ -124,6 +124,8 @@ AppDialog {
             addProduct(productResults[productList.currentIndex])
         else if (/^\d{8,14}$/.test(text))
             addProduct(productResults[0])
+        else
+            productField.selectAll()   // varios: se elige con flechas; otro escaneo lo reemplaza
     }
 
     function lineOf(productId) {

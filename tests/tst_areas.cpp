@@ -13,6 +13,7 @@
 #include "controllers/MarketController.h"
 #include "controllers/ProductController.h"
 #include "controllers/PurchaseController.h"
+#include "controllers/RefundController.h"
 #include "controllers/ReportController.h"
 #include "controllers/SaleController.h"
 #include "controllers/SupplyController.h"
@@ -360,8 +361,6 @@ private slots:
         const QStringList kitchen = TicketFormatter::formatKitchen(d, 32);
         QVERIFY(kitchen.join(QLatin1Char('\n')).contains(QStringLiteral("Pizza")));
         QVERIFY(!kitchen.join(QLatin1Char('\n')).contains(QStringLiteral("Refresco")));
-        info.showAreas = false;   // Tienda
-        QVERIFY(TicketFormatter::format(d, info, 32).filter(QStringLiteral("CAFETER")).isEmpty());
 
         // Solo mercado: como siempre.
         sale.setArea(kMarket);
@@ -369,7 +368,6 @@ private slots:
         const QVariantMap m = pay(sale);
         QVERIFY(ok(m));
         QVERIFY(SaleRepository(Database::connection()).load(m.value(QStringLiteral("saleId")).toInt(), &d));
-        info.showAreas = true;
         QVERIFY(TicketFormatter::format(d, info, 32).filter(QStringLiteral("MERCADO")).isEmpty());
         // El refresco frio solo, sin pedido y con su encabezado sin subtotal.
         sale.setArea(kCafe);
@@ -495,6 +493,125 @@ private slots:
         QVERIFY2(ok(twin), qPrintable(err(twin)));
         QCOMPARE(reload(m_rice.id).twinId, twin.value(QStringLiteral("id")).toInt());
         QVERIFY(!ok(ctrl.createTwin(m_rice.id, kCafe, QStringLiteral("300"))));
+    }
+
+    // Compra con destino Insumos, sola y mezclada con Mercado y Cafeteria, y su anulacion.
+    void supplyPurchaseAndVoid()
+    {
+        Supplier s;
+        s.name = QStringLiteral("Proveedor");
+        QString error;
+        QVERIFY(SupplierService(Database::connection()).save(s, &error));
+        const Product flour = make(QStringLiteral("I1"), QStringLiteral("Harina"), 0, 100, kCafe, ProductKind::supply());
+        PurchaseController ctrl(Database::connection(), &m_admin);
+        const QVariantList found = ctrl.searchProducts(QStringLiteral("Harina"), QStringLiteral("supply"));
+        QCOMPARE(found.size(), 1);
+        QCOMPARE(found.first().toMap().value(QStringLiteral("area")).toString(), QStringLiteral("supply"));
+        QVERIFY(found.first().toMap().value(QStringLiteral("createIn")).toString().isEmpty());
+        QVERIFY(ctrl.searchProducts(QStringLiteral("Harina"), kMarket).isEmpty());
+
+        const auto line = [](int id, const char *qty, const char *cost) {
+            return QVariantMap{{QStringLiteral("productId"), id}, {QStringLiteral("qty"), QLatin1String(qty)},
+                               {QStringLiteral("cost"), QLatin1String(cost)}, {QStringLiteral("updateCost"), true}};
+        };
+        const auto buy = [&ctrl, &s](const QVariantList &items) {
+            return ctrl.savePurchase({{QStringLiteral("supplierId"), s.id},
+                {QStringLiteral("date"), QDate::currentDate().toString(QStringLiteral("dd/MM/yyyy"))},
+                {QStringLiteral("items"), items}});
+        };
+        const auto notForSale = [this, &flour]() {
+            SaleController sale(Database::connection(), &m_cashier);
+            for (const QString &area : {kMarket, kCafe}) {
+                sale.setArea(area);
+                QVERIFY(!ok(sale.addByCode(QStringLiteral("I1"))));
+                QVERIFY(!ok(sale.addProduct(flour.id)));
+                sale.setSearchText(QStringLiteral("Harina"));
+                QCOMPARE(sale.searchResults()->rowCount(), 0);
+            }
+        };
+
+        // Sola.
+        const QVariantMap alone = buy({line(flour.id, "10", "2")});
+        QVERIFY2(ok(alone), qPrintable(err(alone)));
+        const int aloneId = alone.value(QStringLiteral("id")).toInt();
+        QCOMPARE(column("stock_milli", flour.id), qint64(10000));
+        QCOMPARE(column("cost_cents", flour.id), qint64(200));
+        const QVariantList items = ctrl.purchase(aloneId).value(QStringLiteral("items")).toList();
+        QCOMPARE(items.size(), 1);
+        QCOMPARE(items.first().toMap().value(QStringLiteral("area")).toString(), QStringLiteral("supply"));
+        QCOMPARE(scalar(QStringLiteral("SELECT qty_milli FROM purchase_items WHERE product_id = %1").arg(flour.id)),
+                 qint64(10000));
+        notForSale();
+        QVERIFY(ok(ctrl.voidPurchase(aloneId)));
+        QCOMPARE(column("stock_milli", flour.id), qint64(0));
+
+        // Mezclada con las otras dos areas.
+        const QVariantMap mixed = buy({line(m_soda.id, "24", "70"), line(m_cold.id, "12", "80"),
+                                       line(flour.id, "5", "3")});
+        QVERIFY2(ok(mixed), qPrintable(err(mixed)));
+        const int mixedId = mixed.value(QStringLiteral("id")).toInt();
+        QCOMPARE(column("stock_milli", m_soda.id), qint64(34000));
+        QCOMPARE(column("stock_milli", m_cold.id), qint64(12000));
+        QCOMPARE(column("stock_milli", flour.id), qint64(5000));
+        QCOMPARE(column("cost_cents", flour.id), qint64(300));
+        QStringList areas;
+        for (const QVariant &v : ctrl.purchase(mixedId).value(QStringLiteral("items")).toList())
+            areas << v.toMap().value(QStringLiteral("area")).toString();
+        QCOMPARE(areas, QStringList({kMarket, kCafe, QStringLiteral("supply")}));
+        notForSale();
+        QVERIFY(ok(ctrl.voidPurchase(mixedId)));
+        QCOMPARE(column("stock_milli", m_soda.id), qint64(10000));
+        QCOMPARE(column("stock_milli", m_cold.id), qint64(0));
+        QCOMPARE(column("stock_milli", flour.id), qint64(0));
+    }
+
+    // Devolucion agrupada por area, etiquetas en mas vendidos, columna Area y aviso de la Tienda.
+    void areaLabelsInRefundsAndReports()
+    {
+        stock(m_cold.id, 5000);
+        SaleController sale(Database::connection(), &m_cashier);
+        sale.setArea(kCafe);
+        QVERIFY(ok(sale.addProduct(m_cold.id)));
+        sale.setArea(kMarket);
+        QVERIFY(ok(sale.addProduct(m_rice.id)));
+        const QVariantMap r = pay(sale);
+        QVERIFY(ok(r));
+        RefundController refunds(Database::connection(), &m_admin, nullptr);
+        const QVariantMap loaded = refunds.load(r.value(QStringLiteral("saleId")).toInt());
+        QVERIFY(loaded.value(QStringLiteral("hasCafe")).toBool());
+        QStringList areas;
+        for (const QVariant &v : loaded.value(QStringLiteral("items")).toList())
+            areas << v.toMap().value(QStringLiteral("area")).toString();
+        QCOMPARE(areas, QStringList({kMarket, kCafe}));
+
+        for (const bool market : {true, false}) {
+            ReportController reports(Database::connection(), &m_admin);
+            reports.setMarketEdition(market);
+            reports.setPreset(QStringLiteral("today"));
+            QStringList tags;
+            for (const QVariant &v : reports.products())
+                tags << v.toMap().value(QStringLiteral("area")).toString();
+            tags.sort();
+            QCOMPARE(tags, market ? QStringList({kCafe, kMarket}) : QStringList({QString()}));
+            const QString note = reports.summary().value(QStringLiteral("cafeNoteText")).toString();
+            QCOMPARE(note, market ? QString()
+                                  : QStringLiteral("Los totales incluyen 150.00 vendidos en la Cafetería; "
+                                                   "la lista de productos muestra solo el Mercado."));
+            for (const QVariantMap &out : {reports.exportProducts(), reports.exportSales()}) {
+                QVERIFY2(ok(out), qPrintable(err(out)));
+                QFile f(out.value(QStringLiteral("path")).toString());
+                QVERIFY(f.open(QIODevice::ReadOnly));
+                const QStringList lines = QString::fromUtf8(f.readAll()).split(QStringLiteral("\r\n"));
+                QCOMPARE(lines.first().endsWith(QStringLiteral(";Área")), market);
+                if (market)
+                    QVERIFY(lines.at(1).endsWith(QStringLiteral("Cafetería"))
+                            || lines.at(1).endsWith(QStringLiteral("Mercado")));
+            }
+            if (market) {
+                reports.setTopArea(kCafe);
+                QVERIFY(reports.products().first().toMap().value(QStringLiteral("area")).toString().isEmpty());
+            }
+        }
     }
 
     void reportsAddUpByArea()

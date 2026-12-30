@@ -183,6 +183,16 @@ Item {
             }
         }
 
+        // Tienda con datos compartidos: los totales traen tambien lo de la Cafeteria.
+        Label {
+            visible: !root.hasAreas && text !== ""
+            Layout.fillWidth: true
+            text: root.s.cafeNoteText || ""
+            wrapMode: Text.Wrap
+            color: Theme.warning
+            font.pixelSize: Theme.fontSmall
+        }
+
         // ---- Mercado / Cafeteria y control de insumos ----
         RowLayout {
             visible: root.hasAreas
@@ -517,7 +527,7 @@ Item {
                         height: 30
                         Row {
                             anchors.fill: parent
-                            anchors.leftMargin: 10
+                            anchors.leftMargin: productList.leftPad
                             anchors.rightMargin: 10
                             Label { visible: !Theme.compact; width: 30; height: parent.height; verticalAlignment: Text.AlignVCenter; text: "#"; font.bold: true; color: Theme.textMuted }
                             Label { width: productList.colName; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Producto"); font.bold: true; color: Theme.textMuted }
@@ -528,7 +538,10 @@ Item {
                     }
                     ListView {
                         id: productList
-                        readonly property int colName: Math.max(Theme.compact ? 80 : 120, width - 20 - (Theme.compact ? 0 : 30) - Theme.col(320))
+                        // En "Todo" cada fila lleva al borde la letra y el color de su area.
+                        readonly property bool tagged: root.hasAreas && reportCtrl.topArea === ""
+                        readonly property int leftPad: tagged ? 18 : 10
+                        readonly property int colName: Math.max(Theme.compact ? 80 : 120, width - 10 - leftPad - (Theme.compact ? 0 : 30) - Theme.col(320))
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
@@ -539,9 +552,32 @@ Item {
                             width: productList.width
                             height: 32
                             color: index % 2 ? Theme.surfaceAlt : Theme.surface
+                            Rectangle {
+                                visible: productList.tagged && modelData.area !== ""
+                                x: 1
+                                width: 14
+                                height: parent.height - 6
+                                anchors.verticalCenter: parent.verticalCenter
+                                radius: 3
+                                color: visible ? Theme.areaColor(modelData.area) : "transparent"
+                                Label {
+                                    anchors.centerIn: parent
+                                    text: modelData.area === "cafe" ? qsTr("C") : qsTr("M")
+                                    color: Theme.onSection
+                                    font.pixelSize: Theme.fontSmall - 2
+                                    font.bold: true
+                                }
+                                MouseArea {
+                                    id: tagHover
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    ToolTip.visible: containsMouse
+                                    ToolTip.text: Theme.areaName(modelData.area)
+                                }
+                            }
                             Row {
                                 anchors.fill: parent
-                                anchors.leftMargin: 10
+                                anchors.leftMargin: productList.leftPad
                                 anchors.rightMargin: 10
                                 Label { visible: !Theme.compact; width: 30; height: parent.height; verticalAlignment: Text.AlignVCenter; text: index + 1; color: Theme.textMuted }
                                 Label { width: productList.colName; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.name; elide: Text.ElideRight }

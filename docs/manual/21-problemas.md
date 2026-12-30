@@ -25,9 +25,16 @@ Se corrige con una entrada o un ajuste en [Inventario](ayuda:inventario).
 <!-- /admin -->
 
 <!-- mercado -->
+<!-- varias-areas -->
 ## «… es de Mercado» o no encuentro un producto
 
 El buscador y el lector son solo del área abierta. Cambia de área con el selector de la barra o **Ctrl+M**. Si tu usuario atiende una sola área, pide al administrador que lo venda otra persona o que cambie tu usuario.
+<!-- /varias-areas -->
+<!-- una-area -->
+## No encuentro un producto
+
+El buscador y el lector muestran solo lo de tu área. Si no es de tu área, lo cobra otra persona; si debería serlo, avisa al administrador.
+<!-- /una-area -->
 <!-- /mercado -->
 
 ## El lector de barras no hace nada

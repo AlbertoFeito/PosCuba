@@ -29,7 +29,6 @@ class TicketController : public QObject
 
 public:
     // La Tienda imprime igual que siempre, sin bloques por area.
-    void setMarketEdition(bool market) { m_market = market; }
     TicketController(QSqlDatabase db, const Session *session, QObject *parent = nullptr);
 
     QVariantMap settings() const { return m_settings; }
@@ -71,7 +70,6 @@ signals:
     void printersChanged();
 
 private:
-    bool m_market = true;
     TicketInfo info(const QVariantMap &values) const;
     int paperWidth(const QVariantMap &values) const;
     static SaleDetail sampleSale();
