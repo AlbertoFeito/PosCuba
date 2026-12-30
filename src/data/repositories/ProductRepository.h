@@ -15,6 +15,7 @@ struct ProductFilter
     int categoryId = 0;    // 0 = todas
     bool includeInactive = false;
     bool lowStockOnly = false;
+    bool inStockOnly = false;
     Kind kind = All;       // se aplica antes del limite
     QString area;          // Area del producto; vacio = las dos
     int limit = 1000;
@@ -50,6 +51,7 @@ public:
     bool setStock(int id, qint64 stockMilli);
     bool setCost(int id, qint64 costCents);
     bool setPrice(int id, qint64 priceCents);
+    bool setInMenu(int id, bool on);
     bool hasSales(int id);
     bool setSupplyId(int productId, int supplyId);
     int countLowStock(const QString &area = QString());   // solo cerrados de venta

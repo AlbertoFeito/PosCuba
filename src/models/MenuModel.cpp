@@ -29,7 +29,6 @@ QVariant MenuModel::data(const QModelIndex &index, int role) const
         return (m.stockMilli < 0 ? QStringLiteral("-") : QString()) + Money::formatMilli(qAbs(m.stockMilli));
     case StockTextRole:
         return (m.stockMilli < 0 ? QStringLiteral("-") : QString()) + Money::formatMilli(qAbs(m.stockMilli));
-    case SoldOutRole: return m.stockMilli <= 0;
     case LowRole: return m.minStockMilli > 0 && m.stockMilli <= m.minStockMilli;
     case CategoryIdRole:
     case ColorIndexRole: return m.categoryId;
@@ -46,7 +45,6 @@ QHash<int, QByteArray> MenuModel::roleNames() const
         {PriceTextRole, "priceText"},
         {PreparedRole, "prepared"},
         {PortionsTextRole, "portionsText"},
-        {SoldOutRole, "soldOut"},
         {LowRole, "low"},
         {CategoryIdRole, "categoryId"},
         {CategoryNameRole, "categoryName"},

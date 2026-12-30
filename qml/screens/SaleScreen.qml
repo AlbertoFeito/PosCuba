@@ -84,7 +84,7 @@ Item {
             resultsList.currentIndex = 0
             resultsList.forceActiveFocus()
         } else {
-            reject(qsTr("No se encontró «%1».").arg(text))
+            reject(saleCtrl.soldOutMessage() || qsTr("No se encontró «%1».").arg(text))
         }
     }
 
@@ -308,19 +308,16 @@ Item {
                                 id: resultsCatcher
                                 target: searchField
                             }
-                            // Los agotados no se eligen.
-                            Keys.onReturnPressed: if (currentItem && !currentItem.isSoldOut) root.addResult(currentIndex)
-                            Keys.onEnterPressed: if (currentItem && !currentItem.isSoldOut) root.addResult(currentIndex)
+                            Keys.onReturnPressed: if (currentItem) root.addResult(currentIndex)
+                            Keys.onEnterPressed: if (currentItem) root.addResult(currentIndex)
                             Keys.onUpPressed: {
                                 if (currentIndex <= 0) root.focusSearch()
                                 else decrementCurrentIndex()
                             }
 
                             delegate: Rectangle {
-                                readonly property bool isSoldOut: model.soldOut
                                 width: resultsList.width
                                 height: 42
-                                opacity: model.soldOut ? 0.5 : 1
                                 color: ListView.isCurrentItem && resultsList.activeFocus ? Theme.selected("venta")
                                        : (mouse.containsMouse ? Theme.surfaceAlt : "transparent")
                                 RowLayout {
@@ -330,10 +327,9 @@ Item {
                                     Label { text: model.code; color: Theme.textMuted; Layout.preferredWidth: 90; elide: Text.ElideRight }
                                     Label { text: model.name; Layout.fillWidth: true; elide: Text.ElideRight }
                                     Label {
-                                        text: model.soldOut ? qsTr("Agotado")
-                                              : !root.market ? qsTr("stock %1").arg(model.stockText)
+                                        text: !root.market ? qsTr("stock %1").arg(model.stockText)
                                               : model.stockText === "1" ? qsTr("1 queda") : qsTr("%1 quedan").arg(model.stockText)
-                                        color: model.soldOut ? Theme.textMuted : model.lowStock ? Theme.danger : Theme.textMuted
+                                        color: model.lowStock ? Theme.danger : Theme.textMuted
                                         font.pixelSize: Theme.fontSmall
                                     }
                                     Label { text: model.priceText; font.bold: true; Layout.preferredWidth: 90; horizontalAlignment: Text.AlignRight }
@@ -342,8 +338,8 @@ Item {
                                     id: mouse
                                     anchors.fill: parent
                                     hoverEnabled: true
-                                    cursorShape: model.soldOut ? Qt.ArrowCursor : Qt.PointingHandCursor
-                                    onClicked: if (!model.soldOut) root.addResult(index)
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.addResult(index)
                                 }
                             }
                         }
@@ -414,7 +410,6 @@ Item {
                             priceText: model.priceText
                             portionsText: model.stockText
                             kindIcon: !root.cafe ? "" : model.prepared ? "kitchen" : "container"
-                            soldOut: model.soldOut
                             low: model.low
                             tone: Theme.category(model.colorIndex)
                             onClicked: root.addFromMenu(model.productId)
@@ -426,11 +421,11 @@ Item {
                     anchors.centerIn: parent
                     visible: root.market && menuGrid.count === 0
                     iconName: Theme.sectionIcon(root.cafe ? "elaboracion" : "venta")
-                    title: root.cafe ? qsTr("No hay nada en Cafetería.") : qsTr("No hay botones en Mercado.")
+                    title: root.cafe ? qsTr("Nada con existencias en Cafetería.") : qsTr("Ningún botón con existencias en Mercado.")
                     hint: !app.isAdmin
-                          ? qsTr("Pide a un administrador que añada productos. Mientras tanto, usa el buscador.")
-                          : root.cafe ? qsTr("Crea los productos en Menú (Ctrl+2).")
-                                      : qsTr("Entra en Productos (Ctrl+2), abre un producto y marca «Mostrar como botón en Venta».")
+                          ? qsTr("Pide a un administrador que dé entrada o ponga más botones. Mientras tanto, usa el buscador.")
+                          : root.cafe ? qsTr("Suma raciones en Elaboración o da entrada en Inventario. Los botones se marcan en Menú (Ctrl+2).")
+                                      : qsTr("Da entrada en Inventario (Ctrl+3) o marca más productos en la columna «Botón» de Productos (Ctrl+2).")
                 }
             }
 

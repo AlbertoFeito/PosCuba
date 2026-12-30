@@ -21,7 +21,7 @@ En **Raciones** (Ctrl+Shift+E):
 
 Lo pueden hacer el administrador y el cajero; queda el nombre de quien lo hizo.
 
-Al vender, las raciones bajan solas. **Sin raciones no se vende**: hay que sumarlas antes. En el menú de [Venta](ayuda:venta) se ve cuántas quedan, o *Agotado*.
+Al vender, las raciones bajan solas. **Sin raciones no se vende**: hay que sumarlas antes. En el menú de [Venta](ayuda:venta) se ve cuántas quedan; al llegar a cero, el botón desaparece hasta sumar más.
 
 ## La tabla
 

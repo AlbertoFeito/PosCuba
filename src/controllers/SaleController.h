@@ -72,6 +72,8 @@ public:
     QVariantList currencies() const { return m_currencies; }
     QString baseCurrency() const { return m_baseCurrency; }
 
+    // Si la busqueda solo coincide con algo agotado (que no sale en la lista), el aviso; si no, vacio.
+    Q_INVOKABLE QString soldOutMessage();
     // "codigo", "codigo de barras" o "3*codigo". Salida: { ok, row, error, notFound, otherArea }
     // otherArea: el producto solo existe en la otra area y el usuario puede cambiar a ella.
     // Ninguna via pasa de las existencias.

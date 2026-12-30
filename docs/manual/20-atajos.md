@@ -89,6 +89,7 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 | Ctrl+I | Importar o exportar productos |
 | F2 | Buscar |
 | Enter o F3 | Editar el elegido |
+| Ctrl+B | Poner o quitar el botón de Venta (Mercado) |
 | Supr | Desactivar o reactivar |
 | Ctrl+S | Guardar (en la ventana del producto) | <!-- solo-admin -->
 

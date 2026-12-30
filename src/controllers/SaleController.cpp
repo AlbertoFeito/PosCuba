@@ -1,6 +1,5 @@
 #include "SaleController.h"
 
-#include <algorithm>
 
 #include "core/Area.h"
 #include "core/Money.h"
@@ -62,11 +61,10 @@ void SaleController::refreshResults()
     f.limit = 30;
     f.kind = m_kind;
     f.area = m_area;
+    f.inStockOnly = true;   // lo agotado no sale en Venta
     QVector<Product> found;
     if (!m_searchText.trimmed().isEmpty())
         found = m_productsRepo.find(f);
-    // Los agotados, al final.
-    std::stable_partition(found.begin(), found.end(), [](const Product &p) { return p.stockMilli > 0; });
     m_results.setProducts(found);
 
     // Las existencias pudieron cambiar con la cuenta abierta: la linea lo marca.
@@ -80,6 +78,19 @@ void SaleController::refreshResults()
     }
     if (changed)
         emit totalsChanged();
+}
+
+QString SaleController::soldOutMessage()
+{
+    ProductFilter f;
+    f.text = m_searchText;
+    f.limit = 1;
+    f.kind = m_kind;
+    f.area = m_area;
+    if (m_searchText.trimmed().isEmpty() || m_results.rowCount() > 0)
+        return QString();
+    const QVector<Product> found = m_productsRepo.find(f);
+    return found.isEmpty() ? QString() : tr("%1 está agotado.").arg(found.first().name);
 }
 
 bool SaleController::hasMarket() const { return !linesOf(m_cart.lines(), false).isEmpty(); }

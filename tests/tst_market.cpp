@@ -13,6 +13,7 @@
 #include "controllers/SaleController.h"
 #include "controllers/TicketController.h"
 #include "core/TicketFormatter.h"
+#include "core/User.h"
 #include "core/services/CashService.h"
 #include "core/services/MarketService.h"
 #include "core/services/OrderService.h"
@@ -280,6 +281,31 @@ private slots:
         QVERIFY(ctrl.addPortions(m_pizza.id, QStringLiteral("1"), QString()).value(QStringLiteral("ok")).toBool());
         QCOMPARE(resets.size(), 0);
         QCOMPARE(changes.size(), 1);
+
+        // Sin raciones desaparece; con una vuelve.
+        QSqlQuery(Database::connection()).exec(QStringLiteral("UPDATE products SET stock_milli = 0 WHERE id = %1").arg(m_pizza.id));
+        ctrl.refresh();
+        QCOMPARE(menu->rowCount(), 0);
+        QVERIFY(ctrl.addPortions(m_pizza.id, QStringLiteral("1"), QString()).value(QStringLiteral("ok")).toBool());
+        QCOMPARE(menu->rowCount(), 1);
+
+        // El boton se quita y se pone desde la lista, sin recargarla.
+        ProductController products(Database::connection(), &m_admin);
+        products.setArea(QStringLiteral("cafe"));
+        products.reload();
+        QSignalSpy listReset(products.products(), &QAbstractItemModel::modelReset);
+        QVERIFY(products.setInMenu(m_pizza.id, false).value(QStringLiteral("ok")).toBool());
+        QCOMPARE(listReset.size(), 0);
+        QVERIFY(!role(products.products(), 0, "inMenu").toBool());
+        ctrl.refresh();
+        QCOMPARE(menu->rowCount(), 0);
+        QVERIFY(products.setInMenu(m_pizza.id, true).value(QStringLiteral("ok")).toBool());
+        ctrl.refresh();
+        QCOMPARE(menu->rowCount(), 1);
+        Session cashier = m_admin;
+        cashier.role = Role::cashier();
+        ProductController denied(Database::connection(), &cashier);
+        QVERIFY(!denied.setInMenu(m_pizza.id, false).value(QStringLiteral("ok")).toBool());
 
         QCOMPARE(ctrl.containerChoices().size(), 2);   // Sin envase + Cola
         QVERIFY(!ctrl.saveSettings({{QStringLiteral("containerProductId"), m_pizza.id}})

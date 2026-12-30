@@ -60,11 +60,11 @@ QVector<MenuItem> MarketService::menu(bool withPrepared, const QString &area)
     QString sql = QStringLiteral(
         "SELECT p.id, p.name, p.price_cents, p.kind, p.stock_milli, p.min_stock_milli, "
         "COALESCE(p.category_id, 0), c.name FROM products p LEFT JOIN categories c ON c.id = p.category_id "
-        "WHERE p.active = 1 AND p.in_menu = 1 AND p.area = 'sale' AND p.shelf = :shelf ");
+        "WHERE p.active = 1 AND p.in_menu = 1 AND p.area = 'sale' AND p.shelf = :shelf "
+        "AND p.stock_milli > 0 ");
     if (!withPrepared)
         sql += QStringLiteral("AND p.kind = 'closed' ");
-    // Los agotados, al final de su categoria.
-    sql += QStringLiteral("ORDER BY c.name IS NULL, c.name COLLATE NOCASE, p.stock_milli <= 0, p.name COLLATE NOCASE");
+    sql += QStringLiteral("ORDER BY c.name IS NULL, c.name COLLATE NOCASE, p.name COLLATE NOCASE");
     QSqlQuery q(m_db);
     q.prepare(sql);
     q.bindValue(QStringLiteral(":shelf"), area);

@@ -301,7 +301,10 @@ private slots:
         QCOMPARE(err(sale.addByCode(QStringLiteral("750"))), QStringLiteral("Refresco está agotado."));
         QCOMPARE(err(sale.addProduct(m_cold.id)), QStringLiteral("Refresco está agotado."));
         sale.setSearchText(QStringLiteral("Refresco"));
-        QVERIFY(role(sale.searchResults(), 0, "soldOut").toBool());
+        QCOMPARE(sale.searchResults()->rowCount(), 0);   // no sale en la lista, pero se explica
+        QCOMPARE(sale.soldOutMessage(), QStringLiteral("Refresco está agotado."));
+        sale.setSearchText(QStringLiteral("nada de esto"));
+        QCOMPARE(sale.soldOutMessage(), QString());
 
         // Envase.
         sale.setArea(kCafe);

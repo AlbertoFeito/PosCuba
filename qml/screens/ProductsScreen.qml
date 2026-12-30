@@ -13,6 +13,7 @@ Item {
     readonly property int colCategory: Theme.compact ? 110 : 170
     readonly property int colMoney: Theme.col(110)
     readonly property int colStock: Theme.col(120)
+    readonly property int colButton: market ? (Theme.compact ? 62 : 90) : 0
 
     // Cada area lista lo suyo: Mercado sus cerrados; Cafeteria el menu (elaborados y cerrados).
     // Los insumos se crean y editan en la pantalla Insumos.
@@ -66,6 +67,21 @@ Item {
         }
     }
 
+    // Pone o quita el boton de Venta sin abrir la ficha.
+    function setButton(row, on) {
+        var r = productCtrl.setInMenu(productCtrl.products.idAt(row), on)
+        if (!r.ok)
+            notify(r.error, true)
+        return r.ok
+    }
+
+    function toggleButtonCurrent() {
+        var item = list.currentItem
+        if (market && item && item.isActive && setButton(list.currentIndex, !item.hasButton))
+            notify(item.hasButton ? qsTr("«%1» sale como botón en Venta.").arg(item.productName)
+                                  : qsTr("«%1» ya no sale como botón.").arg(item.productName), false)
+    }
+
     function selectId(id) {
         var row = productCtrl.products.rowOfId(id)
         if (row >= 0) {
@@ -97,6 +113,7 @@ Item {
         enabled: root.interactive
         onActivated: root.editCurrent()
     }
+    Shortcut { sequence: "Ctrl+B"; enabled: root.interactive && root.market; onActivated: root.toggleButtonCurrent() }
 
     Timer {
         id: searchDebounce
@@ -263,13 +280,14 @@ Item {
                         Label { width: root.colMoney; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Costo"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Precio de costo: lo que te cuesta a ti. Se usa para calcular la ganancia.") } }
                         Label { width: root.colMoney; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Precio"); font.bold: true; color: Theme.textMuted }
                         Label { width: root.colStock; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: root.cafeArea ? qsTr("Quedan") : qsTr("Stock"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Existencia actual. En rojo si está en el stock mínimo o por debajo.") } }
+                        Label { visible: root.market; width: root.colButton; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignHCenter; text: qsTr("Botón"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Marcado: sale como botón en la pantalla de Venta mientras tenga existencias. Ctrl+B lo cambia en el producto elegido.") } }
                     }
                 }
 
                 ListView {
                     id: list
                     readonly property int nameWidth: Math.max(160, width - 24 - root.colCode - root.colCategory
-                                                                  - 2 * root.colMoney - root.colStock)
+                                                                  - 2 * root.colMoney - root.colStock - root.colButton)
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
@@ -299,6 +317,7 @@ Item {
                         id: row
                         readonly property bool isActive: model.active
                         readonly property string productName: model.name
+                        readonly property bool hasButton: model.inMenu
 
                         width: list.width
                         height: Theme.rowHeight
@@ -334,12 +353,6 @@ Item {
                                         text: Theme.compact ? qsTr("Elab.") : qsTr("Elaborado")
                                         tone: Theme.areaColor("cafe")
                                     }
-                                    // Lo elaborado lleva boton de serie: se marca la excepcion.
-                                    Badge {
-                                        visible: app.marketEdition && (model.prepared ? !model.inMenu : model.inMenu)
-                                        text: model.prepared ? qsTr("Sin botón") : qsTr("Con botón")
-                                        tone: model.prepared ? Theme.warning : Theme.areaColor(model.area)
-                                    }
                                 }
                             }
                             Label { width: root.colCategory; height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.categoryName; color: Theme.textMuted; elide: Text.ElideRight }
@@ -364,6 +377,26 @@ Item {
                                 root.editCurrent()
                             }
                         }
+
+                        // Encima del MouseArea: marcar no abre ni mueve nada.
+                        AppCheckBox {
+                            visible: root.market
+                            objectName: "buttonCheck"
+                            anchors.right: parent.right
+                            anchors.rightMargin: 12
+                            width: root.colButton
+                            height: parent.height
+                            leftPadding: Math.round((width - indicator.width) / 2)
+                            tone: Theme.areaColor(model.area)
+                            enabled: row.isActive
+                            focusPolicy: Qt.NoFocus
+                            checked: row.hasButton
+                            onToggled: {
+                                list.currentIndex = index
+                                root.setButton(index, checked)
+                                checked = Qt.binding(function() { return row.hasButton })
+                            }
+                        }
                     }
 
                     EmptyState {
@@ -382,7 +415,8 @@ Item {
             Layout.fillWidth: true
             Label {
                 text: qsTr("%n producto(s)", "", list.count) + "   ·   "
-                      + qsTr("Enter/F3: editar   Supr: desactivar/reactivar   Esc: volver a buscar")
+                      + (root.market ? qsTr("Enter/F3: editar   Ctrl+B: botón   Supr: desactivar/reactivar   Esc: volver a buscar")
+                                     : qsTr("Enter/F3: editar   Supr: desactivar/reactivar   Esc: volver a buscar"))
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall
                 Layout.fillWidth: true

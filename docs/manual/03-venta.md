@@ -17,7 +17,7 @@ Si escaneas o agregas un producto que ya está en el carrito, se suma a la misma
 
 Si algo se rechaza (agotado, no alcanza o no se encuentra), lo escrito queda **seleccionado**: el siguiente escaneo lo reemplaza, sin borrar nada a mano.
 
-Los productos **desactivados** no aparecen. No se puede agregar más de lo que queda, ni nada agotado. Si las existencias bajan con la cuenta abierta, la línea muestra *stock insuficiente* en amarillo y no se puede cobrar hasta corregirla.
+Los productos **desactivados** no aparecen. No se puede agregar más de lo que queda, ni nada agotado: lo agotado no sale en la lista y, si se escanea, se avisa. Si las existencias bajan con la cuenta abierta, la línea muestra *stock insuficiente* en amarillo y no se puede cobrar hasta corregirla.
 
 ## Cambiar el carrito
 
@@ -64,7 +64,7 @@ Arriba dice **Venta · Mercado** o **Venta · Cafetería**: es el área abierta,
 Arriba dice **Venta** y el nombre de tu área. Los botones, las categorías, el buscador y el lector son **solo de ella**.
 <!-- /una-area -->
 
-- Cada botón dice cuántos quedan. Con 0 sale gris, **Agotado**, y no se puede pulsar; en la lista del buscador tampoco se elige. Los agotados van al final.
+- Cada botón dice cuántos quedan. Lo que se acaba **desaparece** de los botones y del buscador, y vuelve solo cuando se le da entrada.
 - Un producto sin botón se agrega con el buscador o el lector.
 <!-- varias-areas -->
 - Si el código es de un producto de la otra área, no se agrega y se avisa, por ejemplo «Arroz es de Mercado. Cambia de área para venderlo.». Si ese producto está también en el área abierta, se toma el de esta.

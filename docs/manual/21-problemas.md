@@ -17,9 +17,9 @@ Abre la caja con **F8** y el fondo inicial. Ver [Caja](ayuda:caja).
 - Si es un código de barras nuevo, agrégalo al producto en Productos → Editar → *Código de barras*.
 <!-- /admin -->
 
-## Un producto sale «Agotado» o no deja subir la cantidad
+## Un producto no sale en Venta, dice «agotado» o no deja subir la cantidad
 
-No queda más: sin existencias no se vende. Si en el estante sí hay, pide al administrador que corrija la existencia.
+No queda más: sin existencias no se vende, y el producto desaparece de Venta hasta que se le dé entrada. Si en el estante sí hay, pide al administrador que corrija la existencia.
 <!-- admin -->
 Se corrige con una entrada o un ajuste en [Inventario](ayuda:inventario).
 <!-- /admin -->

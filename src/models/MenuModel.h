@@ -18,7 +18,6 @@ public:
         PriceTextRole,
         PreparedRole,
         PortionsTextRole,
-        SoldOutRole,
         LowRole,
         CategoryIdRole,
         CategoryNameRole,

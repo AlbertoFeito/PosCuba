@@ -63,6 +63,8 @@ public:
     Q_INVOKABLE QVariantMap save(const QVariantMap &form);
     // Salida: { ok, error, id }
     Q_INVOKABLE QVariantMap setActive(int id, bool active);
+    // Boton de Venta, sin abrir la ficha (solo PosCuba Mercado). Salida: { ok, error, id }
+    Q_INVOKABLE QVariantMap setInMenu(int id, bool on);
     // Salida: { ok, error, id }
     Q_INVOKABLE QVariantMap addCategory(const QString &name);
     Q_INVOKABLE QString nextCode();

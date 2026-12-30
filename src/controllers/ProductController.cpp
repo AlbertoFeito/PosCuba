@@ -195,6 +195,17 @@ QVariantMap ProductController::setActive(int id, bool active)
     return result(true, QString(), id);
 }
 
+QVariantMap ProductController::setInMenu(int id, bool on)
+{
+    if (!isAdmin())
+        return result(false, tr("Solo un administrador puede hacer esto."), id);
+    if (!m_market || !m_service.products().setInMenu(id, on))
+        return result(false, tr("No se pudo cambiar el botón de Venta."), id);
+    m_products.setInMenu(id, on);   // sin recargar: la lista no se mueve
+    emit productsChanged();
+    return result(true, QString(), id);
+}
+
 QVariantMap ProductController::addCategory(const QString &name)
 {
     if (!isAdmin())

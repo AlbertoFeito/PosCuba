@@ -36,7 +36,6 @@ QVariant ProductListModel::data(const QModelIndex &index, int role) const
     case PreparedRole: return p.isPrepared();
     case InMenuRole: return p.inMenu;
     case SupplyRole: return p.isSupply();
-    case SoldOutRole: return p.stockMilli <= 0;
     case AreaRole: return p.area;
     case TwinIdRole: return p.twinId;
     default: return QVariant();
@@ -62,7 +61,6 @@ QHash<int, QByteArray> ProductListModel::roleNames() const
         {PreparedRole, "prepared"},
         {InMenuRole, "inMenu"},
         {SupplyRole, "supply"},
-        {SoldOutRole, "soldOut"},
         {AreaRole, "area"},
         {TwinIdRole, "twinId"},
     };
@@ -76,6 +74,15 @@ void ProductListModel::setProducts(const QVector<Product> &products)
     endResetModel();
     if (old != m_items.size())
         emit countChanged();
+}
+
+void ProductListModel::setInMenu(int id, bool on)
+{
+    const int row = rowOfId(id);
+    if (row < 0)
+        return;
+    m_items[row].inMenu = on;
+    emit dataChanged(index(row), index(row), {InMenuRole});
 }
 
 int ProductListModel::rowOfId(int id) const

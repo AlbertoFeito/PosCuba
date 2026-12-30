@@ -28,7 +28,6 @@ public:
         PreparedRole,
         InMenuRole,
         SupplyRole,
-        SoldOutRole,
         AreaRole,
         TwinIdRole,
     };
@@ -39,6 +38,7 @@ public:
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
+    void setInMenu(int id, bool on);
     void setProducts(const QVector<Product> &products);
     int count() const { return m_items.size(); }
 

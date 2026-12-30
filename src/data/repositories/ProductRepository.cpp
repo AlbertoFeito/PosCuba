@@ -99,6 +99,8 @@ QVector<Product> ProductRepository::find(const ProductFilter &f)
         sql += QStringLiteral("AND p.category_id = :cat ");
     if (f.lowStockOnly)
         sql += QStringLiteral("AND p.min_stock_milli > 0 AND p.stock_milli <= p.min_stock_milli ");
+    if (f.inStockOnly)
+        sql += QStringLiteral("AND p.stock_milli > 0 ");
     if (!text.isEmpty())
         sql += QStringLiteral("AND (p.name LIKE :like ESCAPE '\\' OR p.code LIKE :prefix ESCAPE '\\' "
                               "OR " POS_BARCODE " = :barcode) ");
@@ -351,6 +353,20 @@ bool ProductRepository::setCost(int id, qint64 costCents)
     q.prepare(QStringLiteral("UPDATE products SET cost_cents = :c, updated_at = datetime('now','localtime') "
                              "WHERE id = :id"));
     q.bindValue(QStringLiteral(":c"), costCents);
+    q.bindValue(QStringLiteral(":id"), id);
+    if (!q.exec()) {
+        m_lastError = q.lastError().text();
+        return false;
+    }
+    return q.numRowsAffected() == 1;
+}
+
+bool ProductRepository::setInMenu(int id, bool on)
+{
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral("UPDATE products SET in_menu = :m, updated_at = datetime('now','localtime') "
+                             "WHERE id = :id AND area = 'sale'"));
+    q.bindValue(QStringLiteral(":m"), on ? 1 : 0);
     q.bindValue(QStringLiteral(":id"), id);
     if (!q.exec()) {
         m_lastError = q.lastError().text();
