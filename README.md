@@ -30,7 +30,11 @@ Si en una PC vieja la ventana sale en negro, usar `PosCuba (modo compatible).bat
 
 ## Dos ediciones (1.6 en adelante)
 - **PosCuba** (Tienda): solo productos cerrados.
-- **PosCuba Mercado**: además productos de elaboración, con menú, pedidos (para aquí / para llevar), comanda, raciones y mermas.
+- **PosCuba Mercado**: dos áreas separadas, **Mercado** (lo que se vende cerrado) y **Cafetería** (lo elaborado y lo frío listo para tomar), cada una con su color, productos, precios y existencias. La cuenta es una sola.
+  - Un mismo producto puede estar en las dos áreas con el mismo código de barras; hay traslados entre ellas y las compras eligen el destino.
+  - Cafetería: menú con botones, pedidos numerados cada día (para aquí / para llevar), comanda, raciones y mermas.
+  - Insumos de elaboración con existencia aparte, que nunca se venden.
+  - Un cajero puede atender las dos áreas o solo una.
 
 Es el mismo código y la **misma base de datos**; por eso solo se puede tener una abierta a la vez.
 
@@ -50,9 +54,10 @@ Es el mismo código y la **misma base de datos**; por eso solo se puede tener un
 | Pantalla | Teclas |
 |---|---|
 | General | F1 manual · Ctrl+1…9 pantallas · Ctrl+Shift+C clientes · Ctrl+Shift+G gastos · Ctrl+Shift+P compras · Ctrl+L cerrar sesión · Ctrl+Q salir |
+| Mercado y Cafetería | Ctrl+M cambiar de área (F5 en Venta) · Ctrl+Shift+O pedidos · Ctrl+Shift+E raciones · Ctrl+Shift+I insumos |
 | Venta | F2 buscar · `3*código` cantidad · F3 cantidad · `+`/`−` ajustar · Supr quitar línea · F7 descuento · F4 cobrar · F10 ventas recientes (reimprimir, devolver, anular) · F8 abrir caja · Esc cancelar |
 | Cobro | Enter confirmar · F6 cambiar moneda del efectivo · F8 QR de Transfermóvil · F9 lo que falta a crédito · Tab siguiente campo · Esc volver |
-| Productos | Ctrl+N nuevo · Ctrl+P cambiar precios · Ctrl+I importar/exportar · F2 buscar · Enter/F3 editar · Supr desactivar · Ctrl+S guardar |
+| Productos | Ctrl+N nuevo · Ctrl+P cambiar precios · Ctrl+I importar/exportar · Ctrl+B botón de Venta (Mercado) · F2 buscar · Enter/F3 editar · Supr desactivar · Ctrl+S guardar |
 | Inventario | F5 entrada · F6 ajuste |
 | Caja | F8 abrir · F9 cerrar (arqueo) |
 | Clientes | Ctrl+N nuevo · F2 buscar · Enter/F3 editar · F5 abono |
@@ -88,7 +93,8 @@ Respaldo automático una vez al día y al cerrar caja; se conservan los últimos
 ## Decisiones técnicas
 - **Dinero** en enteros (centavos) y **cantidades** en milésimas: sin errores de redondeo con decimales.
 - **Venta en una transacción**: venta, líneas, pagos y descuento de stock se guardan juntos o no se guarda nada.
-- **Stock negativo**: solo con confirmación explícita.
+- **Sin existencias no se vende**: se comprueba en la pantalla y otra vez al guardar la venta.
+- **Ganancia neta**: ganancia bruta menos gastos y pérdidas (merma, roto o vencido), a costo. Lo devuelto que no vuelve al inventario también cuenta como pérdida.
 - **Monedas**: precios en la moneda base; otras monedas se aceptan en efectivo con su tasa. Cada pago guarda la tasa usada.
 - **PIN**: SHA-256 con sal por usuario; bloqueo de 30 s tras 5 fallos.
 - **Migraciones** versionadas (`PRAGMA user_version`); los respaldos viejos se migran al restaurar.
@@ -99,9 +105,9 @@ Respaldo automático una vez al día y al cerrar caja; se conservan los últimos
 src/core        dominio y servicios (sin QML)   src/data        SQLite: conexión, migraciones, repositorios
 src/models      modelos de lista para QML        src/controllers objetos expuestos a QML
 src/printing    impresión de tickets             qml/            pantallas, diálogos, tema
-tests/          QtTest (19 suites)               scripts/        build.ps1, deploy.ps1
+tests/          QtTest (23 suites)               scripts/        build.ps1, deploy.ps1
 docs/manual/    manual de usuario (Markdown)     installer/      script de Inno Setup
 ```
 
 ## Tests
-`.\scripts\build.ps1 ... -Test` o `ctest` en la carpeta de compilación. Cubren dinero, productos, inventario, cálculo de venta y vuelto, venta completa y cierre de caja, ticket, impresión a PDF, reportes, usuarios, respaldos, monedas, devoluciones, cambio de precios, importación de productos, fiado, gastos, compras y el manual (secciones, enlaces, búsqueda y que cada tema de ayuda que pide la interfaz exista).
+`.\scripts\build.ps1 ... -Test` o `ctest` en la carpeta de compilación. Cubren dinero, productos, inventario, cálculo de venta y vuelto, venta completa y cierre de caja, ticket, impresión a PDF, reportes, usuarios, respaldos, monedas, devoluciones, cambio de precios, importación de productos, fiado, gastos, compras, áreas, pedidos, raciones, insumos, el lector de códigos y el manual (secciones, enlaces, búsqueda y que cada tema de ayuda que pide la interfaz exista). `tst_week` simula semanas de operaciones al azar y compara caja, existencias, deudas y ganancias con cuentas aparte.
