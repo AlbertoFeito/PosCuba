@@ -5,7 +5,8 @@ import "../theme"
 import "../components"
 
 // Crear usuario, editar nombre/rol o asignar un PIN nuevo (mode: "create" | "edit" | "pin").
-Dialog {
+AppDialog {
+    section: "usuarios"
     id: dlg
     onAboutToShow: help.enter("usuarios")
     onAboutToHide: help.leave("usuarios")
@@ -15,6 +16,10 @@ Dialog {
     property string errorText: ""
     signal done()
 
+    // Que area atiende (solo cajeros y solo en la edicion Mercado).
+    readonly property var shelves: ["", "market", "cafe"]
+    readonly property bool showShelf: app.marketEdition === true && showIdentity && roleCombo.currentIndex === 1
+
     readonly property bool showIdentity: mode !== "pin"
     readonly property bool showPin: mode !== "edit"
 
@@ -23,6 +28,7 @@ Dialog {
         userId = 0
         nameField.text = ""
         roleCombo.currentIndex = 1
+        shelfCombo.currentIndex = 0
         pinField.text = ""
         confirmField.text = ""
         errorText = ""
@@ -35,6 +41,7 @@ Dialog {
         userName = u.name
         nameField.text = u.name
         roleCombo.currentIndex = u.role === "admin" ? 0 : 1
+        shelfCombo.currentIndex = Math.max(0, shelves.indexOf(u.shelf))
         errorText = ""
         open()
     }
@@ -53,9 +60,11 @@ Dialog {
         var role = roleCombo.currentIndex === 0 ? "admin" : "cashier"
         var r
         if (mode === "create")
-            r = userCtrl.create(nameField.text, role, pinField.text, confirmField.text)
+            r = userCtrl.create(nameField.text, role, pinField.text, confirmField.text,
+                                showShelf ? shelves[shelfCombo.currentIndex] : "")
         else if (mode === "edit")
-            r = userCtrl.update(userId, nameField.text, role)
+            r = userCtrl.update(userId, nameField.text, role,
+                                app.marketEdition ? shelves[shelfCombo.currentIndex] : "keep")
         else
             r = userCtrl.resetPin(userId, pinField.text, confirmField.text)
         if (r.ok) {
@@ -90,7 +99,8 @@ Dialog {
             rowSpacing: 10
 
             Label { text: qsTr("Nombre *"); visible: dlg.showIdentity }
-            TextField {
+            AppTextField {
+                tone: Theme.section("usuarios")
                 id: nameField
                 visible: dlg.showIdentity
                 Layout.fillWidth: true
@@ -100,16 +110,28 @@ Dialog {
             }
 
             Label { text: qsTr("Rol"); visible: dlg.showIdentity }
-            ComboBox {
+            AppComboBox {
+                tone: Theme.section("usuarios")
                 id: roleCombo
                 visible: dlg.showIdentity
                 Layout.fillWidth: true
                 model: [qsTr("Administrador: acceso completo"), qsTr("Cajero: venta y caja")]
-                HelpTip { text: qsTr("Administrador: todo. Cajero: solo Venta y Caja.") }
+                HelpTip { text: app.marketEdition ? qsTr("Administrador: todo. Cajero: Venta, Pedidos, Raciones, Insumos, Caja y Clientes.") : qsTr("Administrador: todo. Cajero: Venta, Caja y Clientes.") }
+            }
+
+            Label { text: qsTr("Atiende"); visible: dlg.showShelf }
+            AppComboBox {
+                tone: Theme.section("usuarios")
+                id: shelfCombo
+                visible: dlg.showShelf
+                Layout.fillWidth: true
+                model: [qsTr("Las dos áreas"), qsTr("Solo Mercado"), qsTr("Solo Cafetería")]
+                HelpTip { text: qsTr("Un cajero de una sola área no cambia de área ni ve lo de la otra.") }
             }
 
             Label { text: qsTr("PIN *"); visible: dlg.showPin }
-            TextField {
+            AppTextField {
+                tone: Theme.section("usuarios")
                 id: pinField
                 visible: dlg.showPin
                 Layout.fillWidth: true
@@ -122,7 +144,8 @@ Dialog {
             }
 
             Label { text: qsTr("Repetir PIN *"); visible: dlg.showPin }
-            TextField {
+            AppTextField {
+                tone: Theme.section("usuarios")
                 id: confirmField
                 visible: dlg.showPin
                 Layout.fillWidth: true
@@ -143,8 +166,8 @@ Dialog {
 
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Guardar (Enter)"); onClicked: dlg.trySave() }
+            AppButton { tone: Theme.section("usuarios"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("usuarios"); iconName: "save"; text: qsTr("Guardar (Enter)"); onClicked: dlg.trySave() }
         }
     }
 }

@@ -5,6 +5,7 @@
 #include <QMap>
 #include <QRegularExpression>
 
+#include "core/Area.h"
 #include "core/CsvReader.h"
 #include "core/HelpCatalog.h"
 #include "core/Money.h"
@@ -207,9 +208,11 @@ ImportPlan ProductImportService::plan(const QString &csvText, bool updateStock)
         if (!code.isEmpty())
             found = m_products.products().getByCode(code, &existing);
         else if (!barcode.isEmpty())
-            found = m_products.products().getByBarcode(barcode, &existing);
+            found = m_products.products().getByBarcode(barcode, &existing, m_area);
 
         Product p = found ? existing : Product();
+        if (!found && !m_area.isEmpty())
+            p.area = m_area;
         if (!found) {
             p.code = code;
             ir.autoCode = code.isEmpty();
@@ -264,6 +267,21 @@ ImportPlan ProductImportService::plan(const QString &csvText, bool updateStock)
             p.categoryName = ir.categoryName;
         }
 
+        if (p.isPrepared())
+            p.unit = QStringLiteral("u");
+
+        // Importar solo toca el area abierta. Tampoco convierte ni modifica insumos (y la Tienda,
+        // que no nombra la otra area, ni los elaborados).
+        if (found && !m_area.isEmpty() && existing.area != m_area && !existing.isSupply()) {
+            fail(m_exportKind == ProductFilter::Closed
+                     ? tr("El código %1 ya está en uso: usa otro.").arg(existing.code)
+                     : tr("El código %1 es de «%2», de %3: cambia de área para importarlo.")
+                           .arg(existing.code, existing.name, Area::name(existing.area)));
+        } else if (found && existing.isSupply())
+            fail(tr("«%1» es un insumo de elaboración: no se cambia al importar.").arg(existing.name));
+        else if (found && existing.isPrepared() && m_exportKind == ProductFilter::Closed)
+            fail(tr("«%1» es de elaboración: solo se cambia en PosCuba Mercado.").arg(existing.name));
+
         if (ir.status == ImportRow::Error && !ir.error.isEmpty()) {
             ir.product = p;
             plan.rows.append(ir);
@@ -284,7 +302,7 @@ ImportPlan ProductImportService::plan(const QString &csvText, bool updateStock)
             const QString invalid = ProductValidator::validate(check);
             if (!invalid.isEmpty()) {
                 fail(invalid);
-            } else if (!p.barcode.isEmpty() && m_products.products().barcodeExists(p.barcode, p.id)) {
+            } else if (!p.barcode.isEmpty() && m_products.products().barcodeExists(p.barcode, p.id, p.area)) {
                 fail(tr("El código de barras %1 ya es de otro producto.").arg(p.barcode));
             }
         }
@@ -437,6 +455,8 @@ bool ProductImportService::exportTo(const QString &path, CsvWriter::Format forma
     const CsvWriter csv(format);
     ProductFilter f;
     f.includeInactive = includeInactive;
+    f.kind = m_exportKind;
+    f.area = m_area;
     f.limit = 1000000;
     QVector<QStringList> rows;
     for (const Product &p : m_products.products().find(f)) {

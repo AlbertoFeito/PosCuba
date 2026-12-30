@@ -10,6 +10,7 @@
 #include "core/Product.h"
 #include "core/services/InventoryService.h"
 #include "core/services/ProductService.h"
+#include "data/repositories/ProductRepository.h"
 
 // Importacion y exportacion del catalogo de productos en CSV.
 // Las columnas se reconocen por su encabezado (con o sin tildes, en espanol o ingles).
@@ -63,7 +64,12 @@ struct ImportResult
 class ProductImportService
 {
 public:
+    // La edicion Tienda no exporta productos de elaboracion.
+    // Closed = edicion Tienda: tampoco se importan cambios a productos de elaboracion.
+    void setExportKind(ProductFilter::Kind kind) { m_exportKind = kind; }
     explicit ProductImportService(QSqlDatabase db);
+    // Area abierta: se exporta solo ella, los nuevos quedan en ella y no se cambia nada de la otra.
+    void setArea(const QString &area) { m_area = area; }   // vacio = las dos
 
     // "1.234,50" "1,234.50" "1234.5" "$ 120" -> texto con punto decimal y sin miles
     static QString normalizeNumber(const QString &text);
@@ -82,5 +88,7 @@ public:
 private:
     QSqlDatabase m_db;
     ProductService m_products;
+    ProductFilter::Kind m_exportKind = ProductFilter::ForSale;
+    QString m_area;
     InventoryService m_inventory;
 };

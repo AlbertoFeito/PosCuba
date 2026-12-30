@@ -56,7 +56,7 @@ class TstCredit : public QObject
     CheckoutResult sell(qint64 qty, const QVector<Payment> &payments, int customer)
     {
         SaleService s(Database::connection());
-        return s.checkout({line(qty)}, 0, payments, m_user, true, customer);
+        return s.checkout({line(qty)}, 0, payments, m_user, customer);
     }
 
 private slots:

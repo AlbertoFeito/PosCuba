@@ -8,6 +8,7 @@
 #include <QVector>
 
 #include "core/HelpCatalog.h"
+#include "core/Session.h"
 
 // Manual de usuario y ayuda contextual, expuesto a QML como "help".
 // topic: la seccion que corresponde a lo que el usuario tiene delante (el dialogo abierto
@@ -15,14 +16,22 @@
 class HelpController : public QObject
 {
     Q_OBJECT
-    // [{ id, title }]
-    Q_PROPERTY(QVariantList sections READ sections CONSTANT)
+    // [{ id, title }]: solo los temas que el usuario puede usar, en la edicion instalada.
+    Q_PROPERTY(QVariantList sections READ sections NOTIFY sectionsChanged)
+    // "Manual de usuario" (administrador) o "Ayuda"
+    Q_PROPERTY(QString manualTitle READ manualTitle NOTIFY sectionsChanged)
     Q_PROPERTY(bool showTips READ showTips WRITE setShowTips NOTIFY showTipsChanged)
     Q_PROPERTY(QString pageTopic READ pageTopic WRITE setPageTopic NOTIFY topicChanged)
     Q_PROPERTY(QString topic READ topic NOTIFY topicChanged)
 
 public:
     explicit HelpController(QSqlDatabase db, QObject *parent = nullptr);
+
+    // Antes de cargar la interfaz: la edicion Tienda no muestra lo de Mercado.
+    void setMarketEdition(bool market);
+    // Quien esta usando el programa (nullptr = administrador, como en las pruebas).
+    void setSession(const Session *session);
+    QString manualTitle() const;
 
     QVariantList sections() const;
     bool showTips() const { return m_showTips; }
@@ -49,16 +58,27 @@ public:
     Q_INVOKABLE void leave(const QString &topic);
 
 public slots:
+    // Entro o salio un usuario: cambia lo que se ve del manual.
+    void sessionChanged();
+
     // Tras restaurar un respaldo: releer la preferencia.
     void reloadSettings();
 
 signals:
     void showTipsChanged();
+    void sectionsChanged();
     void topicChanged();
 
 private:
     QSqlDatabase m_db;
-    QVector<HelpSection> m_sections;
+    QString role() const;
+    void rebuild();
+
+    QVector<HelpSection> m_edition;    // manual de la edicion instalada
+    QVector<HelpSection> m_sections;   // lo que ve el usuario
+    const Session *m_session = nullptr;
+    QString m_role = QStringLiteral("admin");
+    QString m_shelf;
     bool m_showTips = true;
     QString m_pageTopic;
     QStringList m_dialogTopics;

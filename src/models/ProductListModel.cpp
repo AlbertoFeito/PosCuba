@@ -33,6 +33,11 @@ QVariant ProductListModel::data(const QModelIndex &index, int role) const
     case MinStockTextRole: return Money::formatMilli(p.minStockMilli);
     case LowStockRole: return p.isLowStock();
     case ActiveRole: return p.active;
+    case PreparedRole: return p.isPrepared();
+    case InMenuRole: return p.inMenu;
+    case SupplyRole: return p.isSupply();
+    case AreaRole: return p.area;
+    case TwinIdRole: return p.twinId;
     default: return QVariant();
     }
 }
@@ -53,6 +58,11 @@ QHash<int, QByteArray> ProductListModel::roleNames() const
         {MinStockTextRole, "minStockText"},
         {LowStockRole, "lowStock"},
         {ActiveRole, "active"},
+        {PreparedRole, "prepared"},
+        {InMenuRole, "inMenu"},
+        {SupplyRole, "supply"},
+        {AreaRole, "area"},
+        {TwinIdRole, "twinId"},
     };
 }
 
@@ -64,6 +74,15 @@ void ProductListModel::setProducts(const QVector<Product> &products)
     endResetModel();
     if (old != m_items.size())
         emit countChanged();
+}
+
+void ProductListModel::setInMenu(int id, bool on)
+{
+    const int row = rowOfId(id);
+    if (row < 0)
+        return;
+    m_items[row].inMenu = on;
+    emit dataChanged(index(row), index(row), {InMenuRole});
 }
 
 int ProductListModel::rowOfId(int id) const

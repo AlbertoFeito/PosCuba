@@ -5,8 +5,10 @@ import "../theme"
 import "../components"
 
 // Cambio de precios en lote: un % sobre el precio actual o un margen sobre el costo, con redondeo.
-Dialog {
+AppDialog {
+    section: "productos"
     id: dlg
+    scanSafe: true
     onAboutToShow: help.enter("precios")
     onAboutToHide: help.leave("precios")
 
@@ -52,7 +54,7 @@ Dialog {
         pricesApplied()
     }
 
-    title: qsTr("Cambiar precios")
+    title: app.marketEdition ? qsTr("%1 · %2").arg(qsTr("Cambiar precios")).arg(Theme.areaName(Theme.area)) : qsTr("Cambiar precios")
     modal: true
     parent: Overlay.overlay
     anchors.centerIn: parent
@@ -74,7 +76,8 @@ Dialog {
             rowSpacing: 8
 
             Label { text: qsTr("Productos") }
-            ComboBox {
+            AppComboBox {
+                tone: Theme.section("productos")
                 id: categoryCombo
                 Layout.preferredWidth: 260
                 model: productCtrl.categoryFilterModel
@@ -83,7 +86,8 @@ Dialog {
                 HelpTip { text: qsTr("A qué productos se aplica: todos o solo los de una categoría.") }
             }
             RowLayout {
-                CheckBox {
+                AppCheckBox {
+                    tone: Theme.section("productos")
                     id: inactiveCheck
                     text: qsTr("Incluir inactivos")
                     onToggled: debounce.restart()
@@ -94,14 +98,16 @@ Dialog {
             }
 
             Label { text: qsTr("Cambio") }
-            RadioButton {
+            AppRadioButton {
+                tone: Theme.section("productos")
                 id: percentRadio
                 text: qsTr("% sobre el precio actual")
                 checked: true
                 onToggled: debounce.restart()
                 HelpTip { text: qsTr("Precio nuevo = precio actual + el porcentaje. Para bajar, escribe un número negativo (-10).") }
             }
-            RadioButton {
+            AppRadioButton {
+                tone: Theme.section("productos")
                 id: marginRadio
                 text: qsTr("Costo + % de ganancia")
                 onToggled: debounce.restart()
@@ -109,7 +115,8 @@ Dialog {
             }
 
             Label { text: marginRadio.checked ? qsTr("Ganancia %") : qsTr("Porcentaje") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("productos")
                 id: percentField
                 Layout.preferredWidth: 160
                 font.pixelSize: Theme.fontSize + 3
@@ -122,14 +129,16 @@ Dialog {
             Item { width: 1; height: 1 }
 
             Label { text: qsTr("Redondeo") }
-            ComboBox {
+            AppComboBox {
+                tone: Theme.section("productos")
                 id: stepCombo
                 Layout.preferredWidth: 160
                 model: [qsTr("Sin redondeo"), qsTr("a 1"), qsTr("a 5"), qsTr("a 10"), qsTr("a 50"), qsTr("a 100")]
                 onActivated: debounce.restart()
                 HelpTip { text: qsTr("Deja precios fáciles de cobrar: con «a 5», 132 pasa a 135 (o a 130 si redondeas al más cercano).") }
             }
-            ComboBox {
+            AppComboBox {
+                tone: Theme.section("productos")
                 id: roundCombo
                 Layout.preferredWidth: 200
                 enabled: stepCombo.currentIndex > 0
@@ -159,10 +168,10 @@ Dialog {
                 anchors.fill: parent
                 anchors.margins: 1
                 spacing: 0
-                Rectangle {
+                TableHeader {
+                    section: "productos"
                     Layout.fillWidth: true
                     height: 32
-                    color: Theme.surfaceAlt
                     Row {
                         anchors.fill: parent
                         anchors.leftMargin: 10
@@ -221,8 +230,9 @@ Dialog {
 
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            AppButton { tone: Theme.section("productos"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
             PrimaryButton {
+                tone: Theme.section("productos")
                 text: dlg.preview.ok ? qsTr("Aplicar a %n producto(s)", "", dlg.preview.count) : qsTr("Aplicar")
                 enabled: dlg.preview.ok === true && dlg.preview.count > 0
                 onClicked: confirm.open()
@@ -231,8 +241,10 @@ Dialog {
         }
     }
 
-    Dialog {
+    AppDialog {
+        section: "productos"
         id: confirm
+        scanSafe: true
         title: qsTr("Confirmar cambio de precios")
         modal: true
         parent: Overlay.overlay
@@ -249,8 +261,9 @@ Dialog {
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
-                Button { text: qsTr("No (Esc)"); onClicked: confirm.close() }
+                AppButton { tone: Theme.section("productos"); text: qsTr("No (Esc)"); onClicked: confirm.close() }
                 PrimaryButton {
+                    tone: Theme.section("productos")
                     id: confirmYes
                     text: qsTr("Sí, cambiar (Enter)")
                     onClicked: { confirm.close(); dlg.apply() }

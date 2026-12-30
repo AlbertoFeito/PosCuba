@@ -24,6 +24,9 @@ struct CartLine
     qint64 priceCents = 0;   // precio unitario
     qint64 costCents = 0;    // costo unitario (snapshot para la ganancia)
     qint64 stockMilli = 0;   // stock al agregar (solo informativo)
+    bool prepared = false;   // de elaboracion (informativo: al vender se lee de la base)
+    qint64 containerMilli = 0;   // de qtyMilli, lo que entro con el boton Envase
+    QString area;                // del producto ("market" | "cafe"), para agrupar la cuenta
 };
 
 struct Payment
@@ -93,6 +96,9 @@ struct CheckoutResult
     int saleId = 0;
     int number = 0;
     qint64 change = 0;
+    bool hasOrder = false;
+    int orderId = 0;
+    int orderNumber = 0;
     QString error;
     QStringList stockIssues; // productos que quedarian en negativo (requiere confirmacion)
 };
@@ -105,6 +111,9 @@ struct SaleItemDetail
     qint64 qtyMilli = 0;
     qint64 priceCents = 0;
     qint64 lineTotalCents = 0;
+    bool prepared = false;
+    bool cafe = false;       // vendido en la cafeteria (foto al vender)
+    qint64 returnedMilli = 0;
 };
 
 struct PaymentDetail
@@ -139,6 +148,12 @@ struct SaleDetail
     qint64 change = 0;
     qint64 credit = 0;      // a credito (fiado)
     QString customerName;
+    // Pedido de elaboracion (orderId 0 = no tiene)
+    int orderId = 0;
+    int orderNumber = 0;
+    QString orderDay;
+    QString service;
+    QString orderNote;
     QVector<SaleItemDetail> items;
     QVector<PaymentDetail> payments;
     QVector<RefundInfo> refunds;
@@ -168,6 +183,7 @@ struct SaleRow
 
 struct RefundableItem
 {
+    bool cafe = false;       // vendido en la cafeteria
     int saleItemId = 0;
     int productId = 0;
     QString name;
@@ -177,6 +193,7 @@ struct RefundableItem
     qint64 priceCents = 0;
     qint64 lineTotalCents = 0;
     qint64 costCents = 0;     // costo unitario al vender
+    bool prepared = false;
 
     qint64 availableMilli() const { return soldMilli - returnedMilli; }
 };
@@ -193,6 +210,7 @@ struct SaleRefundState
     qint64 refunded = 0;      // ya devuelto (moneda base)
     int customerId = 0;       // venta a credito: se puede devolver a la cuenta del cliente
     QString customerName;
+    bool foodDelivered = false;   // pedido ya entregado: la elaboracion no vuelve a raciones
     QVector<RefundableItem> items;
 
     bool voided() const { return status == QLatin1String("voided"); }

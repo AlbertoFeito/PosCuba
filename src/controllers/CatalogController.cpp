@@ -1,5 +1,7 @@
 #include "CatalogController.h"
 
+#include "core/Paths.h"
+
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
@@ -11,6 +13,7 @@
 
 #include <algorithm>
 
+#include "core/Area.h"
 #include "core/CsvReader.h"
 #include "core/Money.h"
 
@@ -46,11 +49,20 @@ CatalogController::CatalogController(QSqlDatabase db, const Session *session, QO
     , m_import(db)
     , m_session(session)
 {
+    setArea(Area::market());
+}
+
+void CatalogController::setArea(const QString &area)
+{
+    if (!Area::isValid(area))
+        return;
+    m_pricing.setArea(area);
+    m_import.setArea(area);
 }
 
 QString CatalogController::folder() const
 {
-    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString docs = documentsDir();
     return QDir::toNativeSeparators(QDir(docs).filePath(QStringLiteral("PosCuba/Productos")));
 }
 
@@ -154,7 +166,7 @@ QVariantMap CatalogController::exportTemplate(const QString &format)
 QVariantList CatalogController::importCandidates() const
 {
     QStringList folders;
-    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString docs = documentsDir();
     folders << QDir(docs).filePath(QStringLiteral("PosCuba/Productos")) << docs
             << QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)
             << QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);

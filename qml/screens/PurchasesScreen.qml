@@ -154,32 +154,30 @@ Item {
         anchors.margins: 20
         spacing: Theme.spacing
 
-        RowLayout {
+        ScreenHeader {
             Layout.fillWidth: true
-            Label { text: qsTr("Compras"); font.pixelSize: Theme.fontLarge; font.bold: true }
-            TabBar {
-                id: tabs
-                Layout.leftMargin: 16
-                Layout.preferredWidth: Theme.col(280)
-                // Despues de que el StackLayout cambie de pagina: si no, el foco (y Supr) queda en la lista oculta.
-                onCurrentIndexChanged: if (root.visible) Qt.callLater(root.focusSearch)
-                TabButton { text: qsTr("Compras"); focusPolicy: Qt.NoFocus }
-                TabButton { text: qsTr("Proveedores"); focusPolicy: Qt.NoFocus }
-            }
-            Label {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                text: purchaseCtrl.creditorsCount > 0
+            section: "compras"
+            areaBound: true
+            title: qsTr("Compras")
+            subtitle: purchaseCtrl.creditorsCount > 0
                       ? qsTr("Por pagar: %1 %2 · %3 proveedor(es)").arg(purchaseCtrl.payablesText)
                             .arg(saleCtrl.baseCurrency).arg(purchaseCtrl.creditorsCount)
                       : qsTr("No debemos nada.")
-                color: purchaseCtrl.creditorsCount > 0 ? Theme.warning : Theme.textMuted
-                font.bold: true
-                elide: Text.ElideRight
-                HelpTip { text: qsTr("Suma de lo que se debe a todos los proveedores (cuentas por pagar).") }
+            subtitleColor: purchaseCtrl.creditorsCount > 0 ? Theme.warning : Theme.textMuted
+            subtitleTip: qsTr("Suma de lo que se debe a todos los proveedores (cuentas por pagar).")
+            AppTabBar {
+                tone: Theme.section("compras")
+                id: tabs
+                Layout.preferredWidth: Theme.col(250)
+                // Despues de que el StackLayout cambie de pagina: si no, el foco (y Supr) queda en la lista oculta.
+                onCurrentIndexChanged: if (root.visible) Qt.callLater(root.focusSearch)
+                AppTabButton { tone: Theme.section("compras"); text: qsTr("Compras"); focusPolicy: Qt.NoFocus }
+                AppTabButton { tone: Theme.section("compras"); text: qsTr("Proveedores"); focusPolicy: Qt.NoFocus }
             }
             HelpButton { topic: "compras" }
-            Button {
+            AppButton {
+                tone: Theme.section("compras")
+                iconName: "download"
                 visible: !root.purchasesTab
                 text: qsTr("Exportar por pagar")
                 focusPolicy: Qt.NoFocus
@@ -190,6 +188,7 @@ Item {
                 HelpTip { text: qsTr("Guarda en CSV (Excel) a quién se le debe y cuánto, en Documentos\\PosCuba\\Reportes.") }
             }
             PrimaryButton {
+                tone: Theme.section("compras")
                 text: root.purchasesTab ? qsTr("Nueva compra (Ctrl+N)") : qsTr("Nuevo proveedor (Ctrl+N)")
                 focusPolicy: Qt.NoFocus
                 onClicked: root.newItem()
@@ -210,12 +209,24 @@ Item {
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    Layout.preferredWidth: 600
+                    Layout.preferredWidth: 62
                     spacing: 8
+
+                    // Mercado: por defecto solo las compras con algo del area abierta.
+                    AppCheckBox {
+                        visible: app.marketEdition === true
+                        tone: Theme.section("compras")
+                        text: qsTr("Ver las de las dos áreas")
+                        focusPolicy: Qt.NoFocus
+                        checked: purchaseCtrl.showAllAreas
+                        onToggled: purchaseCtrl.showAllAreas = checked
+                        HelpTip { text: qsTr("Sin marcar, salen las compras que tienen algo del área abierta.") }
+                    }
 
                     RowLayout {
                         Layout.fillWidth: true
-                        TextField {
+                        AppTextField {
+                            tone: Theme.section("compras")
                             id: purchaseSearch
                             Layout.fillWidth: true
                             placeholderText: qsTr("Buscar por número, proveedor o factura (F2)")
@@ -224,7 +235,8 @@ Item {
                             Keys.onDownPressed: purchaseList.forceActiveFocus()
                             Keys.onEscapePressed: text = ""
                         }
-                        ComboBox {
+                        AppComboBox {
+                            tone: Theme.section("compras")
                             id: supplierFilter
                             Layout.preferredWidth: Theme.col(220)
                             model: root.filterSuppliers
@@ -246,10 +258,10 @@ Item {
                             anchors.fill: parent
                             anchors.margins: 1
                             spacing: 0
-                            Rectangle {
+                            TableHeader {
+                                section: "compras"
                                 Layout.fillWidth: true
                                 height: 34
-                                color: Theme.surfaceAlt
                                 Row {
                                     anchors.fill: parent
                                     anchors.leftMargin: 10
@@ -284,7 +296,7 @@ Item {
                                 delegate: Rectangle {
                                     width: purchaseList.width
                                     height: 38
-                                    color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                                    color: ListView.isCurrentItem ? Theme.selected("compras") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                                     Row {
                                         anchors.fill: parent
                                         anchors.leftMargin: 10
@@ -311,16 +323,14 @@ Item {
                                     }
                                 }
 
-                                Label {
+                                EmptyState {
+                                    parent: purchaseList
+                                    iconName: Theme.sectionIcon("compras")
                                     anchors.centerIn: parent
-                                    width: parent.width - 40
-                                    horizontalAlignment: Text.AlignHCenter
-                                    wrapMode: Text.Wrap
                                     visible: purchaseList.count === 0
-                                    text: purchaseSearch.text !== "" || supplierFilter.currentIndex > 0
+                                    hint: purchaseSearch.text !== "" || supplierFilter.currentIndex > 0
                                           ? qsTr("Ninguna compra coincide.")
                                           : qsTr("Todavía no hay compras. Registra una con «Nueva compra».")
-                                    color: Theme.textMuted
                                 }
                             }
                         }
@@ -329,9 +339,9 @@ Item {
 
                 // ---------- Detalle de la compra ----------
                 Rectangle {
-                    Layout.fillWidth: true
                     Layout.fillHeight: true
-                    Layout.preferredWidth: 460
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 38
                     color: Theme.surface
                     border.color: Theme.border
                     radius: Theme.radius
@@ -403,6 +413,12 @@ Item {
                                         spacing: 0
                                         RowLayout {
                                             Layout.fillWidth: true
+                                            Badge {
+                                                visible: app.marketEdition
+                                                text: modelData.area === "supply" ? qsTr("Insumos") : Theme.areaName(modelData.area)
+                                                tone: modelData.area === "supply" ? Theme.section("insumos") : Theme.areaColor(modelData.area)
+                                                implicitHeight: 18
+                                            }
                                             Label { text: modelData.name; Layout.fillWidth: true; elide: Text.ElideRight }
                                             Label { text: modelData.totalText; font.bold: true }
                                         }
@@ -421,7 +437,10 @@ Item {
 
                         RowLayout {
                             Layout.fillWidth: true
-                            Button {
+                            AppButton {
+                                kind: "dangerOutline"
+                                tone: Theme.section("compras")
+                                iconName: "undo"
                                 text: qsTr("Anular (Supr)")
                                 enabled: root.hasDetail && !root.detail.voided
                                 focusPolicy: Qt.NoFocus
@@ -460,12 +479,13 @@ Item {
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    Layout.preferredWidth: 560
+                    Layout.preferredWidth: 62
                     spacing: 8
 
                     RowLayout {
                         Layout.fillWidth: true
-                        TextField {
+                        AppTextField {
+                            tone: Theme.section("compras")
                             id: supplierSearch
                             Layout.fillWidth: true
                             placeholderText: qsTr("Buscar por nombre o teléfono (F2)")
@@ -474,14 +494,16 @@ Item {
                             Keys.onDownPressed: supplierList.forceActiveFocus()
                             Keys.onEscapePressed: text = ""
                         }
-                        CheckBox {
+                        AppCheckBox {
+                            tone: Theme.section("compras")
                             text: qsTr("Solo con deuda")
                             checked: purchaseCtrl.onlyOwed
                             focusPolicy: Qt.NoFocus
                             onToggled: purchaseCtrl.onlyOwed = checked
                             HelpTip { text: qsTr("Muestra solo los proveedores a los que se les debe.") }
                         }
-                        CheckBox {
+                        AppCheckBox {
+                            tone: Theme.section("compras")
                             text: qsTr("Inactivos")
                             checked: purchaseCtrl.includeInactive
                             focusPolicy: Qt.NoFocus
@@ -502,10 +524,10 @@ Item {
                             anchors.fill: parent
                             anchors.margins: 1
                             spacing: 0
-                            Rectangle {
+                            TableHeader {
+                                section: "compras"
                                 Layout.fillWidth: true
                                 height: 34
-                                color: Theme.surfaceAlt
                                 Row {
                                     anchors.fill: parent
                                     anchors.leftMargin: 10
@@ -543,7 +565,7 @@ Item {
                                 delegate: Rectangle {
                                     width: supplierList.width
                                     height: 38
-                                    color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                                    color: ListView.isCurrentItem ? Theme.selected("compras") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                                     opacity: modelData.active ? 1.0 : 0.5
                                     Row {
                                         anchors.fill: parent
@@ -565,15 +587,13 @@ Item {
                                     }
                                 }
 
-                                Label {
+                                EmptyState {
+                                    parent: supplierList
+                                    iconName: Theme.sectionIcon("compras")
                                     anchors.centerIn: parent
-                                    width: parent.width - 40
-                                    horizontalAlignment: Text.AlignHCenter
-                                    wrapMode: Text.Wrap
                                     visible: supplierList.count === 0
-                                    text: supplierSearch.text !== "" || purchaseCtrl.onlyOwed ? qsTr("Ningún proveedor coincide.")
+                                    hint: supplierSearch.text !== "" || purchaseCtrl.onlyOwed ? qsTr("Ningún proveedor coincide.")
                                           : qsTr("Todavía no hay proveedores. Crea uno con «Nuevo proveedor» o al registrar una compra.")
-                                    color: Theme.textMuted
                                 }
                             }
                         }
@@ -583,8 +603,8 @@ Item {
                 // ---------- Cuenta del proveedor ----------
                 Rectangle {
                     Layout.fillHeight: true
-                    Layout.preferredWidth: 460
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 38
                     color: Theme.surface
                     border.color: Theme.border
                     radius: Theme.radius
@@ -623,18 +643,24 @@ Item {
                         RowLayout {
                             Layout.fillWidth: true
                             PrimaryButton {
+                                tone: Theme.section("compras")
+                                iconName: "pay"
                                 text: qsTr("Pago (F5)")
                                 enabled: root.supplier !== null && root.supplier.balance > 0
                                 focusPolicy: Qt.NoFocus
                                 onClicked: root.payCurrent()
                                 HelpTip { text: qsTr("Paga parte o todo lo que se le debe.") }
                             }
-                            Button {
+                            AppButton {
+                                tone: Theme.section("compras")
+                                iconName: "edit"
                                 text: qsTr("Editar (F3)")
                                 focusPolicy: Qt.NoFocus
                                 onClicked: root.editCurrent()
                             }
-                            Button {
+                            AppButton {
+                                tone: Theme.section("compras")
+                                kind: root.supplier && !root.supplier.active ? "secondary" : "dangerOutline"
                                 text: root.supplier && !root.supplier.active ? qsTr("Reactivar") : qsTr("Desactivar")
                                 focusPolicy: Qt.NoFocus
                                 onClicked: root.toggleActive()
@@ -647,7 +673,7 @@ Item {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             color: Theme.bg
-                            border.color: ledger.activeFocus ? Theme.accent : Theme.border
+                            border.color: ledger.activeFocus ? Theme.section("compras") : Theme.border
                             radius: Theme.radius
                             clip: true
                             ListView {
@@ -664,7 +690,7 @@ Item {
                                 delegate: Rectangle {
                                     width: ledger.width
                                     height: 46
-                                    color: ledger.activeFocus && ListView.isCurrentItem ? Theme.selection
+                                    color: ledger.activeFocus && ListView.isCurrentItem ? Theme.selected("compras")
                                            : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                                     MouseArea {
                                         anchors.fill: parent
@@ -696,8 +722,11 @@ Item {
                                                 elide: Text.ElideRight
                                             }
                                         }
-                                        Button {
+                                        AppButton {
+                                            tone: Theme.section("compras")
+                                            iconName: "trash"
                                             visible: modelData.removable
+                                            kind: "dangerOutline"
                                             text: qsTr("Borrar")
                                             focusPolicy: Qt.NoFocus
                                             onClicked: root.askRemove(modelData)
@@ -705,11 +734,12 @@ Item {
                                         }
                                     }
                                 }
-                                Label {
+                                EmptyState {
+                                    parent: ledger
+                                    iconName: Theme.sectionIcon("compras")
                                     anchors.centerIn: parent
                                     visible: ledger.count === 0
-                                    text: qsTr("Sin movimientos.")
-                                    color: Theme.textMuted
+                                    hint: qsTr("Sin movimientos.")
                                 }
                             }
                         }
@@ -763,7 +793,8 @@ Item {
         onClosed: supplierList.forceActiveFocus()
     }
 
-    Dialog {
+    AppDialog {
+        section: "compras"
         id: voidDialog
         onAboutToShow: help.enter("compras")
         onAboutToHide: help.leave("compras")
@@ -791,7 +822,8 @@ Item {
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
-                Button {
+                AppButton {
+                    tone: Theme.section("compras")
                     id: voidNo
                     text: qsTr("No (Esc)")
                     onClicked: voidDialog.close()
@@ -799,6 +831,8 @@ Item {
                     Keys.onEnterPressed: clicked()
                 }
                 PrimaryButton {
+                    kind: "danger"
+                    tone: Theme.section("compras")
                     text: qsTr("Sí, anular")
                     function go() {
                         var id = root.selectedPurchaseId
@@ -814,7 +848,8 @@ Item {
         }
     }
 
-    Dialog {
+    AppDialog {
+        section: "compras"
         id: removeDialog
         property var entry: null
         onAboutToShow: help.enter("compras")
@@ -837,7 +872,8 @@ Item {
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
-                Button {
+                AppButton {
+                    tone: Theme.section("compras")
                     id: removeNo
                     text: qsTr("No (Esc)")
                     onClicked: removeDialog.close()
@@ -845,6 +881,8 @@ Item {
                     Keys.onEnterPressed: clicked()
                 }
                 PrimaryButton {
+                    kind: "danger"
+                    tone: Theme.section("compras")
                     text: qsTr("Sí, borrar")
                     function go() {
                         var e = removeDialog.entry

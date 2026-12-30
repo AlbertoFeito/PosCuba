@@ -12,6 +12,11 @@ Item {
     property bool editingBase: false
     property string errorText: ""
 
+    // Lectura con el foco en un campo protegido: no se escribe nada y se avisa.
+    function scanRead(code) {
+        notify(qsTr("Se leyó el código %1. Guarda o cancela antes de escanear otro.").arg(code), true)
+    }
+
     function notify(message, isError) {
         var w = ApplicationWindow.window
         if (w && w.showToast)
@@ -115,10 +120,10 @@ Item {
                     anchors.fill: parent
                     anchors.margins: 1
                     spacing: 0
-                    Rectangle {
+                    TableHeader {
+                        section: "configuracion"
                         Layout.fillWidth: true
                         height: 34
-                        color: Theme.surfaceAlt
                         Row {
                             anchors.fill: parent
                             anchors.leftMargin: 12
@@ -141,7 +146,7 @@ Item {
                         delegate: Rectangle {
                             width: list.width
                             height: Theme.rowHeight
-                            color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                            color: ListView.isCurrentItem ? Theme.selected("configuracion") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                             Row {
                                 anchors.fill: parent
                                 anchors.leftMargin: 12
@@ -156,7 +161,7 @@ Item {
                                 Label {
                                     width: 110; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
                                     text: modelData.isBase ? qsTr("Base") : (modelData.active ? qsTr("Activa") : qsTr("Inactiva"))
-                                    color: modelData.isBase ? Theme.accent : (modelData.active ? Theme.success : Theme.textMuted)
+                                    color: modelData.isBase ? Theme.section("configuracion") : (modelData.active ? Theme.success : Theme.textMuted)
                                 }
                             }
                             MouseArea { anchors.fill: parent; onClicked: root.edit(index) }
@@ -167,10 +172,10 @@ Item {
 
             RowLayout {
                 Label { text: qsTr("Agregar:"); color: Theme.textMuted }
-                Button { text: "USD"; focusPolicy: Qt.NoFocus; onClicked: root.newCurrency("USD", qsTr("Dólar estadounidense"), "US$") }
-                Button { text: "MLC"; focusPolicy: Qt.NoFocus; onClicked: root.newCurrency("MLC", qsTr("Moneda libremente convertible"), "MLC") }
-                Button { text: "EUR"; focusPolicy: Qt.NoFocus; onClicked: root.newCurrency("EUR", qsTr("Euro"), "€") }
-                Button { text: qsTr("Otra"); focusPolicy: Qt.NoFocus; onClicked: root.newCurrency("", "", ""); HelpTip { text: qsTr("Agregar otra moneda escribiendo su código, nombre y símbolo.") } }
+                AppButton { tone: Theme.section("configuracion"); text: "USD"; focusPolicy: Qt.NoFocus; onClicked: root.newCurrency("USD", qsTr("Dólar estadounidense"), "US$") }
+                AppButton { tone: Theme.section("configuracion"); text: "MLC"; focusPolicy: Qt.NoFocus; onClicked: root.newCurrency("MLC", qsTr("Moneda libremente convertible"), "MLC") }
+                AppButton { tone: Theme.section("configuracion"); text: "EUR"; focusPolicy: Qt.NoFocus; onClicked: root.newCurrency("EUR", qsTr("Euro"), "€") }
+                AppButton { tone: Theme.section("configuracion"); text: qsTr("Otra"); focusPolicy: Qt.NoFocus; onClicked: root.newCurrency("", "", ""); HelpTip { text: qsTr("Agregar otra moneda escribiendo su código, nombre y símbolo.") } }
             }
         }
 
@@ -200,7 +205,8 @@ Item {
                     columnSpacing: Theme.spacing
                     rowSpacing: 8
                     Label { text: qsTr("Código") }
-                    TextField {
+                    AppTextField {
+                        tone: Theme.section("configuracion")
                         id: codeField
                         Layout.fillWidth: true
                         maximumLength: 3
@@ -210,15 +216,17 @@ Item {
                         HelpTip { text: qsTr("Código de 3 letras (USD, MLC, EUR). No se puede cambiar después de crear la moneda.") }
                     }
                     Label { text: qsTr("Nombre") }
-                    TextField { id: nameField; Layout.fillWidth: true; maximumLength: 40; onAccepted: symbolField.forceActiveFocus(); HelpTip { text: qsTr("Nombre de la moneda.") } }
+                    AppTextField { tone: Theme.section("configuracion"); id: nameField; Layout.fillWidth: true; maximumLength: 40; onAccepted: symbolField.forceActiveFocus(); HelpTip { text: qsTr("Nombre de la moneda.") } }
                     Label { text: qsTr("Símbolo") }
-                    TextField { id: symbolField; Layout.fillWidth: true; maximumLength: 5; onAccepted: rateField.forceActiveFocus(); HelpTip { text: qsTr("Símbolo corto para mostrar importes, por ejemplo US$.") } }
+                    AppTextField { tone: Theme.section("configuracion"); id: symbolField; Layout.fillWidth: true; maximumLength: 5; onAccepted: rateField.forceActiveFocus(); HelpTip { text: qsTr("Símbolo corto para mostrar importes, por ejemplo US$.") } }
                     Label { text: qsTr("Tasa") }
                     RowLayout {
                         Layout.fillWidth: true
                         Label { text: qsTr("1 %1 =").arg(codeField.text.toUpperCase() || "…") }
-                        TextField {
+                        AppTextField {
+                            tone: Theme.section("configuracion")
                             id: rateField
+                            scanSafe: true
                             Layout.fillWidth: true
                             enabled: !root.editingBase
                             font.pixelSize: Theme.fontSize + 3
@@ -230,7 +238,8 @@ Item {
                         Label { text: currencyCtrl.baseCode }
                     }
                     Item { width: 1; height: 1 }
-                    CheckBox {
+                    AppCheckBox {
+                        tone: Theme.section("configuracion")
                         id: activeCheck
                         text: qsTr("Aceptar al cobrar")
                         enabled: !root.editingBase
@@ -248,9 +257,10 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    PrimaryButton { text: qsTr("Guardar (Enter)"); onClicked: root.save() }
+                    PrimaryButton { tone: Theme.section("configuracion"); iconName: "save"; text: qsTr("Guardar (Enter)"); onClicked: root.save() }
                     Item { Layout.fillWidth: true }
-                    Button {
+                    AppButton {
+                        tone: Theme.section("configuracion")
                         visible: root.editing && !root.editingBase && currencyCtrl.canChangeBase
                         text: qsTr("Usar como base")
                         onClicked: {

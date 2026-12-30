@@ -51,6 +51,68 @@ private slots:
 
     void cleanupTestCase() { Database::close(); }
 
+    // Deja una base en la version anterior, como la de la 1.5.0, con un producto.
+    void makeOldDatabase(const QString &path)
+    {
+        Database::close();
+        QString error;
+        QVERIFY2(Database::open(path, &error), qPrintable(error));
+        const QStringList scripts = QDir(QStringLiteral(":/sql")).entryList(QDir::Files, QDir::Name);
+        QSqlQuery q(Database::connection());
+        for (int i = 0; i < Migrator::latestVersion() - 1; ++i) {
+            QFile f(QStringLiteral(":/sql/") + scripts.at(i));
+            QVERIFY(f.open(QIODevice::ReadOnly | QIODevice::Text));
+            for (const QString &sql : Migrator::splitStatements(QString::fromUtf8(f.readAll())))
+                QVERIFY2(q.exec(sql), qPrintable(q.lastError().text()));
+        }
+        QVERIFY(q.exec(QStringLiteral("PRAGMA user_version = %1").arg(Migrator::latestVersion() - 1)));
+        QVERIFY(q.exec(QStringLiteral(
+            "INSERT INTO products(code, name, price_cents) VALUES ('1', 'Arroz', 1000)")));
+    }
+
+    void copyBeforeUpgrade()
+    {
+        QVERIFY(QDir().mkpath(folder(QStringLiteral("upgrade"))));
+        const QString path = folder(QStringLiteral("upgrade/pos.db"));
+        const QString copy = folder(QStringLiteral("upgrade/") + Migrator::preUpgradeFileName());
+        makeOldDatabase(path);
+        QString error;
+        QVERIFY2(Migrator::run(Database::connection(), &error), qPrintable(error));
+        QCOMPARE(Migrator::currentVersion(Database::connection()), Migrator::latestVersion());
+        QVERIFY(QFileInfo(copy).isFile());
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("copy"));
+            db.setDatabaseName(copy);
+            QVERIFY(db.open());
+            QCOMPARE(scalar(QStringLiteral("PRAGMA user_version"), db), qint64(Migrator::latestVersion() - 1));
+            QCOMPARE(scalar(QStringLiteral("SELECT COUNT(*) FROM products"), db), qint64(1));
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("copy"));
+    }
+
+    void firstCopyIsKeptAndFailureStopsUpgrade()
+    {
+        QVERIFY(QDir().mkpath(folder(QStringLiteral("keep"))));
+        const QString copy = folder(QStringLiteral("keep/") + Migrator::preUpgradeFileName());
+        QFile first(copy);
+        QVERIFY(first.open(QIODevice::WriteOnly));
+        first.write("primera");
+        first.close();
+        makeOldDatabase(folder(QStringLiteral("keep/pos.db")));
+        QString error;
+        QVERIFY2(Migrator::run(Database::connection(), &error), qPrintable(error));
+        QVERIFY(first.open(QIODevice::ReadOnly));
+        QCOMPARE(first.readAll(), QByteArray("primera"));
+
+        // Si no se puede escribir la copia, la base queda como estaba.
+        QVERIFY(QDir().mkpath(folder(QStringLiteral("fail/") + Migrator::preUpgradeFileName())));
+        makeOldDatabase(folder(QStringLiteral("fail/pos.db")));
+        QVERIFY(!Migrator::run(Database::connection(), &error));
+        QVERIFY(!error.isEmpty());
+        QCOMPARE(Migrator::currentVersion(Database::connection()), Migrator::latestVersion() - 1);
+    }
+
     void namingAndAutoDue()
     {
         const QDateTime t(QDate(2026, 11, 1), QTime(16, 5, 9));
@@ -174,10 +236,16 @@ private slots:
         }
         QSqlDatabase::removeDatabase(QStringLiteral("old"));
 
+        // Migrar la copia temporal no deja otra copia suelta en la carpeta temporal.
+        const QDir temp(QStandardPaths::writableLocation(QStandardPaths::TempLocation));
+        const QStringList filter{QStringLiteral("*antes_de_v*")};
+        const int leftovers = temp.entryList(filter, QDir::Files).size();
+
         BackupService svc(Database::connection());
         QString error, safety;
         QVERIFY2(svc.restore(old, folder(QStringLiteral("seg")), &safety, &error), qPrintable(error));
         QCOMPARE(scalar(QStringLiteral("SELECT COUNT(*) FROM products WHERE name = 'Viejo'")), qint64(1));
+        QCOMPARE(int(temp.entryList(filter, QDir::Files).size()), leftovers);
         // Las migraciones posteriores crearon el administrador inicial en el respaldo.
         QCOMPARE(scalar(QStringLiteral("SELECT COUNT(*) FROM users WHERE role = 'admin'")), qint64(1));
         QCOMPARE(scalar(QStringLiteral("PRAGMA user_version")), qint64(Migrator::latestVersion()));

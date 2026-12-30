@@ -5,8 +5,10 @@ import "../theme"
 import "../components"
 
 // Cobro: efectivo (cualquier moneda activa), transferencia o mixto.
-Dialog {
+AppDialog {
+    section: "venta"
     id: dlg
+    scanSafe: true
 
     onAboutToShow: help.enter("cobro")
     onAboutToHide: help.leave("cobro")
@@ -18,6 +20,10 @@ Dialog {
     property bool printRequested: false
     property string lastChangeText: ""
     property bool lastHasChange: false
+    property bool lastHasOrder: false
+    property int lastOrderId: 0
+    property int lastOrderNumber: 0
+    property string lastService: ""
     signal completed()
     readonly property bool qrReady: transfermovilCtrl.hasTransfer || transfermovilCtrl.hasOnline
 
@@ -29,20 +35,19 @@ Dialog {
     readonly property var selectedCurrency: saleCtrl.currencies.length > 0
                                             ? saleCtrl.currencies[Math.max(0, currencyCombo.currentIndex)] : ({})
 
-    function form(allowNegative) {
+    function form() {
         return {
             "cash": cashField.text,
             "cashCurrency": selectedCurrency.code || "",
             "transfer": transferField.text,
             "reference": referenceField.text,
             "credit": creditCheck.checked,
-            "customerId": dlg.selectedCustomer ? dlg.selectedCustomer.id : 0,
-            "allowNegative": allowNegative === true
+            "customerId": dlg.selectedCustomer ? dlg.selectedCustomer.id : 0
         }
     }
 
     function updatePreview() {
-        preview = saleCtrl.previewPayment(form(false))
+        preview = saleCtrl.previewPayment(form())
     }
 
     function openNew() {
@@ -78,19 +83,21 @@ Dialog {
         return list
     }
 
-    function tryCheckout(allowNegative) {
-        var r = saleCtrl.checkout(form(allowNegative))
+    function tryCheckout() {
+        var service = saleCtrl.service      // el cobro lo devuelve a "here"
+        var r = saleCtrl.checkout(form())
         if (r.ok) {
             lastNumber = r.number
             lastSaleId = r.saleId
             printRequested = printTicket.checked
             lastChangeText = r.changeText
             lastHasChange = r.hasChange
+            lastHasOrder = r.hasOrder === true
+            lastOrderId = lastHasOrder ? r.orderId : 0
+            lastOrderNumber = lastHasOrder ? r.orderNumber : 0
+            lastService = service
             close()
             completed()
-        } else if (r.stockIssues && r.stockIssues.length > 0) {
-            stockConfirm.issues = r.stockIssues
-            stockConfirm.open()
         } else {
             errorText = r.error
         }
@@ -128,7 +135,7 @@ Dialog {
             errorText = preview.error
             return
         }
-        tryCheckout(false)
+        tryCheckout()
     }
 
     title: qsTr("Cobrar")
@@ -142,7 +149,7 @@ Dialog {
     // F6: siguiente moneda para el efectivo, sin salir del campo de importe.
     Shortcut {
         sequence: "F6"
-        enabled: dlg.visible && dlg.multiCurrency && !stockConfirm.visible && !qrDialog.visible
+        enabled: dlg.visible && dlg.multiCurrency && !qrDialog.visible
         onActivated: {
             currencyCombo.currentIndex = (currencyCombo.currentIndex + 1) % currencyCombo.count
             cashField.forceActiveFocus()
@@ -153,7 +160,7 @@ Dialog {
     // F9: dejar lo que falta a credito (fiado)
     Shortcut {
         sequence: "F9"
-        enabled: dlg.visible && !stockConfirm.visible && !customerDialog.visible && !qrDialog.visible
+        enabled: dlg.visible && !customerDialog.visible && !qrDialog.visible
         onActivated: {
             creditCheck.checked = !creditCheck.checked
             dlg.updatePreview()
@@ -167,13 +174,13 @@ Dialog {
     // F8: QR de Transfermovil
     Shortcut {
         sequence: "F8"
-        enabled: dlg.visible && dlg.qrReady && !stockConfirm.visible && !customerDialog.visible && !qrDialog.visible
+        enabled: dlg.visible && dlg.qrReady && !customerDialog.visible && !qrDialog.visible
         onActivated: dlg.openQr()
     }
 
     Shortcut {
         sequence: "Ctrl+S"
-        enabled: dlg.visible && !stockConfirm.visible && !customerDialog.visible && !qrDialog.visible
+        enabled: dlg.visible && !customerDialog.visible && !qrDialog.visible
         onActivated: dlg.confirm()
     }
 
@@ -203,7 +210,8 @@ Dialog {
             Label { text: qsTr("Efectivo"); font.bold: true }
             RowLayout {
                 Layout.fillWidth: true
-                TextField {
+                AppTextField {
+                    tone: Theme.section("venta")
                     id: cashField
                     Layout.fillWidth: true
                     font.pixelSize: Theme.fontSize + 4
@@ -213,7 +221,8 @@ Dialog {
                     onAccepted: dlg.confirm()
                     HelpTip { text: qsTr("Lo que entrega el cliente en efectivo, en la moneda elegida a la derecha. Enter confirma la venta.") }
                 }
-                ComboBox {
+                AppComboBox {
+                    tone: Theme.section("venta")
                     id: currencyCombo
                     visible: dlg.multiCurrency
                     Layout.preferredWidth: 100
@@ -230,7 +239,8 @@ Dialog {
                 spacing: 6
                 Repeater {
                     model: dlg.visible ? dlg.quickAmounts() : []
-                    delegate: Button {
+                    delegate: AppButton {
+                        tone: Theme.section("venta")
                         text: index === 0 ? qsTr("Exacto %1").arg(fmt.money(modelData)) : fmt.money(modelData)
                         focusPolicy: Qt.NoFocus
                         onClicked: dlg.setCash(modelData)
@@ -257,7 +267,8 @@ Dialog {
             Label { text: qsTr("Transferencia"); font.bold: true }
             RowLayout {
                 Layout.fillWidth: true
-                TextField {
+                AppTextField {
+                    tone: Theme.section("venta")
                     id: transferField
                     Layout.preferredWidth: 180
                     font.pixelSize: Theme.fontSize + 4
@@ -267,7 +278,8 @@ Dialog {
                     onAccepted: dlg.confirm()
                     HelpTip { text: qsTr("Importe pagado por transferencia (Transfermóvil, EnZona…). No puede superar el total.") }
                 }
-                TextField {
+                AppTextField {
+                    tone: Theme.section("venta")
                     id: referenceField
                     Layout.fillWidth: true
                     placeholderText: qsTr("Nº de transacción (opcional)")
@@ -275,7 +287,9 @@ Dialog {
                     onAccepted: dlg.confirm()
                     HelpTip { text: qsTr("Número de la transacción, para identificarla luego. Sale en el ticket. Opcional.") }
                 }
-                Button {
+                AppButton {
+                    tone: Theme.section("venta")
+                    iconName: "qr"
                     text: qsTr("QR (F8)")
                     visible: dlg.qrReady
                     focusPolicy: Qt.NoFocus
@@ -287,7 +301,8 @@ Dialog {
             Label { text: qsTr("A crédito"); font.bold: true }
             RowLayout {
                 Layout.fillWidth: true
-                CheckBox {
+                AppCheckBox {
+                    tone: Theme.section("venta")
                     id: creditCheck
                     text: qsTr("Lo que falta (F9)")
                     focusPolicy: Qt.NoFocus
@@ -299,7 +314,8 @@ Dialog {
                     }
                     HelpTip { text: qsTr("Fiado: lo que no se paga ahora queda como deuda del cliente elegido. Se puede combinar con efectivo o transferencia.") }
                 }
-                ComboBox {
+                AppComboBox {
+                    tone: Theme.section("venta")
                     id: customerCombo
                     Layout.fillWidth: true
                     enabled: creditCheck.checked
@@ -312,7 +328,8 @@ Dialog {
                     Keys.onEnterPressed: { if (popup.visible) event.accepted = false; else dlg.confirm() }
                     HelpTip { text: qsTr("Cliente que queda debiendo. Escribe las primeras letras para buscarlo en la lista.") }
                 }
-                Button {
+                AppButton {
+                    tone: Theme.section("venta")
                     text: "+"
                     enabled: creditCheck.checked
                     focusPolicy: Qt.NoFocus
@@ -373,15 +390,19 @@ Dialog {
 
         RowLayout {
             Layout.fillWidth: true
-            CheckBox {
+            AppCheckBox {
+                tone: Theme.section("venta")
                 id: printTicket
                 text: ticketCtrl.usesPdf ? qsTr("Agregar ticket al PDF del día") : qsTr("Imprimir ticket")
                 focusPolicy: Qt.NoFocus
                 Layout.fillWidth: true
-                HelpTip { text: qsTr("Genera el ticket de esta venta. El valor inicial se cambia en Configuración → Al cobrar.") }
+                HelpTip { text: app.isAdmin ? qsTr("Genera el ticket de esta venta. El valor inicial se cambia en Configuración → Al cobrar.")
+                                        : qsTr("Genera el ticket de esta venta.") }
             }
-            Button { text: qsTr("Volver (Esc)"); onClicked: dlg.close(); HelpTip { text: qsTr("Regresa al carrito sin cobrar.") } }
+            AppButton { tone: Theme.section("venta"); text: qsTr("Volver (Esc)"); onClicked: dlg.close(); HelpTip { text: qsTr("Regresa al carrito sin cobrar.") } }
             PrimaryButton {
+                tone: Theme.areaColor("market")
+                iconName: "check"
                 text: qsTr("Confirmar venta (Enter)")
                 enabled: dlg.preview.valid === true && (!creditCheck.checked || dlg.selectedCustomer !== null)
                 onClicked: dlg.confirm()
@@ -406,55 +427,4 @@ Dialog {
         onClosed: { cashField.forceActiveFocus(); dlg.updatePreview() }
     }
 
-    Dialog {
-        id: stockConfirm
-        onAboutToShow: help.enter("cobro")
-        onAboutToHide: help.leave("cobro")
-        property var issues: []
-
-        title: qsTr("Stock insuficiente")
-        modal: true
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: 480
-        onOpened: sellAnyway.forceActiveFocus()
-        onClosed: cashField.forceActiveFocus()
-
-        ColumnLayout {
-            anchors.fill: parent
-            spacing: Theme.spacing
-            Label {
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                text: qsTr("Estos productos quedarán con stock negativo:")
-            }
-            Repeater {
-                model: stockConfirm.issues
-                delegate: Label {
-                    Layout.fillWidth: true
-                    text: "• " + modelData
-                    color: Theme.danger
-                    wrapMode: Text.Wrap
-                }
-            }
-            Label {
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                text: qsTr("¿Vender igual? Corrige el stock luego en Inventario.")
-                color: Theme.textMuted
-            }
-            RowLayout {
-                Layout.alignment: Qt.AlignRight
-                Button { text: qsTr("No vender (Esc)"); onClicked: stockConfirm.close() }
-                PrimaryButton {
-                    id: sellAnyway
-                    text: qsTr("Vender igual (Enter)")
-                    onClicked: { stockConfirm.close(); dlg.tryCheckout(true) }
-                    Keys.onReturnPressed: { stockConfirm.close(); dlg.tryCheckout(true) }
-                    Keys.onEnterPressed: { stockConfirm.close(); dlg.tryCheckout(true) }
-                    HelpTip { text: qsTr("Registra la venta y el stock queda negativo. Corrígelo después en Inventario.") }
-                }
-            }
-        }
-    }
 }

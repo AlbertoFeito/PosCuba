@@ -1,8 +1,9 @@
 #include "CustomerController.h"
 
+#include "core/Paths.h"
+
 #include <QDateTime>
 #include <QDir>
-#include <QStandardPaths>
 
 #include "core/CsvWriter.h"
 #include "core/Money.h"
@@ -200,7 +201,7 @@ QVariantMap CustomerController::exportReceivables(const QString &format)
 {
     if (!isAdmin())
         return result(false, tr("Solo un administrador puede exportar."));
-    const QString folder = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation))
+    const QString folder = QDir(documentsDir())
                                .filePath(QStringLiteral("PosCuba/Reportes"));
     const QString path = QDir(folder).filePath(
         QStringLiteral("cuentas_por_cobrar_%1.csv").arg(QDate::currentDate().toString(QStringLiteral("yyyy-MM-dd"))));

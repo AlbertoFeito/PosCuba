@@ -5,7 +5,8 @@ import "../theme"
 import "../components"
 
 // Importar productos desde un CSV (Excel) y exportar el catalogo.
-Dialog {
+AppDialog {
+    section: "productos"
     id: dlg
     onAboutToShow: help.enter("importar")
     onAboutToHide: help.leave("importar")
@@ -59,7 +60,7 @@ Dialog {
     readonly property bool planReady: plan.ok === true && checkedPath === pathField.text
     readonly property int importable: planReady ? plan.newCount + plan.updateCount : 0
 
-    title: qsTr("Importar y exportar productos")
+    title: app.marketEdition ? qsTr("%1 · %2").arg(qsTr("Importar y exportar productos")).arg(Theme.areaName(Theme.area)) : qsTr("Importar y exportar productos")
     modal: true
     parent: Overlay.overlay
     anchors.centerIn: parent
@@ -73,11 +74,12 @@ Dialog {
 
         RowLayout {
             Layout.fillWidth: true
-            TabBar {
+            AppTabBar {
+                tone: Theme.section("productos")
                 id: tabs
                 Layout.fillWidth: true
-                TabButton { text: qsTr("Importar desde Excel (CSV)"); focusPolicy: Qt.NoFocus }
-                TabButton { text: qsTr("Exportar"); focusPolicy: Qt.NoFocus }
+                AppTabButton { tone: Theme.section("productos"); text: qsTr("Importar desde Excel (CSV)"); focusPolicy: Qt.NoFocus }
+                AppTabButton { tone: Theme.section("productos"); text: qsTr("Exportar"); focusPolicy: Qt.NoFocus }
             }
             HelpButton { topic: "importar" }
         }
@@ -105,7 +107,9 @@ Dialog {
                         RowLayout {
                             Layout.fillWidth: true
                             Label { text: qsTr("Archivos CSV encontrados"); font.bold: true; Layout.fillWidth: true }
-                            Button {
+                            AppButton {
+                                tone: Theme.section("productos")
+                                iconName: "refresh"
                                 text: qsTr("Actualizar")
                                 focusPolicy: Qt.NoFocus
                                 onClicked: dlg.reloadFiles()
@@ -130,7 +134,7 @@ Dialog {
                                 delegate: Rectangle {
                                     width: fileList.width
                                     height: 44
-                                    color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                                    color: ListView.isCurrentItem ? Theme.selected("productos") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                                     Column {
                                         anchors.verticalCenter: parent.verticalCenter
                                         x: 8
@@ -144,14 +148,12 @@ Dialog {
                                         onDoubleClicked: { fileList.currentIndex = index; pathField.text = modelData.path; dlg.check() }
                                     }
                                 }
-                                Label {
+                                EmptyState {
+                                    parent: fileList
+                                    iconName: Theme.sectionIcon("productos")
                                     anchors.centerIn: parent
-                                    width: parent.width - 20
-                                    horizontalAlignment: Text.AlignHCenter
-                                    wrapMode: Text.Wrap
                                     visible: fileList.count === 0
-                                    text: qsTr("No hay archivos .csv en Documentos, Descargas, Escritorio ni en memorias USB.")
-                                    color: Theme.textMuted
+                                    hint: qsTr("No hay archivos .csv en Documentos, Descargas, Escritorio ni en memorias USB.")
                                 }
                             }
                         }
@@ -163,7 +165,8 @@ Dialog {
                         Layout.alignment: Qt.AlignTop
                         spacing: 8
                         Label { text: qsTr("Archivo"); font.bold: true }
-                        TextField {
+                        AppTextField {
+                            tone: Theme.section("productos")
                             id: pathField
                             Layout.fillWidth: true
                             placeholderText: qsTr("Ruta del archivo, p. ej. E:\\productos.csv")
@@ -171,7 +174,8 @@ Dialog {
                             onAccepted: dlg.check()
                             HelpTip { text: qsTr("Elige un archivo de la lista o escribe su ruta completa. En Excel: Guardar como → «CSV (delimitado por comas)» o «CSV UTF-8».") }
                         }
-                        CheckBox {
+                        AppCheckBox {
+                            tone: Theme.section("productos")
                             id: stockCheck
                             text: qsTr("Ajustar el stock de los productos existentes con la columna «Stock»")
                             onToggled: if (dlg.checkedPath !== "") dlg.check()
@@ -179,12 +183,16 @@ Dialog {
                         }
                         RowLayout {
                             PrimaryButton {
+                                tone: Theme.section("productos")
+                                iconName: "search"
                                 text: qsTr("Revisar archivo")
                                 enabled: pathField.text.trim() !== ""
                                 onClicked: dlg.check()
                                 HelpTip { text: qsTr("Lee el archivo y muestra qué se va a crear, cambiar o rechazar. Todavía no guarda nada.") }
                             }
-                            Button {
+                            AppButton {
+                                tone: Theme.section("productos")
+                                iconName: "save"
                                 text: qsTr("Guardar plantilla")
                                 focusPolicy: Qt.NoFocus
                                 onClicked: {
@@ -256,7 +264,7 @@ Dialog {
                                     font.bold: true
                                     color: modelData.status === "error" ? Theme.danger
                                            : modelData.status === "new" ? Theme.success
-                                           : modelData.status === "update" ? Theme.accent : Theme.textMuted
+                                           : modelData.status === "update" ? Theme.section("productos") : Theme.textMuted
                                 }
                                 Label { width: 80; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.code; elide: Text.ElideRight }
                                 Label { width: planList.nameWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.name; elide: Text.ElideRight }
@@ -271,11 +279,12 @@ Dialog {
                                 }
                             }
                         }
-                        Label {
+                        EmptyState {
+                            parent: planList
+                            iconName: Theme.sectionIcon("productos")
                             anchors.centerIn: parent
                             visible: planList.count === 0
-                            text: qsTr("Pulsa «Revisar archivo» para ver qué se importará.")
-                            color: Theme.textMuted
+                            hint: qsTr("Pulsa «Revisar archivo» para ver qué se importará.")
                         }
                     }
                 }
@@ -290,8 +299,10 @@ Dialog {
                         elide: Text.ElideRight
                     }
                     Item { Layout.fillWidth: true; visible: !(dlg.planReady && dlg.plan.errorCount > 0) }
-                    Button { text: qsTr("Cerrar (Esc)"); onClicked: dlg.close() }
+                    AppButton { tone: Theme.section("productos"); text: qsTr("Cerrar (Esc)"); onClicked: dlg.close() }
                     PrimaryButton {
+                        tone: Theme.section("productos")
+                        iconName: "upload"
                         text: qsTr("Importar %n producto(s)", "", dlg.importable)
                         enabled: dlg.importable > 0
                         onClicked: dlg.doImport()
@@ -313,17 +324,20 @@ Dialog {
                     columnSpacing: Theme.spacing
                     rowSpacing: 8
                     Label { text: qsTr("Formato") }
-                    ComboBox {
+                    AppComboBox {
+                        tone: Theme.section("productos")
                         id: formatCombo
                         Layout.preferredWidth: 260
                         model: [qsTr("Excel en español (;)"), qsTr("Estándar (,)")]
                         HelpTip { text: qsTr("Excel en español: punto y coma y coma decimal. Estándar: coma y punto decimal. Si en Excel todo sale en una columna, usa el otro.") }
                     }
                     Item { width: 1; height: 1 }
-                    CheckBox { id: exportInactive; text: qsTr("Incluir productos inactivos") }
+                    AppCheckBox { tone: Theme.section("productos"); id: exportInactive; text: qsTr("Incluir productos inactivos") }
                 }
                 RowLayout {
                     PrimaryButton {
+                        tone: Theme.section("productos")
+                        iconName: "download"
                         text: qsTr("Exportar productos")
                         onClicked: {
                             var r = catalogCtrl.exportProducts(formatCombo.currentIndex === 1 ? "std" : "es", exportInactive.checked)
@@ -335,7 +349,7 @@ Dialog {
                             }
                         }
                     }
-                    Button { text: qsTr("Abrir carpeta"); onClicked: catalogCtrl.openFolder() }
+                    AppButton { tone: Theme.section("productos"); iconName: "folder"; text: qsTr("Abrir carpeta"); onClicked: catalogCtrl.openFolder() }
                 }
                 Label {
                     text: qsTr("Se guardan en %1").arg(catalogCtrl.folder)
@@ -346,7 +360,7 @@ Dialog {
                 RowLayout {
                     Layout.fillWidth: true
                     Item { Layout.fillWidth: true }
-                    Button { text: qsTr("Cerrar (Esc)"); onClicked: dlg.close() }
+                    AppButton { tone: Theme.section("productos"); text: qsTr("Cerrar (Esc)"); onClicked: dlg.close() }
                 }
             }
         }

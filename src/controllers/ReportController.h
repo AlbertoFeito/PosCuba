@@ -27,9 +27,16 @@ class ReportController : public QObject
     Q_PROPERTY(double maxPeriodTotal READ maxPeriodTotal NOTIFY changed)
     Q_PROPERTY(QVariantList products READ products NOTIFY changed)
     Q_PROPERTY(QString exportFolder READ exportFolder CONSTANT)
+    // Mas vendidos: "" todo, "market", "cafe" (solo Mercado)
+    Q_PROPERTY(QString topArea READ topArea NOTIFY changed)
 
 public:
     ReportController(QSqlDatabase db, const Session *session, QObject *parent = nullptr);
+
+    // La Tienda no separa Mercado y Cafeteria.
+    void setMarketEdition(bool market) { m_market = market; }
+    QString topArea() const { return m_topArea; }
+    Q_INVOKABLE void setTopArea(const QString &key);
 
     QString preset() const { return m_preset; }
     QString fromText() const;
@@ -79,6 +86,9 @@ private:
     ReportGroup m_group = ReportGroup::Day;
     ReportGroup m_effectiveGroup = ReportGroup::Day;
     QString m_topOrder = QStringLiteral("qty");
+    QString m_topArea;
+    bool m_market = false;
+    TopArea area() const;
     QString m_csvFormat = QStringLiteral("es");
     QVariantMap m_summary;
     QVariantList m_periods;

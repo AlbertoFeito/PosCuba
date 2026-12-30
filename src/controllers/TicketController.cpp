@@ -1,9 +1,10 @@
 #include "TicketController.h"
 
+#include "core/Paths.h"
+
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
-#include <QStandardPaths>
 #include <QUrl>
 
 #include "core/Money.h"
@@ -37,6 +38,7 @@ TicketController::TicketController(QSqlDatabase db, const Session *session, QObj
     , m_session(session)
     , m_settingsRepo(db)
     , m_sales(db)
+    , m_orders(db)
     , m_currencies(db)
 {
 }
@@ -75,7 +77,7 @@ QString TicketController::monoFamily() const
 
 QString TicketController::pdfFolder() const
 {
-    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString docs = documentsDir();
     return QDir(docs).filePath(QStringLiteral("PosCuba/Tickets"));
 }
 
@@ -158,7 +160,8 @@ QString TicketController::previewText(int saleId)
     SaleDetail d;
     if (!m_sales.load(saleId, &d))
         return QString();
-    return TicketFormatter::format(d, info(m_settings), TicketFormatter::columnsForPaper(paperWidth(m_settings)))
+    const int columns = TicketFormatter::columnsForPaper(paperWidth(m_settings));
+    return TicketFormatter::plain(TicketFormatter::format(d, info(m_settings), columns), columns)
         .join(QLatin1Char('\n'));
 }
 
@@ -189,6 +192,26 @@ QVariantMap TicketController::pdfLines(const QStringList &lines, const QString &
 QVariantMap TicketController::emitSale(int saleId)
 {
     return usesPdf() ? exportSalePdf(saleId) : printSale(saleId);
+}
+
+QVariantMap TicketController::emitKitchen(int orderId)
+{
+    Order order;
+    SaleDetail d;
+    if (!m_orders.get(orderId, &order) || !m_sales.load(order.saleId, &d))
+        return result(false, tr("No se encontró el pedido."));
+    const QStringList lines = TicketFormatter::formatKitchen(d, TicketFormatter::columnsForPaper(paperWidth(m_settings)));
+    if (lines.isEmpty() || order.status == OrderStatus::cancelled())
+        return result(false, tr("El pedido %1 está anulado: no hay comanda que imprimir.").arg(order.number));
+    if (usesPdf())
+        return pdfLines(lines, QStringLiteral("comanda_%1_%2.pdf").arg(order.day).arg(order.number));
+    QString printer = m_settingsRepo.value(QStringLiteral("kitchen_printer"));
+    if (printer.isEmpty())
+        printer = m_settings.value(QStringLiteral("printerName")).toString();
+    QString error;
+    if (!TicketPrinter::print(lines, printer, paperWidth(m_settings), &error))
+        return result(false, error);
+    return result(true, QString());
 }
 
 QVariantMap TicketController::printSale(int saleId)

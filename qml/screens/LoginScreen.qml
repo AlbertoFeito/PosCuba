@@ -76,16 +76,35 @@ Rectangle {
     // Bloquea los clics hacia la ventana de abajo
     MouseArea { anchors.fill: parent }
 
-    ColumnLayout {
+    Panel {
         anchors.centerIn: parent
-        width: Math.min(560, parent.width - 40)
-        spacing: 18
+        width: card.width + 2 * Theme.sp5
+        height: card.height + 2 * Theme.sp3
+        radius: Theme.radiusLarge
+        tone: Theme.areaColor("market")
+    }
 
-        Label {
+    ColumnLayout {
+        id: card
+        anchors.centerIn: parent
+        width: Math.min(560, parent.width - 120)
+        spacing: Theme.sp3
+
+        RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            text: qsTr("PosCuba")
-            font.pixelSize: 40
-            font.bold: true
+            spacing: Theme.sp3
+            Image {
+                source: app.marketEdition === true ? "qrc:/icons/poscuba-mercado.png" : "qrc:/icons/poscuba.png"
+                Layout.preferredWidth: 44
+                Layout.preferredHeight: 44
+                smooth: true
+                mipmap: true
+            }
+            Label {
+                text: app.editionName ? app.editionName : qsTr("PosCuba")
+                font.pixelSize: Theme.fontTotal
+                font.bold: true
+            }
         }
 
         // ---------- Primer inicio ----------
@@ -96,7 +115,7 @@ Rectangle {
 
             // Ancho fijo: un Label con ajuste de linea y fillWidth reordena en bucle en Qt 5.
             Label {
-                Layout.preferredWidth: 500
+                Layout.preferredWidth: 440
                 Layout.alignment: Qt.AlignHCenter
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
@@ -104,7 +123,8 @@ Rectangle {
                       .arg(app.setupUserName)
                 color: Theme.textMuted
             }
-            TextField {
+            AppTextField {
+                tone: Theme.areaColor("market")
                 id: setupPin
                 Layout.fillWidth: true
                 font.pixelSize: 22
@@ -116,7 +136,8 @@ Rectangle {
                 onAccepted: setupConfirm.forceActiveFocus()
                 HelpTip { text: qsTr("PIN del administrador: de 4 a 8 dígitos, solo números. Anótalo en un lugar seguro.") }
             }
-            TextField {
+            AppTextField {
+                tone: Theme.areaColor("market")
                 id: setupConfirm
                 Layout.fillWidth: true
                 font.pixelSize: 22
@@ -128,6 +149,8 @@ Rectangle {
                 onAccepted: root.trySetup()
             }
             PrimaryButton {
+                tone: Theme.areaColor("market")
+                iconName: "save"
                 Layout.fillWidth: true
                 implicitHeight: 48
                 text: qsTr("Guardar PIN y entrar")
@@ -156,25 +179,48 @@ Rectangle {
                 Repeater {
                     model: root.users
                     delegate: Rectangle {
+                        readonly property bool chosen: index === root.selectedIndex
+                        readonly property color tone: Theme.category(index)
                         Layout.preferredWidth: 170
-                        Layout.preferredHeight: 64
+                        Layout.preferredHeight: 55
                         radius: Theme.radius
-                        color: index === root.selectedIndex ? Theme.selection : Theme.surface
-                        border.color: index === root.selectedIndex ? Theme.accent : Theme.border
-                        border.width: index === root.selectedIndex ? 2 : 1
-                        Column {
-                            anchors.centerIn: parent
-                            Label {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: modelData.name
-                                font.bold: true
-                                font.pixelSize: Theme.fontSize + 1
+                        color: chosen ? Theme.tint(tone, 0.22) : Theme.surfaceAlt
+                        border.color: chosen ? tone : Theme.border
+                        border.width: chosen ? 2 : 1
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: Theme.sp2
+                            anchors.rightMargin: Theme.sp2
+                            spacing: Theme.sp2
+                            Rectangle {
+                                Layout.preferredWidth: 34
+                                Layout.preferredHeight: 34
+                                radius: 17
+                                color: tone
+                                Label {
+                                    anchors.centerIn: parent
+                                    text: String(modelData.name).charAt(0).toUpperCase()
+                                    color: Theme.onSection
+                                    font.pixelSize: Theme.fontMedium
+                                    font.bold: true
+                                }
                             }
-                            Label {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: modelData.hasPin ? modelData.roleText : qsTr("sin PIN")
-                                color: modelData.hasPin ? Theme.textMuted : Theme.warning
-                                font.pixelSize: Theme.fontSmall
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 0
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: modelData.name
+                                    font.bold: true
+                                    elide: Text.ElideRight
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: modelData.hasPin ? modelData.roleText : qsTr("sin PIN")
+                                    color: modelData.hasPin ? Theme.textMuted : Theme.warning
+                                    font.pixelSize: Theme.fontSmall
+                                    elide: Text.ElideRight
+                                }
                             }
                         }
                         MouseArea { anchors.fill: parent; onClicked: root.selectUser(index) }
@@ -182,7 +228,8 @@ Rectangle {
                 }
             }
 
-            TextField {
+            AppTextField {
+                tone: Theme.areaColor("market")
                 id: pinField
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: 260
@@ -191,7 +238,7 @@ Rectangle {
                 echoMode: TextInput.Password
                 maximumLength: 8
                 inputMethodHints: Qt.ImhDigitsOnly
-                placeholderText: qsTr("PIN de %1").arg(root.selectedUser.name || "")
+                placeholderText: qsTr("PIN")
                 onAccepted: root.tryLogin()
                 // ← → cambian de usuario sin usar el raton
                 Keys.onLeftPressed: root.selectUser((root.selectedIndex + root.users.length - 1) % Math.max(1, root.users.length))
@@ -207,13 +254,14 @@ Rectangle {
                 columnSpacing: 8
                 Repeater {
                     model: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK"]
-                    delegate: Button {
+                    delegate: AppButton {
+                        tone: Theme.areaColor("market")
                         Layout.preferredWidth: 80
-                        Layout.preferredHeight: 52
+                        Layout.preferredHeight: 44
                         text: modelData
                         font.pixelSize: 20
                         focusPolicy: Qt.NoFocus
-                        highlighted: modelData === "OK"
+                        kind: modelData === "OK" ? "primary" : "secondary"
                         onClicked: {
                             if (modelData === "OK")
                                 root.tryLogin()
@@ -235,7 +283,7 @@ Rectangle {
         }
 
         Label {
-            Layout.preferredWidth: 500
+            Layout.preferredWidth: 440
             Layout.alignment: Qt.AlignHCenter
             horizontalAlignment: Text.AlignHCenter
             visible: root.errorText !== ""
@@ -246,7 +294,8 @@ Rectangle {
         }
     }
 
-    Button {
+    AppButton {
+        tone: Theme.areaColor("market")
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.margins: 12

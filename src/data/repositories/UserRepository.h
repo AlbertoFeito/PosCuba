@@ -22,6 +22,10 @@ public:
     int countActiveAdmins();
     int insert(const QString &name, const QString &role, const QString &hash, const QString &salt); // id o -1
     bool update(int id, const QString &name, const QString &role);
+    bool setShelf(int id, const QString &shelf);       // vacio = las dos
+    // Lo que puede atender segun la base: vacio = las dos (siempre para un administrador).
+    static QString shelfOf(QSqlDatabase db, int userId);
+    static bool canUse(QSqlDatabase db, int userId, const QString &area);
     bool setPin(int id, const QString &hash, const QString &salt);
     bool setActive(int id, bool active);
     bool touchLogin(int id);

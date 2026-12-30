@@ -1,5 +1,7 @@
 #include "BackupService.h"
 
+#include "core/Paths.h"
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -93,7 +95,7 @@ BackupService::BackupService(QSqlDatabase db)
 
 QString BackupService::defaultFolder()
 {
-    return QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation))
+    return QDir(documentsDir())
         .filePath(QStringLiteral("PosCuba/Respaldos"));
 }
 
@@ -251,7 +253,7 @@ bool BackupService::restore(const QString &path, const QString &safetyFolder, QS
     {
         ScopedConnection conn(temp, false);
         QString migrateError;
-        if (!conn.isOpen() || !Migrator::run(conn.db(), &migrateError)) {
+        if (!conn.isOpen() || !Migrator::run(conn.db(), &migrateError, false)) {
             setErr(error, tr("No se pudo preparar el respaldo: %1").arg(conn.isOpen() ? migrateError : conn.error()));
             return false;
         }

@@ -16,6 +16,8 @@
 
 #include <cmath>
 
+#include "core/TicketFormatter.h"
+
 namespace {
 
 QString tr(const char *s) { return QCoreApplication::translate("TicketPrinter", s); }
@@ -28,6 +30,7 @@ int columnsFor(int paperWidthMm) { return paperWidthMm >= 80 ? 48 : 32; }
 constexpr double kMarginMm = 3.0;
 constexpr double kMinHeightMm = 40.0;
 constexpr double kMaxHeightMm = 297.0;   // hoja maxima; un ticket mas largo sigue en otra hoja
+constexpr double kLargeFactor = 2.4;     // alto de las lineas grandes (numero de pedido)
 
 void setPage(QPrinter &printer, int paperWidthMm, double heightMm)
 {
@@ -86,12 +89,19 @@ bool render(QPrinter &printer, const QVector<QStringList> &tickets, int paperWid
     bold.setBold(true);
     const QFontMetricsF fm(font, &printer);
     const double lineHeight = fm.lineSpacing();
-    const double lineMm = lineHeight * 25.4 / printer.resolution();
+    QFont big = bold;
+    big.setPixelSize(int(font.pixelSize() * kLargeFactor));
+    const QFontMetricsF bigFm(big, &printer);
+    const double bigHeight = bigFm.lineSpacing();
+    const QChar mark(TicketFormatter::LargeMark);
 
     QPainter painter;
     for (int t = 0; t < tickets.size(); ++t) {
         const QStringList &lines = tickets.at(t);
-        const double needed = lines.size() * lineMm + 2 * kMarginMm + 1.0;
+        double heightPx = 0;
+        for (const QString &line : lines)
+            heightPx += line.startsWith(mark) ? bigHeight : lineHeight;
+        const double needed = heightPx * 25.4 / printer.resolution() + 2 * kMarginMm + 1.0;
         setPage(printer, paperWidthMm, qBound(kMinHeightMm, needed, kMaxHeightMm));
 
         if (t == 0) {
@@ -110,14 +120,29 @@ bool render(QPrinter &printer, const QVector<QStringList> &tickets, int paperWid
         double y = 0;
         double pageHeight = paintHeightPx(printer);
         for (const QString &line : lines) {
-            if (y + lineHeight > pageHeight) {   // ticket largo: sigue en otra hoja del mismo tamano
+            const bool isLarge = line.startsWith(mark);
+            const double height = isLarge ? bigHeight : lineHeight;
+            if (y + height > pageHeight) {   // ticket largo: sigue en otra hoja del mismo tamano
                 printer.newPage();
                 y = 0;
                 pageHeight = paintHeightPx(printer);
             }
-            painter.setFont(line.startsWith(QLatin1String("TOTAL")) ? bold : font);
-            painter.drawText(QPointF(0, y + fm.ascent()), line);
-            y += lineHeight;
+            if (isLarge) {
+                const QString text = line.mid(1);
+                const double available = printer.pageLayout().paintRectPixels(printer.resolution()).width();
+                QFont f = big;
+                const double w = bigFm.horizontalAdvance(text);
+                if (w > available)   // que nunca se corte
+                    f.setPixelSize(qMax(4, int(big.pixelSize() * available / w)));
+                const QFontMetricsF lineFm(f, &printer);
+                painter.setFont(f);
+                painter.drawText(QPointF(qMax(0.0, (available - lineFm.horizontalAdvance(text)) / 2), y + bigFm.ascent()),
+                                 text);
+            } else {
+                painter.setFont(line.startsWith(QLatin1String("TOTAL")) ? bold : font);
+                painter.drawText(QPointF(0, y + fm.ascent()), line);
+            }
+            y += height;
         }
     }
     painter.end();

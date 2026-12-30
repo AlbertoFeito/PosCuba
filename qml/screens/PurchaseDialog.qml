@@ -5,13 +5,16 @@ import "../theme"
 import "../components"
 
 // Entrada de mercancia (compra) para el producto seleccionado.
-Dialog {
+AppDialog {
+    section: "inventario"
     id: dlg
+    scanSafe: true
 
     onAboutToShow: help.enter("inventario")
     onAboutToHide: help.leave("inventario")
     property var product: ({})
     property string errorText: ""
+    property string doubtText: ""   // cantidad poco creible: hay que confirmarla
     signal done()
 
     readonly property real qtyValue: fmt.parseQty(qtyField.text)
@@ -23,22 +26,29 @@ Dialog {
         updateCost.checked = true
         noteField.text = ""
         errorText = ""
+        doubtText = ""
         open()
     }
 
-    function trySave() {
+    function trySave(confirmed) {
         var r = inventoryCtrl.registerPurchase({
             "productId": product.id,
             "qty": qtyField.text,
             "cost": costField.text,
             "updateCost": updateCost.checked,
-            "note": noteField.text
+            "note": noteField.text,
+            "confirmed": confirmed === true
         })
         if (r.ok) {
             done()
             close()
         } else {
             errorText = r.error
+            doubtText = r.doubt || ""
+            if (doubtText !== "") {
+                qtyField.forceActiveFocus()
+                qtyField.selectAll()
+            }
         }
     }
 
@@ -81,11 +91,13 @@ Dialog {
 
             Label { text: qsTr("Cantidad *") }
             RowLayout {
-                TextField {
+                AppTextField {
+                    tone: Theme.section("inventario")
                     id: qtyField
                     Layout.preferredWidth: 160
                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                     color: text !== "" && dlg.qtyValue < 0 ? Theme.danger : Theme.text
+                    onTextChanged: dlg.doubtText = ""
                     onAccepted: dlg.trySave()
                     HelpTip { text: qsTr("Cantidad que entra, en la unidad del producto. Debe ser mayor que cero.") }
                 }
@@ -93,7 +105,8 @@ Dialog {
             }
 
             Label { text: qsTr("Costo unitario") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("inventario")
                 id: costField
                 Layout.preferredWidth: 160
                 placeholderText: qsTr("Opcional")
@@ -103,7 +116,8 @@ Dialog {
             }
 
             Item { width: 1; height: 1 }
-            CheckBox {
+            AppCheckBox {
+                tone: Theme.section("inventario")
                 id: updateCost
                 text: qsTr("Actualizar el costo del producto")
                 enabled: costField.text.trim() !== ""
@@ -111,7 +125,8 @@ Dialog {
             }
 
             Label { text: qsTr("Proveedor / nota") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("inventario")
                 id: noteField
                 Layout.fillWidth: true
                 maximumLength: 200
@@ -135,10 +150,21 @@ Dialog {
             wrapMode: Text.Wrap
         }
 
+        QuantityDoubt {
+            Layout.fillWidth: true
+            text: dlg.doubtText
+            onConfirmed: dlg.trySave(true)
+            onRejected: {
+                dlg.doubtText = ""
+                qtyField.forceActiveFocus()
+                qtyField.selectAll()
+            }
+        }
+
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Registrar entrada (Enter)"); onClicked: dlg.trySave() }
+            AppButton { tone: Theme.section("inventario"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("inventario"); iconName: "check"; text: qsTr("Registrar entrada (Enter)"); enabled: dlg.doubtText === ""; onClicked: dlg.trySave() }
         }
     }
 }

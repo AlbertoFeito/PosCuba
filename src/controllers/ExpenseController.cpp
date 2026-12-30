@@ -1,7 +1,8 @@
 #include "ExpenseController.h"
 
+#include "core/Paths.h"
+
 #include <QDir>
-#include <QStandardPaths>
 
 #include "core/CsvWriter.h"
 #include "core/Money.h"
@@ -236,7 +237,7 @@ QVariantMap ExpenseController::exportCsv(const QString &format)
 {
     if (!isAdmin())
         return result(false, tr("Solo un administrador puede exportar."));
-    const QString folder = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation))
+    const QString folder = QDir(documentsDir())
                                .filePath(QStringLiteral("PosCuba/Reportes"));
     const QString path = QDir(folder).filePath(QStringLiteral("gastos_%1_a_%2.csv")
                                                    .arg(m_from.toString(QStringLiteral("yyyy-MM-dd")),

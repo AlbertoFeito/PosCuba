@@ -16,6 +16,11 @@ Item {
     property bool readError: false
     readonly property bool rawHasAmount: onlineRaw !== "" && transfermovilCtrl.hasAmountField(onlineRaw)
 
+    // Lectura con el foco en un campo protegido: no se escribe nada y se avisa.
+    function scanRead(code) {
+        notify(qsTr("Se leyó el código %1. Guarda o cancela antes de escanear otro.").arg(code), true)
+    }
+
     function notify(message, isError) {
         var w = ApplicationWindow.window
         if (w && w.showToast)
@@ -106,8 +111,10 @@ Item {
                 columnSpacing: Theme.spacing
                 rowSpacing: 10
                 Label { text: qsTr("Número de tarjeta"); Layout.preferredWidth: 160 }
-                TextField {
+                AppTextField {
+                    tone: Theme.section("configuracion")
                     id: cardField
+                    scanSafe: true
                     Layout.fillWidth: true
                     maximumLength: 24
                     placeholderText: "0000 0000 0000 0000"
@@ -115,8 +122,10 @@ Item {
                     HelpTip { text: qsTr("Tarjeta donde el negocio recibe las transferencias: 16 dígitos.") }
                 }
                 Label { text: qsTr("Móvil a confirmar") }
-                TextField {
+                AppTextField {
+                    tone: Theme.section("configuracion")
                     id: phoneField
+                    scanSafe: true
                     Layout.fillWidth: true
                     maximumLength: 16
                     placeholderText: "50000000"
@@ -134,8 +143,10 @@ Item {
                 columnSpacing: Theme.spacing
                 rowSpacing: 10
                 Label { text: qsTr("Número de proveedor"); Layout.preferredWidth: 160 }
-                TextField {
+                AppTextField {
+                    tone: Theme.section("configuracion")
                     id: providerField
+                    scanSafe: true
                     Layout.fillWidth: true
                     maximumLength: 20
                     enabled: root.onlineRaw === ""
@@ -151,7 +162,9 @@ Item {
                         color: root.onlineRaw !== "" ? Theme.success : Theme.textMuted
                         text: root.onlineRaw !== "" ? qsTr("Cargado") : qsTr("Sin cargar (recomendado cargarlo abajo)")
                     }
-                    Button {
+                    AppButton {
+                        tone: Theme.section("configuracion")
+                        kind: "dangerOutline"
                         text: qsTr("Quitar")
                         visible: root.onlineRaw !== ""
                         onClicked: { root.onlineRaw = ""; root.dirty = true }
@@ -159,7 +172,8 @@ Item {
                     }
                 }
                 Item { width: 1; height: 1; visible: root.rawHasAmount }
-                CheckBox {
+                AppCheckBox {
+                    tone: Theme.section("configuracion")
                     id: amountCheck
                     visible: root.rawHasAmount
                     text: qsTr("Poner el importe de cada venta en el QR")
@@ -175,7 +189,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: loadBox.implicitHeight + 24
                 color: dropArea.containsDrag ? Theme.selection : Theme.surfaceAlt
-                border.color: dropArea.containsDrag ? Theme.accent : Theme.border
+                border.color: dropArea.containsDrag ? Theme.section("configuracion") : Theme.border
                 radius: Theme.radius
 
                 DropArea {
@@ -202,7 +216,8 @@ Item {
                             wrapMode: Text.Wrap
                             text: qsTr("Arrastra aquí la foto o captura del QR, o cópiala y pulsa Pegar. El programa detecta de qué tipo es.")
                         }
-                        Button {
+                        AppButton {
+                            tone: Theme.section("configuracion")
                             text: qsTr("Pegar")
                             onClicked: root.useRead(transfermovilCtrl.readClipboard())
                             HelpTip { text: qsTr("Lee el QR de una imagen copiada, de un archivo copiado en el Explorador o de su texto.") }
@@ -216,7 +231,8 @@ Item {
                         text: root.readMessage
                         color: root.readError ? Theme.danger : Theme.success
                     }
-                    Button {
+                    AppButton {
+                        tone: Theme.section("configuracion")
                         visible: root.unknownContent !== ""
                         text: qsTr("Usarlo igual como pago en línea")
                         onClicked: {
@@ -234,7 +250,7 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
-                PrimaryButton { text: qsTr("Guardar (Ctrl+S)"); onClicked: root.save(); HelpTip { text: qsTr("Guarda los cambios de esta pestaña.") } }
+                PrimaryButton { tone: Theme.section("configuracion"); iconName: "save"; text: qsTr("Guardar (Ctrl+S)"); onClicked: root.save(); HelpTip { text: qsTr("Guarda los cambios de esta pestaña.") } }
                 Item { Layout.fillWidth: true }
                 Label { visible: root.dirty; text: qsTr("Cambios sin guardar"); color: Theme.warning }
             }

@@ -34,18 +34,20 @@ Item {
         anchors.margins: 20
         spacing: Theme.spacing
 
-        RowLayout {
+        ScreenHeader {
             Layout.fillWidth: true
-            Label { text: qsTr("Usuarios"); font.pixelSize: Theme.fontLarge; font.bold: true; Layout.fillWidth: true }
+            section: "usuarios"
+            title: qsTr("Usuarios")
+            subtitle: qsTr("Cajeros y administradores")
             HelpButton { topic: "usuarios" }
-            PrimaryButton { text: qsTr("Nuevo usuario (Ctrl+N)"); focusPolicy: Qt.NoFocus; onClicked: userDialog.openCreate(); HelpTip { text: qsTr("Crea un cajero o administrador con su PIN.") } }
+            PrimaryButton { tone: Theme.section("usuarios"); iconName: "add"; text: qsTr("Nuevo usuario (Ctrl+N)"); focusPolicy: Qt.NoFocus; onClicked: userDialog.openCreate(); HelpTip { text: qsTr("Crea un cajero o administrador con su PIN.") } }
         }
 
         Label {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             color: Theme.textMuted
-            text: qsTr("Administrador: acceso completo. Cajero: solo Venta y Caja. Cada venta y movimiento queda registrado con el usuario que lo hizo.")
+            text: app.marketEdition ? qsTr("Administrador: acceso completo. Cajero: Venta, Caja y Clientes, y en la Cafetería Pedidos, Raciones e Insumos. Un cajero puede atender las dos áreas o una sola.") : qsTr("Administrador: acceso completo. Cajero: Venta, Caja y Clientes. Cada venta y movimiento queda registrado con el usuario que lo hizo.")
         }
 
         Rectangle {
@@ -60,23 +62,25 @@ Item {
                 anchors.fill: parent
                 anchors.margins: 1
                 spacing: 0
-                Rectangle {
+                TableHeader {
+                    section: "usuarios"
                     Layout.fillWidth: true
                     height: 34
-                    color: Theme.surfaceAlt
                     Row {
                         anchors.fill: parent
                         anchors.leftMargin: 12
                         anchors.rightMargin: 12
                         Label { width: list.colName; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Nombre"); font.bold: true; color: Theme.textMuted }
                         Label { width: 160; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Rol"); font.bold: true; color: Theme.textMuted }
+                        Label { visible: list.colShelf > 0; width: list.colShelf; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Atiende"); font.bold: true; color: Theme.textMuted }
                         Label { width: 120; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Estado"); font.bold: true; color: Theme.textMuted }
                         Label { width: 180; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Último acceso"); font.bold: true; color: Theme.textMuted }
                     }
                 }
                 ListView {
                     id: list
-                    readonly property int colName: Math.max(160, width - 24 - 160 - 120 - 180)
+                    readonly property int colShelf: app.marketEdition ? 140 : 0
+                    readonly property int colName: Math.max(140, width - 24 - 160 - colShelf - 120 - 180)
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
@@ -90,7 +94,7 @@ Item {
                     delegate: Rectangle {
                         width: list.width
                         height: Theme.rowHeight
-                        color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                        color: ListView.isCurrentItem ? Theme.selected("usuarios") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                         Row {
                             anchors.fill: parent
                             anchors.leftMargin: 12
@@ -103,6 +107,12 @@ Item {
                                 elide: Text.ElideRight
                             }
                             Label { width: 160; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.roleText }
+                            Label {
+                                visible: list.colShelf > 0
+                                width: list.colShelf; height: parent.height; verticalAlignment: Text.AlignVCenter
+                                text: modelData.role === "cashier" ? modelData.shelfText : "—"
+                                elide: Text.ElideRight
+                            }
                             Label {
                                 width: 120; height: parent.height; verticalAlignment: Text.AlignVCenter
                                 text: !modelData.active ? qsTr("Inactivo") : (modelData.hasPin ? qsTr("Activo") : qsTr("Sin PIN"))
@@ -128,21 +138,27 @@ Item {
                 font.pixelSize: Theme.fontSmall
                 Layout.fillWidth: true
             }
-            Button {
+            AppButton {
+                tone: Theme.section("usuarios")
+                iconName: "edit"
                 text: qsTr("Editar")
                 enabled: root.current() !== null
                 focusPolicy: Qt.NoFocus
                 onClicked: userDialog.openEdit(root.current())
                 HelpTip { text: qsTr("Cambia el nombre o el rol (también Enter o doble clic).") }
             }
-            Button {
+            AppButton {
+                tone: Theme.section("usuarios")
+                iconName: "key"
                 text: qsTr("Asignar PIN")
                 enabled: root.current() !== null
                 focusPolicy: Qt.NoFocus
                 onClicked: userDialog.openPin(root.current())
                 HelpTip { text: qsTr("Pone un PIN nuevo sin conocer el anterior: para quien lo olvidó.") }
             }
-            Button {
+            AppButton {
+                tone: Theme.section("usuarios")
+                kind: root.current() && !root.current().active ? "secondary" : "dangerOutline"
                 text: root.current() && !root.current().active ? qsTr("Reactivar") : qsTr("Desactivar")
                 enabled: root.current() !== null
                 focusPolicy: Qt.NoFocus

@@ -7,7 +7,15 @@ La pantalla **Usuarios** (Ctrl+7, solo administrador) gestiona quién puede entr
 | Rol | Puede |
 |---|---|
 | **Administrador** | Todo: productos, inventario, compras, reportes, configuración, usuarios y respaldos, además de vender y manejar la caja |
-| **Cajero** | Solo **Venta** y **Caja**: vender, reimprimir, abrir y cerrar caja, ingresos y retiros |
+| **Cajero** | **Venta**, **Caja** y **Clientes**: vender, reimprimir, abrir y cerrar caja, ingresos y retiros, y cobrar abonos. No ve costos ni ganancias |
+
+En **PosCuba Mercado** el cajero trabaja en el área que atiende. En la Cafetería **entrega pedidos**, **suma raciones**, **anota mermas** y ve cuántas raciones quedan; con los [insumos](ayuda:elaboracion) puede **sacar para la cocina** y **devolver**. Si atiende las dos áreas, también **traslada** productos entre ellas (**Traer del Mercado**), y queda su nombre. No ve costos ni ganancias, y no edita productos, menú ni ajustes. Quien elabora no necesita usuario: recibe la comanda.
+
+<!-- mercado -->
+## Qué área atiende (cajeros)
+
+Al crear o editar un cajero, **Atiende** puede ser **Las dos áreas**, **Solo Mercado** o **Solo Cafetería**. Con una sola no cambia de área ni ve lo de la otra, y no traslada. Un cajero de *Solo Cafetería* no puede entrar en la edición Tienda. Los administradores atienden siempre las dos.
+<!-- /mercado -->
 
 Los permisos se comprueban también por dentro del programa, no solo ocultando botones.
 

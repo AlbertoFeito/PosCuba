@@ -8,8 +8,33 @@ Item {
     id: root
 
     readonly property bool interactive: visible && !purchaseDialog.visible && !adjustDialog.visible
-                                        && !priceHistoryDialog.visible
+                                        && !priceHistoryDialog.visible && !moveDialog.visible
+                                        && !transferDialog.visible
     readonly property bool hasSelection: inventoryCtrl.selectedProduct.id !== undefined
+    readonly property bool market: app.marketEdition === true
+    readonly property bool supplies: inventoryCtrl.view === "supply"
+    readonly property bool cafeArea: areaCtrl.area === "cafe"
+
+    function showArea(area) {
+        inventoryCtrl.view = area
+        list.currentIndex = -1
+        list.currentIndex = list.count > 0 ? 0 : -1
+        root.syncSelection()
+    }
+
+    // Traslado a la otra area (solo cerrados de venta y con existencia).
+    readonly property bool canTransfer: market && !supplies && hasSelection && supplyCtrl.canTransfer
+                                        && inventoryCtrl.selectedProduct.stockMilli > 0
+
+    function openTransfer() {
+        if (canTransfer)
+            transferDialog.openFor(inventoryCtrl.selectedProduct.id, areaCtrl.area)
+    }
+
+    function openMove() {
+        if (root.market && !root.cafeArea && hasSelection && inventoryCtrl.selectedProduct.stockMilli > 0)
+            moveDialog.openFor(inventoryCtrl.selectedProduct.id)
+    }
 
     function notify(message, isError) {
         var w = ApplicationWindow.window
@@ -78,21 +103,50 @@ Item {
         ColumnLayout {
             Layout.fillHeight: true
             Layout.fillWidth: true
-            Layout.preferredWidth: 5
+            Layout.preferredWidth: Theme.compact ? 55 : 50
             spacing: Theme.spacing
 
-            RowLayout {
+            ScreenHeader {
                 Layout.fillWidth: true
-                Label {
-                    text: qsTr("Inventario")
-                    font.pixelSize: Theme.fontLarge
-                    font.bold: true
-                    Layout.fillWidth: true
-                }
+                section: "inventario"
+                areaBound: true
+                title: qsTr("Inventario")
+                subtitle: qsTr("Entradas, ajustes e historial")
                 HelpButton { topic: "inventario" }
             }
 
-            TextField {
+            RowLayout {
+                visible: root.market && root.cafeArea
+                Layout.fillWidth: true
+                spacing: Theme.sp2
+                AppButton {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 100
+                    keepIcon: true
+                    iconName: "sale"
+                    text: inventoryCtrl.lowStockCount > 0 ? qsTr("Para vender · %1 en poco").arg(inventoryCtrl.lowStockCount) : qsTr("Para vender")
+                    tone: Theme.areaColor("cafe")
+                    kind: root.supplies ? "secondary" : "primary"
+                    focusPolicy: Qt.NoFocus
+                    onClicked: root.showArea("sale")
+                    HelpTip { text: qsTr("Existencias de lo que se vende cerrado.") }
+                }
+                AppButton {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 100
+                    keepIcon: true
+                    iconName: "container"
+                    text: inventoryCtrl.lowSupplyCount > 0 ? qsTr("Insumos · %1 en poco").arg(inventoryCtrl.lowSupplyCount) : qsTr("Insumos")
+                    tone: Theme.section("insumos")
+                    kind: root.supplies ? "primary" : "secondary"
+                    focusPolicy: Qt.NoFocus
+                    onClicked: root.showArea("supply")
+                    HelpTip { text: qsTr("Existencias de lo que se usa para elaborar. Van aparte de las del mercado.") }
+                }
+            }
+
+            AppTextField {
+                tone: Theme.section("inventario")
                 id: searchField
                 Layout.fillWidth: true
                 placeholderText: qsTr("Buscar producto o escanear código (F2)")
@@ -106,14 +160,17 @@ Item {
                     root.syncSelection()
                     if (list.count > 0)
                         list.forceActiveFocus()
+                    else
+                        searchField.selectAll()   // rechazado: el siguiente escaneo lo reemplaza
                 }
                 Keys.onEscapePressed: searchField.text = ""
                 HelpTip { text: qsTr("Filtra por nombre o código; también se puede escanear. Enter o ↓ pasa a la lista.") }
             }
 
-            CheckBox {
-                text: inventoryCtrl.lowStockCount > 0 ? qsTr("Solo stock bajo (%1)").arg(inventoryCtrl.lowStockCount)
-                                                      : qsTr("Solo stock bajo")
+            AppCheckBox {
+                tone: Theme.section("inventario")
+                readonly property int lows: root.supplies ? inventoryCtrl.lowSupplyCount : inventoryCtrl.lowStockCount
+                text: lows > 0 ? qsTr("Solo stock bajo (%1)").arg(lows) : qsTr("Solo stock bajo")
                 focusPolicy: Qt.NoFocus
                 checked: inventoryCtrl.lowStockOnly
                 onToggled: {
@@ -137,10 +194,10 @@ Item {
                     anchors.margins: 1
                     spacing: 0
 
-                    Rectangle {
+                    TableHeader {
+                        section: "inventario"
                         Layout.fillWidth: true
                         height: 34
-                        color: Theme.surfaceAlt
                         Row {
                             anchors.fill: parent
                             anchors.leftMargin: 12
@@ -165,6 +222,11 @@ Item {
                         ScrollBar.vertical: ScrollBar { }
 
                         onCurrentIndexChanged: root.syncSelection()
+                        Keys.forwardTo: [listCatcher]
+                        ScanCatcher {
+                            id: listCatcher
+                            target: searchField
+                        }
                         Keys.onReturnPressed: root.openPurchase()
                         Keys.onEnterPressed: root.openPurchase()
                         Keys.onEscapePressed: root.focusSearch()
@@ -178,7 +240,7 @@ Item {
                         delegate: Rectangle {
                             width: list.width
                             height: Theme.rowHeight
-                            color: ListView.isCurrentItem ? Theme.selection
+                            color: ListView.isCurrentItem ? Theme.selected("inventario")
                                                           : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                             Row {
                                 anchors.fill: parent
@@ -211,12 +273,13 @@ Item {
                             }
                         }
 
-                        Label {
+                        EmptyState {
+                            parent: list
+                            iconName: Theme.sectionIcon("inventario")
                             anchors.centerIn: parent
                             visible: list.count === 0
-                            text: inventoryCtrl.lowStockOnly ? qsTr("Ningún producto con stock bajo.")
+                            hint: inventoryCtrl.lowStockOnly ? qsTr("Ningún producto con stock bajo.")
                                                              : qsTr("Sin productos.")
-                            color: Theme.textMuted
                         }
                     }
                 }
@@ -233,7 +296,7 @@ Item {
         ColumnLayout {
             Layout.fillHeight: true
             Layout.fillWidth: true
-            Layout.preferredWidth: 6
+            Layout.preferredWidth: Theme.compact ? 45 : 50
             spacing: Theme.spacing
 
             Rectangle {
@@ -271,6 +334,8 @@ Item {
                                 elide: Text.ElideRight
                             }
                             Label {
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
                                 text: qsTr("Código %1 · Costo %2 · Mínimo %3")
                                       .arg(inventoryCtrl.selectedProduct.code || "")
                                       .arg(inventoryCtrl.selectedProduct.costText || "")
@@ -301,12 +366,36 @@ Item {
                         }
                     }
 
-                    RowLayout {
+                    Flow {
                         visible: root.hasSelection
+                        Layout.fillWidth: true
                         spacing: 8
-                        PrimaryButton { text: qsTr("Entrada (F5)"); focusPolicy: Qt.NoFocus; onClicked: root.openPurchase(); HelpTip { text: qsTr("Registra mercancía que llega: suma al stock y puede actualizar el costo.") } }
-                        Button { text: qsTr("Ajuste (F6)"); focusPolicy: Qt.NoFocus; onClicked: root.openAdjust(); HelpTip { text: qsTr("Corrige el stock con la cantidad real contada (merma, rotura, conteo físico…).") } }
-                        Button { text: qsTr("Precios de compra"); focusPolicy: Qt.NoFocus; onClicked: priceHistoryDialog.openFor(inventoryCtrl.selectedProduct.id, inventoryCtrl.selectedProduct.name); HelpTip { text: qsTr("A cómo se ha comprado este producto, a quién y cuánto cambió el costo.") } }
+                        AppButton {
+                            visible: root.market && !root.supplies && supplyCtrl.canTransfer
+                            tone: Theme.areaColor(root.cafeArea ? "market" : "cafe")
+                            iconName: root.cafeArea ? "sale" : "kitchen"
+                            keepIcon: true
+                            text: root.cafeArea ? qsTr("Pasar a Mercado") : qsTr("Pasar a Cafetería")
+                            enabled: root.canTransfer
+                            focusPolicy: Qt.NoFocus
+                            onClicked: root.openTransfer()
+                            HelpTip { text: root.cafeArea ? qsTr("Devuelve al Mercado lo que sobra en la Cafetería.")
+                                                          : qsTr("Baja del Mercado y entra al mismo producto de la Cafetería (la nevera).") }
+                        }
+                        AppButton {
+                            visible: root.market && !root.cafeArea
+                            tone: Theme.section("insumos")
+                            iconName: "kitchen"
+                            keepIcon: true
+                            text: qsTr("Pasar a elaboración")
+                            enabled: root.hasSelection && inventoryCtrl.selectedProduct.stockMilli > 0
+                            focusPolicy: Qt.NoFocus
+                            onClicked: root.openMove()
+                            HelpTip { text: qsTr("Baja del mercado y entra como insumo para la cocina.") }
+                        }
+                        PrimaryButton { tone: Theme.section("inventario"); text: qsTr("Entrada (F5)"); focusPolicy: Qt.NoFocus; onClicked: root.openPurchase(); HelpTip { text: qsTr("Registra mercancía que llega: suma al stock y puede actualizar el costo.") } }
+                        AppButton { tone: Theme.section("inventario"); text: qsTr("Ajuste (F6)"); focusPolicy: Qt.NoFocus; onClicked: root.openAdjust(); HelpTip { text: qsTr("Corrige el stock con la cantidad real contada (merma, rotura, conteo físico…).") } }
+                        AppButton { tone: Theme.section("inventario"); text: qsTr("Precios de compra"); focusPolicy: Qt.NoFocus; onClicked: priceHistoryDialog.openFor(inventoryCtrl.selectedProduct.id, inventoryCtrl.selectedProduct.name); HelpTip { text: qsTr("A cómo se ha comprado este producto, a quién y cuánto cambió el costo.") } }
                     }
                 }
             }
@@ -319,7 +408,8 @@ Item {
                     font.pixelSize: Theme.fontSize + 1
                     Layout.fillWidth: true
                 }
-                CheckBox {
+                AppCheckBox {
+                    tone: Theme.section("inventario")
                     text: qsTr("Todos los productos")
                     focusPolicy: Qt.NoFocus
                     checked: inventoryCtrl.showAllMovements
@@ -341,26 +431,33 @@ Item {
                     anchors.margins: 1
                     spacing: 0
 
-                    Rectangle {
+                    TableHeader {
+                        section: "inventario"
                         Layout.fillWidth: true
                         height: 34
-                        color: Theme.surfaceAlt
                         Row {
                             anchors.fill: parent
                             anchors.leftMargin: 12
                             anchors.rightMargin: 12
                             spacing: 8
-                            Label { width: Theme.col(130); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Fecha"); font.bold: true; color: Theme.textMuted }
-                            Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Tipo"); font.bold: true; color: Theme.textMuted }
-                            Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Cantidad"); font.bold: true; color: Theme.textMuted }
-                            Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Saldo"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Stock que quedó después de cada movimiento.") } }
-                            Label { width: movList.detailWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Detalle"); font.bold: true; color: Theme.textMuted }
+                            Label { width: movList.dateWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Fecha"); font.bold: true; color: Theme.textMuted }
+                            Label { width: movList.typeWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Tipo"); font.bold: true; color: Theme.textMuted }
+                            Label { width: movList.qtyWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Cantidad"); font.bold: true; color: Theme.textMuted }
+                            Label { width: movList.balanceWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: qsTr("Saldo"); font.bold: true; color: Theme.textMuted; HelpTip { text: qsTr("Stock que quedó después de cada movimiento.") } }
+                            Label { visible: !movList.detailBelow; width: movList.detailWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Detalle"); font.bold: true; color: Theme.textMuted }
                         }
                     }
 
                     ListView {
                         id: movList
-                        readonly property int detailWidth: Math.max(Theme.compact ? 70 : 120, width - 24 - Theme.col(130) - Theme.col(80) - Theme.col(80) - Theme.col(80) - 32)
+                        readonly property int dateWidth: Theme.col(78)
+                        readonly property int typeWidth: Theme.compact ? 100 : 94
+                        readonly property int qtyWidth: Theme.col(64)
+                        readonly property int balanceWidth: Theme.col(52)
+                        readonly property int fixedWidth: dateWidth + typeWidth + qtyWidth + balanceWidth + 24
+                        // En ventanas estrechas el detalle va debajo, a todo lo ancho.
+                        readonly property bool detailBelow: width - fixedWidth - 32 < 170
+                        readonly property int detailWidth: detailBelow ? width - 24 : width - fixedWidth - 32
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
@@ -369,56 +466,69 @@ Item {
                         ScrollBar.vertical: ScrollBar { }
 
                         delegate: Rectangle {
+                            id: movRow
+                            readonly property string title: inventoryCtrl.showAllMovements ? model.productName
+                                                                                           : (model.note !== "" ? model.note : "—")
+                            readonly property string extra: {
+                                var parts = []
+                                if (inventoryCtrl.showAllMovements && model.note !== "")
+                                    parts.push(model.note)
+                                if (model.costText !== "")
+                                    parts.push(qsTr("costo %1").arg(model.costText))
+                                parts.push(model.userName)
+                                return parts.join(" · ")
+                            }
                             width: movList.width
-                            height: 44
+                            height: Math.max(44, movList.detailBelow ? cells.height + detailText.height + 10
+                                                                     : detailText.height + 8)
                             color: index % 2 ? Theme.surfaceAlt : Theme.surface
                             Row {
-                                anchors.fill: parent
-                                anchors.leftMargin: 12
-                                anchors.rightMargin: 12
+                                id: cells
+                                x: 12
+                                y: movList.detailBelow ? 4 : 0
+                                height: movList.detailBelow ? 34 : parent.height
                                 spacing: 8
-                                Label { width: Theme.col(130); height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.dateText; font.pixelSize: Theme.fontSmall }
-                                Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.typeText }
+                                Label { width: movList.dateWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.dateText.replace(" ", "\n"); font.pixelSize: Theme.fontSmall }
+                                Label { width: movList.typeWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; text: model.typeText; elide: Text.ElideRight }
                                 Label {
-                                    width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
+                                    width: movList.qtyWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
                                     text: model.qtyText
                                     color: model.isIncrease ? Theme.success : Theme.danger
                                     font.bold: true
                                 }
-                                Label { width: Theme.col(80); height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.stockAfterText }
-                                Column {
-                                    width: movList.detailWidth
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    Label {
-                                        width: parent.width
-                                        elide: Text.ElideRight
-                                        text: inventoryCtrl.showAllMovements ? model.productName
-                                                                             : (model.note !== "" ? model.note : "—")
-                                    }
-                                    Label {
-                                        width: parent.width
-                                        elide: Text.ElideRight
-                                        font.pixelSize: Theme.fontSmall
-                                        color: Theme.textMuted
-                                        text: {
-                                            var parts = []
-                                            if (inventoryCtrl.showAllMovements && model.note !== "")
-                                                parts.push(model.note)
-                                            if (model.costText !== "")
-                                                parts.push(qsTr("costo %1").arg(model.costText))
-                                            parts.push(model.userName)
-                                            return parts.join(" · ")
-                                        }
-                                    }
+                                Label { width: movList.balanceWidth; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; text: model.stockAfterText }
+                            }
+                            Column {
+                                id: detailText
+                                x: movList.detailBelow ? 12 : movList.fixedWidth - 12 + 32
+                                y: movList.detailBelow ? cells.y + cells.height + 2 : Math.round((parent.height - height) / 2)
+                                width: movList.detailWidth
+                                Label {
+                                    width: parent.width
+                                    wrapMode: Text.Wrap
+                                    maximumLineCount: 2
+                                    elide: Text.ElideRight
+                                    text: movRow.title
+                                }
+                                Label {
+                                    width: parent.width
+                                    wrapMode: Text.Wrap
+                                    maximumLineCount: 2
+                                    elide: Text.ElideRight
+                                    font.pixelSize: Theme.fontSmall
+                                    color: Theme.textMuted
+                                    text: movRow.extra
                                 }
                             }
+                            HelpTip { text: movRow.title === "—" ? movRow.extra : movRow.title + "\n" + movRow.extra }
                         }
 
-                        Label {
+                        EmptyState {
+                            parent: movList
+                            iconName: Theme.sectionIcon("inventario")
                             anchors.centerIn: parent
                             visible: movList.count === 0
-                            text: qsTr("Sin movimientos.")
-                            color: Theme.textMuted
+                            hint: qsTr("Sin movimientos.")
                         }
                     }
                 }
@@ -431,6 +541,24 @@ Item {
         onDone: {
             root.restoreSelection(purchaseDialog.product.id)
             root.notify(qsTr("Entrada registrada."), false)
+        }
+        onClosed: list.forceActiveFocus()
+    }
+
+    MoveToSupplyDialog {
+        id: moveDialog
+        onDone: {
+            root.restoreSelection(inventoryCtrl.selectedProductId)
+            root.notify(lastSummary, false)
+        }
+        onClosed: list.forceActiveFocus()
+    }
+
+    TransferDialog {
+        id: transferDialog
+        onDone: {
+            root.restoreSelection(inventoryCtrl.selectedProductId)
+            root.notify(lastSummary, false)
         }
         onClosed: list.forceActiveFocus()
     }

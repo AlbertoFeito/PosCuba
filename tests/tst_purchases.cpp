@@ -479,7 +479,7 @@ private slots:
                                     "SELECT 1, 'purchase', 4000, 300, id FROM users LIMIT 1")));
 
         QVERIFY2(Migrator::run(Database::connection(), &error), qPrintable(error));
-        QCOMPARE(Migrator::currentVersion(Database::connection()), 7);
+        QCOMPARE(Migrator::currentVersion(Database::connection()), Migrator::latestVersion());
         QCOMPARE(stock(1), qint64(4000));
         QCOMPARE(scalar(QStringLiteral("SELECT COUNT(*) FROM stock_movements WHERE purchase_id IS NULL")), qint64(1));
         const QVector<PurchasePrice> h = PurchaseService(Database::connection()).purchases().priceHistory(1);

@@ -10,6 +10,7 @@
 #include "core/Session.h"
 #include "core/TicketFormatter.h"
 #include "data/repositories/CurrencyRepository.h"
+#include "data/repositories/OrderRepository.h"
 #include "data/repositories/SaleRepository.h"
 #include "data/repositories/SettingsRepository.h"
 
@@ -27,6 +28,7 @@ class TicketController : public QObject
     Q_PROPERTY(QString pdfFolder READ pdfFolder CONSTANT)
 
 public:
+    // La Tienda imprime igual que siempre, sin bloques por area.
     TicketController(QSqlDatabase db, const Session *session, QObject *parent = nullptr);
 
     QVariantMap settings() const { return m_settings; }
@@ -47,6 +49,8 @@ public:
     // Salida: { ok, error, path }
     // Imprime o guarda PDF segun el ajuste "output".
     Q_INVOKABLE QVariantMap emitSale(int saleId);
+    // Comanda del pedido: a la impresora de comandas (o la del ticket) o comanda_AAAA-MM-DD_N.pdf.
+    Q_INVOKABLE QVariantMap emitKitchen(int orderId);
     Q_INVOKABLE QVariantMap printSale(int saleId);
     // PDF del dia de esa venta (tickets_AAAA-MM-DD.pdf, una venta por hoja).
     Q_INVOKABLE QVariantMap exportSalePdf(int saleId);
@@ -75,6 +79,7 @@ private:
     const Session *m_session;
     SettingsRepository m_settingsRepo;
     SaleRepository m_sales;
+    OrderRepository m_orders;
     CurrencyRepository m_currencies;
     QVariantMap m_settings;
     QStringList m_printers;

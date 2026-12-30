@@ -2,6 +2,7 @@
 
 #include <QCoreApplication>
 
+#include "core/Area.h"
 #include "core/services/UserService.h"
 #include "data/Database.h"
 #include "data/Migrator.h"
@@ -35,7 +36,7 @@ void AppController::initialize(const QString &dbPath)
     } else {
         m_dbReady = true;
         SettingsRepository settings(Database::connection());
-        m_darkTheme = settings.value(QStringLiteral("theme")) == QLatin1String("dark");
+        m_darkTheme = settings.value(QStringLiteral("theme")) != QLatin1String("light");
         emit darkThemeChanged();
         m_users.reset(new UserService(Database::connection()));
         refreshLoginUsers();
@@ -106,8 +107,9 @@ void AppController::refreshSessionUser()
     }
     // Solo notificar si algo cambio: la pantalla de usuarios refresca al mostrarse y una
     // notificacion innecesaria re-evalua los bindings que la mostraron (bucle).
-    if (m_session.userName == u.name && m_session.role == u.role)
+    if (m_session.userName == u.name && m_session.role == u.role && m_session.shelf == u.shelf)
         return;
+    m_session.shelf = u.shelf;
     m_session.userName = u.name;
     m_session.role = u.role;
     emit sessionChanged();
@@ -121,6 +123,9 @@ QVariantMap AppController::login(int userId, const QString &pin)
     Session s;
     if (!m_users->authenticate(userId, pin, &s, &error))
         return result(false, error);
+    if (!m_marketEdition && !s.canUse(Area::market()))
+        return result(false, tr("%1 atiende solo la Cafetería y esta es la edición Tienda. Un administrador puede "
+                                "cambiarlo en PosCuba Mercado, en Usuarios.").arg(s.userName));
     m_session = s;
     emit sessionChanged();
     return result(true, QString());
@@ -166,7 +171,7 @@ void AppController::reloadAfterRestore()
     if (!m_dbReady)
         return;
     SettingsRepository settings(Database::connection());
-    const bool dark = settings.value(QStringLiteral("theme")) == QLatin1String("dark");
+    const bool dark = settings.value(QStringLiteral("theme")) != QLatin1String("light");
     if (dark != m_darkTheme) {
         m_darkTheme = dark;
         emit darkThemeChanged();

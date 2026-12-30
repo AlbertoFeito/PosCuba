@@ -7,8 +7,10 @@ import "../components"
 
 // QR de Transfermovil para que el cliente pague desde su telefono: transferencia o pago en linea.
 // PosCuba no recibe aviso del banco: el cajero comprueba el pago antes de aceptarlo.
-Dialog {
+AppDialog {
+    section: "venta"
     id: dlg
+    scanSafe: true
     onAboutToShow: help.enter("transfermovil")
     onAboutToHide: help.leave("transfermovil")
 
@@ -59,7 +61,8 @@ Dialog {
 
         RowLayout {
             Layout.fillWidth: true
-            Button {
+            AppButton {
+                tone: Theme.section("venta")
                 Layout.fillWidth: true
                 text: qsTr("Transferencia")
                 visible: transfermovilCtrl.hasTransfer
@@ -70,7 +73,8 @@ Dialog {
                 onClicked: dlg.kind = "transfer"
                 HelpTip { text: qsTr("El cliente transfiere a la tarjeta del negocio. F8 cambia entre los dos QR.") }
             }
-            Button {
+            AppButton {
+                tone: Theme.section("venta")
                 Layout.fillWidth: true
                 text: qsTr("Pago en línea")
                 visible: transfermovilCtrl.hasOnline
@@ -136,7 +140,8 @@ Dialog {
 
         Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
 
-        TextField {
+        AppTextField {
+            tone: Theme.section("venta")
             id: referenceField
             Layout.fillWidth: true
             placeholderText: qsTr("Nº de transacción (opcional)")
@@ -154,8 +159,9 @@ Dialog {
 
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Volver (Esc)"); onClicked: dlg.close() }
+            AppButton { tone: Theme.section("venta"); text: qsTr("Volver (Esc)"); onClicked: dlg.close() }
             PrimaryButton {
+                tone: Theme.section("venta")
                 text: qsTr("Pago recibido (Enter)")
                 enabled: dlg.info.ok === true
                 onClicked: dlg.accept()

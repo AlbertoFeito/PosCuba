@@ -13,7 +13,8 @@ Popup {
     property var history: []
     readonly property bool searching: searchField.text.trim() !== ""
     readonly property var results: searching ? help.search(searchField.text) : []
-    readonly property int currentIndex: help.indexOf(currentId)
+    // Depende de help.sections: cambia al entrar otro usuario.
+    readonly property int currentIndex: help.sections.length ? help.indexOf(currentId) : -1
 
     function openAt(id) {
         searchField.text = ""
@@ -27,7 +28,7 @@ Popup {
             return
         currentId = id
         highlight = term || ""
-        body.text = help.html(id, Theme.accent, Theme.border, Theme.fontSize)
+        body.text = help.html(id, Theme.section("ayuda"), Theme.border, Theme.fontSize)
         body.deselect()
         flick.contentY = 0
         if (highlight !== "")
@@ -104,6 +105,8 @@ Popup {
     closePolicy: Popup.CloseOnEscape
     onOpened: searchField.forceActiveFocus()
 
+    Overlay.modal: Rectangle { color: Theme.overlay }
+
     background: Rectangle {
         color: Theme.bg
         border.color: Theme.border
@@ -123,9 +126,11 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-            Label { text: qsTr("Manual de usuario"); font.pixelSize: Theme.fontLarge; font.bold: true }
+            IconTile { name: "help"; tone: Theme.section("ayuda"); size: 34 }
+            Label { text: help.manualTitle; font.pixelSize: Theme.fontLarge; font.bold: true }
             Label { text: qsTr("PosCuba %1").arg(app.appVersion); color: Theme.textMuted; Layout.fillWidth: true }
-            CheckBox {
+            AppCheckBox {
+                tone: Theme.section("ayuda")
                 text: qsTr("Mostrar ayudas al pasar el mouse")
                 focusPolicy: Qt.NoFocus
                 checked: help.showTips
@@ -135,16 +140,19 @@ Popup {
                 ToolTip.delay: 700
                 ToolTip.text: qsTr("Al dejar el mouse quieto sobre un botón o campo aparece una explicación corta como esta.")
             }
-            Button {
+            AppButton {
+                tone: Theme.section("ayuda")
+                iconName: "download"
                 text: qsTr("Guardar en PDF")
                 focusPolicy: Qt.NoFocus
                 onClicked: {
                     var r = help.exportPdf()
                     dlg.notify(r.ok ? qsTr("Manual guardado en %1").arg(r.path) : r.error, !r.ok)
                 }
-                HelpTip { text: qsTr("Guarda el manual completo en un PDF para imprimirlo o leerlo en otra PC.") }
+                HelpTip { text: app.isAdmin ? qsTr("Guarda el manual completo en un PDF para imprimirlo o leerlo en otra PC.")
+                                        : qsTr("Guarda en un PDF la ayuda de lo que tú puedes hacer.") }
             }
-            Button { text: qsTr("Cerrar (Esc)"); focusPolicy: Qt.NoFocus; onClicked: dlg.close() }
+            AppButton { tone: Theme.section("ayuda"); text: qsTr("Cerrar (Esc)"); focusPolicy: Qt.NoFocus; onClicked: dlg.close() }
         }
 
         RowLayout {
@@ -160,7 +168,8 @@ Popup {
                 Layout.fillHeight: true
                 spacing: 8
 
-                TextField {
+                AppTextField {
+                    tone: Theme.section("ayuda")
                     id: searchField
                     Layout.fillWidth: true
                     placeholderText: qsTr("Buscar en el manual (Ctrl+F)")
@@ -204,10 +213,10 @@ Popup {
                             readonly property bool isOpen: modelData.id === dlg.currentId
                             width: list.width
                             height: col.implicitHeight + 16
-                            color: ListView.isCurrentItem && list.activeFocus ? Theme.selection
+                            color: ListView.isCurrentItem && list.activeFocus ? Theme.selected("ayuda")
                                    : isOpen ? Theme.surfaceAlt
                                    : (mouse.containsMouse ? Theme.surfaceAlt : "transparent")
-                            Rectangle { width: 4; height: parent.height; color: Theme.accent; visible: parent.isOpen }
+                            Rectangle { width: 4; height: parent.height; color: Theme.section("ayuda"); visible: parent.isOpen }
                             Column {
                                 id: col
                                 x: 14
@@ -301,7 +310,8 @@ Popup {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Button {
+                    AppButton {
+                        tone: Theme.section("ayuda")
                         text: qsTr("← Volver")
                         enabled: dlg.history.length > 0
                         focusPolicy: Qt.NoFocus
@@ -309,13 +319,15 @@ Popup {
                         HelpTip { text: qsTr("Regresa a la sección que estabas leyendo antes de seguir un enlace (Alt+←).") }
                     }
                     Item { Layout.fillWidth: true }
-                    Button {
+                    AppButton {
+                        tone: Theme.section("ayuda")
                         text: dlg.currentIndex > 0 ? qsTr("‹ %1").arg(help.sections[dlg.currentIndex - 1].title) : qsTr("‹ Anterior")
                         enabled: dlg.currentIndex > 0
                         focusPolicy: Qt.NoFocus
                         onClicked: dlg.step(-1)
                     }
-                    Button {
+                    AppButton {
+                        tone: Theme.section("ayuda")
                         text: dlg.currentIndex >= 0 && dlg.currentIndex + 1 < help.sections.length
                               ? qsTr("%1 ›").arg(help.sections[dlg.currentIndex + 1].title) : qsTr("Siguiente ›")
                         enabled: dlg.currentIndex >= 0 && dlg.currentIndex + 1 < help.sections.length

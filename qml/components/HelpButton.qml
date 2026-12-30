@@ -20,11 +20,20 @@ Button {
             w.openHelp(control.topic)
     }
 
-    background: Rectangle {
-        radius: width / 2
-        color: control.down ? Theme.selection : (control.hovered ? Theme.surfaceAlt : Theme.surface)
-        border.color: control.hovered ? Theme.accent : Theme.border
+    contentItem: Label {
+        text: control.text
+        font: control.font
+        color: Theme.section("ayuda")
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
     }
 
-    HelpTip { text: qsTr("Manual: %1 (F1)").arg(help.title(control.topic)) }
+    background: Rectangle {
+        radius: width / 2
+        color: control.down ? Theme.selection : (control.hovered ? Theme.sectionSoft("ayuda") : Theme.surface)
+        border.color: control.hovered ? Theme.section("ayuda") : Theme.borderStrong
+    }
+
+    // help.sections en la expresion: el titulo se relee cuando cambia el usuario.
+    HelpTip { text: qsTr("Manual: %1 (F1)").arg(help.sections.length ? help.title(control.topic) : "") }
 }

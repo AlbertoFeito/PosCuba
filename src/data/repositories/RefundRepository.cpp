@@ -36,7 +36,7 @@ bool RefundRepository::loadState(int saleId, SaleRefundState *out)
     q.prepare(QStringLiteral(
         "SELECT i.id, i.product_id, i.product_name, COALESCE(p.unit, 'u'), i.qty_milli, "
         "(SELECT COALESCE(SUM(r.qty_milli), 0) FROM refund_items r WHERE r.sale_item_id = i.id), "
-        "i.price_cents, i.line_total_cents, i.cost_cents "
+        "i.price_cents, i.line_total_cents, i.cost_cents, i.prepared, i.shelf "
         "FROM sale_items i LEFT JOIN products p ON p.id = i.product_id WHERE i.sale_id = :id ORDER BY i.id"));
     q.bindValue(QStringLiteral(":id"), saleId);
     if (!q.exec()) {
@@ -54,8 +54,13 @@ bool RefundRepository::loadState(int saleId, SaleRefundState *out)
         it.priceCents = q.value(6).toLongLong();
         it.lineTotalCents = q.value(7).toLongLong();
         it.costCents = q.value(8).toLongLong();
+        it.prepared = q.value(9).toBool();
+        it.cafe = q.value(10).toString() == QLatin1String("cafe");
         st.items.append(it);
     }
+    q.prepare(QStringLiteral("SELECT status FROM orders WHERE sale_id = :id"));
+    q.bindValue(QStringLiteral(":id"), saleId);
+    st.foodDelivered = q.exec() && q.next() && q.value(0).toString() == QLatin1String("delivered");
     if (out)
         *out = st;
     return true;

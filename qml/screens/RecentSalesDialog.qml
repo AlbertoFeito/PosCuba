@@ -5,7 +5,8 @@ import "../theme"
 import "../components"
 
 // Ultimas ventas: vista previa del ticket, reimpresion y PDF.
-Dialog {
+AppDialog {
+    section: "venta"
     id: dlg
     onAboutToShow: help.enter("tickets")
     onAboutToHide: help.leave("tickets")
@@ -99,7 +100,7 @@ Dialog {
 
         ListView {
             id: list
-            Layout.preferredWidth: 360
+            Layout.preferredWidth: Theme.compact ? 280 : 360
             Layout.fillHeight: true
             clip: true
             model: dlg.sales
@@ -118,7 +119,7 @@ Dialog {
             delegate: Rectangle {
                 width: list.width
                 height: 48
-                color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                color: ListView.isCurrentItem ? Theme.selected("venta") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: 10
@@ -143,11 +144,12 @@ Dialog {
                 }
             }
 
-            Label {
+            EmptyState {
+                parent: list
+                iconName: Theme.sectionIcon("venta")
                 anchors.centerIn: parent
                 visible: list.count === 0
-                text: qsTr("Todavía no hay ventas.")
-                color: Theme.textMuted
+                hint: qsTr("Todavía no hay ventas.")
             }
         }
 
@@ -186,14 +188,19 @@ Dialog {
 
             RowLayout {
                 Layout.fillWidth: true
-                Button {
+                AppButton {
+                    tone: Theme.section("venta")
+                    iconName: "folder"
                     text: qsTr("Abrir carpeta")
                     visible: dlg.lastPdf !== ""
                     focusPolicy: Qt.NoFocus
                     onClicked: ticketCtrl.openFolder("")
                     HelpTip { text: qsTr("Abre la carpeta de los tickets en PDF.") }
                 }
-                Button {
+                AppButton {
+                    kind: "dangerOutline"
+                    tone: Theme.section("venta")
+                    iconName: "undo"
                     text: qsTr("Devolver / anular… (Supr)")
                     enabled: list.count > 0 && dlg.selectedSale() !== null && !dlg.selectedSale().voided
                     focusPolicy: Qt.NoFocus
@@ -201,8 +208,10 @@ Dialog {
                     HelpTip { text: qsTr("Devuelve productos de la venta elegida o la anula completa. El dinero sale de la caja abierta o se devuelve por transferencia. Un cajero necesita el PIN de un administrador.") }
                 }
                 Item { Layout.fillWidth: true }
-                Button { text: qsTr("Cerrar (Esc)"); focusPolicy: Qt.NoFocus; onClicked: dlg.close() }
-                Button {
+                AppButton { tone: Theme.section("venta"); text: qsTr("Cerrar (Esc)"); focusPolicy: Qt.NoFocus; onClicked: dlg.close() }
+                AppButton {
+                    tone: Theme.section("venta")
+                    iconName: "download"
                     text: qsTr("PDF del día")
                     enabled: list.count > 0
                     focusPolicy: Qt.NoFocus
@@ -210,6 +219,8 @@ Dialog {
                     HelpTip { text: qsTr("Vuelve a generar el PDF del día de la venta elegida, con todas las ventas de ese día (una por hoja).") }
                 }
                 PrimaryButton {
+                    tone: Theme.section("venta")
+                    iconName: "print"
                     text: qsTr("Imprimir (Enter)")
                     enabled: list.count > 0
                     focusPolicy: Qt.NoFocus

@@ -23,6 +23,7 @@ bool SettingsRepository::setValue(const QString &key, const QString &value)
     QSqlQuery q(m_db);
     q.prepare(QStringLiteral("INSERT OR REPLACE INTO settings (key, value) VALUES (:k, :v)"));
     q.bindValue(QStringLiteral(":k"), key);
-    q.bindValue(QStringLiteral(":v"), value);
+    // Un QString nulo se guardaria como NULL y la columna no lo admite (p. ej. "sin impresora").
+    q.bindValue(QStringLiteral(":v"), value.isNull() ? QStringLiteral("") : value);
     return q.exec();
 }

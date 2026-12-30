@@ -32,6 +32,8 @@ public:
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
+    // La Tienda no nombra la elaboracion: un traslado sale como "Traslado", sin detalle.
+    void setMarketEdition(bool market) { m_market = market; }
     void setMovements(const QVector<StockMovement> &movements);
     int count() const { return m_items.size(); }
 
@@ -42,4 +44,5 @@ signals:
 
 private:
     QVector<StockMovement> m_items;
+    bool m_market = true;
 };

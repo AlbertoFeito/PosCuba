@@ -12,6 +12,7 @@ param(
     [switch]$Clean,
     [switch]$Test,
     [switch]$Run,
+    [switch]$Market,   # con -Run: abrir PosCuba Mercado
     [switch]$Software
 )
 
@@ -42,6 +43,9 @@ if ($LASTEXITCODE -ne 0) { throw "Fallo la compilacion" }
 
 $exe = Get-ChildItem -Path $BuildDir -Recurse -Filter "PosCuba.exe" | Select-Object -First 1
 Write-Host "OK: $($exe.FullName)" -ForegroundColor Green
+$marketExe = Get-ChildItem -Path $BuildDir -Recurse -Filter "PosCubaMercado.exe" | Select-Object -First 1
+Write-Host "OK: $($marketExe.FullName)" -ForegroundColor Green
+if ($Market) { $exe = $marketExe }
 
 if ($Test) {
     Push-Location $BuildDir   # sin --test-dir: funciona con CMake < 3.20

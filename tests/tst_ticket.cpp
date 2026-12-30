@@ -158,7 +158,7 @@ private slots:
         pay.method = PaymentMethod::cash();
         pay.currency = QStringLiteral("CUP");
         pay.amountCents = 60000;
-        const CheckoutResult r = SaleService(Database::connection()).checkout({l}, 0, {pay}, user, false);
+        const CheckoutResult r = SaleService(Database::connection()).checkout({l}, 0, {pay}, user);
         QVERIFY2(r.ok, qPrintable(r.error));
 
         SaleRepository repo(Database::connection());

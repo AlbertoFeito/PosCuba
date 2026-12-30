@@ -77,6 +77,8 @@ struct PurchaseItem
     int productId = 0;
     QString name;
     QString unit;
+    bool supply = false;           // solo lectura (JOIN): linea para elaborar
+    QString area;                  // solo lectura (JOIN): destino "market" | "cafe" | "supply"
     qint64 qtyMilli = 0;
     qint64 costCents = 0;
     qint64 lineTotalCents = 0;

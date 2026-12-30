@@ -5,8 +5,10 @@ import "../theme"
 import "../components"
 
 // Crear o editar un proveedor.
-Dialog {
+AppDialog {
+    section: "compras"
     id: dlg
+    scanSafe: true
     onAboutToShow: help.enter("compras")
     onAboutToHide: help.leave("compras")
 
@@ -73,7 +75,8 @@ Dialog {
             rowSpacing: 10
 
             Label { text: qsTr("Nombre *") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("compras")
                 id: nameField
                 Layout.fillWidth: true
                 maximumLength: 80
@@ -82,7 +85,8 @@ Dialog {
                 HelpTip { text: qsTr("A quién le compras. No se puede repetir.") }
             }
             Label { text: qsTr("Teléfono") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("compras")
                 id: phoneField
                 Layout.fillWidth: true
                 maximumLength: 30
@@ -91,7 +95,8 @@ Dialog {
                 HelpTip { text: qsTr("Para llamarlo cuando haga falta mercancía. Opcional.") }
             }
             Label { text: qsTr("Nota") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("compras")
                 id: noteField
                 Layout.fillWidth: true
                 maximumLength: 200
@@ -110,8 +115,8 @@ Dialog {
 
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Guardar (Ctrl+S)"); onClicked: dlg.save() }
+            AppButton { tone: Theme.section("compras"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("compras"); iconName: "save"; text: qsTr("Guardar (Ctrl+S)"); onClicked: dlg.save() }
         }
     }
 }

@@ -7,5 +7,8 @@
         <file alias="005_refunds.sql">src/data/migrations/005_refunds.sql</file>
         <file alias="006_credit_expenses.sql">src/data/migrations/006_credit_expenses.sql</file>
         <file alias="007_suppliers_purchases.sql">src/data/migrations/007_suppliers_purchases.sql</file>
+        <file alias="008_market.sql">src/data/migrations/008_market.sql</file>
+        <file alias="009_supplies.sql">src/data/migrations/009_supplies.sql</file>
+        <file alias="010_areas.sql">src/data/migrations/010_areas.sql</file>
     </qresource>
 </RCC>

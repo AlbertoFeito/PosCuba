@@ -12,6 +12,20 @@ La pantalla **Productos** (Ctrl+2, solo administrador) es el catálogo de lo que
 
 Los productos con stock igual o menor que su **stock mínimo** se ven en rojo.
 
+<!-- mercado -->
+## En PosCuba Mercado: cada área con su catálogo
+
+- En el **Mercado**, la pantalla es **Productos**: los productos cerrados del mercado.
+- En la **Cafetería** se llama **Menú** (Ctrl+2): lo **elaborado** (ver [Elaboración](ayuda:elaboracion)) y lo cerrado que se vende listo. Los filtros **Todo / Elaborados / Listos para vender** separan unos de otros; se crean con **Nuevo elaborado** y **Nuevo producto**.
+- Los **insumos** no están aquí: se crean y editan en la pantalla **Insumos**.
+
+Un producto nuevo queda en el área abierta, y su categoría se elige entre las de esa área. El **área de un producto no se cambia**: si se vende en las dos, son dos productos, cada uno con su precio, costo, existencia y aviso, y el mismo código de barras. La ficha lo dice («También en Cafetería: 24 u, 250.00», con **Ir a Cafetería**) o, si no está, tiene el botón **Crear en Cafetería** (o *en Mercado*), que solo pide el precio. El código de barras no se repite dentro de un área.
+
+La casilla **Botón** de cada fila pone o quita el producto como botón de [Venta](ayuda:venta), sin abrir la ficha (**Ctrl+B** en el elegido). Lo elaborado viene marcado; marca también lo cerrado que se vende mucho. Es la misma opción que **Mostrar como botón en Venta** de la ficha. Un producto sin existencias no sale en Venta aunque esté marcado.
+
+La **clase** de un producto (cerrado o elaborado) solo se puede cambiar con existencia en cero.
+<!-- /mercado -->
+
 ## Crear un producto (Ctrl+N)
 
 | Campo | Qué poner |

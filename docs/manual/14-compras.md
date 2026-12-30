@@ -2,7 +2,7 @@
 
 La pantalla **Compras** (Ctrl+Shift+P, solo administrador) registra lo que se compra a los proveedores, sube la mercancía al inventario y lleva la cuenta de **lo que se les debe**. Tiene dos pestañas: **Compras** y **Proveedores** (Ctrl+Tab cambia de una a otra).
 
-En el menú lateral, **Compras (N)** indica a cuántos proveedores se les debe.
+En la barra izquierda, **Compras (N)** indica a cuántos proveedores se les debe.
 
 ## ¿Compra o entrada rápida?
 
@@ -24,9 +24,21 @@ No registres la misma mercancía de las dos formas: entraría dos veces al inven
 7. **Pago ahora** y de dónde sale el dinero.
 8. **Ctrl+S** o *Guardar compra*.
 
+Puedes escanear el siguiente producto estando en la cantidad, el costo, el pago, la nota o la factura: no se escribe como número, sino que se añade a la compra (el lector debe estar configurado para terminar en **Enter** o Tab).
+
 **F2** vuelve al buscador de productos, **Ctrl+D** quita la línea elegida y **Esc** cierra; si ya hay líneas, pregunta antes de descartarlas.
 
 Al guardar, la mercancía entra al inventario y en el historial aparece como *Compra #N · proveedor*.
+
+<!-- mercado -->
+## En PosCuba Mercado: a dónde va cada línea
+
+Junto al buscador se elige el destino: **Mercado**, **Cafetería** o **Insumos**, cada uno con su color; viene puesto el del área abierta. El buscador muestra lo de ese destino y cada línea lleva su etiqueta. Una compra puede mezclar: de 48 latas, 24 para el Mercado y 24 para la Cafetería, en dos líneas.
+
+Si buscas para la Cafetería algo que solo existe en el Mercado (o al revés), el resultado ofrece **Crear en Cafetería**: escribe el precio de venta y queda añadido. Con destino **Insumos**, **Nuevo insumo** crea uno sin salir de la compra.
+
+La lista muestra las compras que tienen algo del área abierta; marca **Ver las de las dos áreas** para verlas todas. Los proveedores y lo que se les debe son comunes.
+<!-- /mercado -->
 
 ## A deber, parcial o pagada
 

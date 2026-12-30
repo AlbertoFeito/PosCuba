@@ -2,6 +2,7 @@
 
 #include <QDateTime>
 
+#include "core/Area.h"
 #include "core/Money.h"
 #include "core/User.h"
 #include "core/services/UserService.h"
@@ -32,9 +33,12 @@ QVariantMap RefundController::load(int saleId)
     SaleRefundState st;
     if (!m_service.state(saleId, &st))
         return result(false, tr("No se encontró la venta."));
+    // Agrupadas por area (primero Mercado), como en la cuenta y en el ticket.
     QVariantList items;
+    QVariantList cafeItems;
     for (const RefundableItem &it : st.items) {
-        items.append(QVariantMap{
+        (it.cafe ? cafeItems : items).append(QVariantMap{
+            {QStringLiteral("area"), it.cafe ? Area::cafe() : Area::market()},
             {QStringLiteral("id"), it.saleItemId},
             {QStringLiteral("name"), it.name},
             {QStringLiteral("unit"), it.unit},
@@ -43,9 +47,13 @@ QVariantMap RefundController::load(int saleId)
             {QStringLiteral("available"), double(it.availableMilli())},
             {QStringLiteral("availableText"), Money::formatMilli(it.availableMilli())},
             {QStringLiteral("priceText"), Money::formatCents(it.priceCents)},
+            {QStringLiteral("prepared"), it.prepared},
         });
     }
+    const bool hasCafe = !cafeItems.isEmpty();
+    items += cafeItems;
     QVariantMap out = result(true, QString());
+    out.insert(QStringLiteral("hasCafe"), hasCafe);
     out.insert(QStringLiteral("saleId"), st.saleId);
     out.insert(QStringLiteral("number"), st.number);
     out.insert(QStringLiteral("dateText"), shortDate(st.createdAt));
@@ -56,6 +64,7 @@ QVariantMap RefundController::load(int saleId)
     out.insert(QStringLiteral("voided"), st.voided());
     out.insert(QStringLiteral("hasCustomer"), st.customerId > 0);
     out.insert(QStringLiteral("customerName"), st.customerName);
+    out.insert(QStringLiteral("foodDelivered"), st.foodDelivered);
     out.insert(QStringLiteral("items"), items);
     return out;
 }

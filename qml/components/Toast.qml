@@ -23,12 +23,22 @@ Popup {
 
     background: Rectangle {
         radius: Theme.radius
-        color: toast.isError ? Theme.danger : (Theme.dark ? "#3a3f4a" : "#323840")
+        color: toast.isError ? Theme.danger : Theme.success
     }
-    contentItem: Label {
-        id: label
-        color: "#ffffff"
-        font.pixelSize: Theme.fontSize
+    contentItem: Row {
+        spacing: Theme.sp2
+        AppIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            name: toast.isError ? "alert" : "check"
+            onFill: true
+        }
+        Label {
+            id: label
+            anchors.verticalCenter: parent.verticalCenter
+            color: Theme.onSection
+            font.pixelSize: Theme.fontSize
+            font.bold: true
+        }
     }
 
     Timer {

@@ -22,6 +22,9 @@ class AppController : public QObject
     Q_PROPERTY(QString errorMessage READ errorMessage NOTIFY statusChanged)
     Q_PROPERTY(QString qtVersion READ qtVersion CONSTANT)
     Q_PROPERTY(QString appVersion READ appVersion CONSTANT)
+    // Edicion: PosCuba (Tienda) o PosCuba Mercado
+    Q_PROPERTY(bool marketEdition READ marketEdition CONSTANT)
+    Q_PROPERTY(QString editionName READ editionName CONSTANT)
     Q_PROPERTY(bool darkTheme READ darkTheme WRITE setDarkTheme NOTIFY darkThemeChanged)
 
     // Sesion
@@ -39,6 +42,12 @@ public:
     ~AppController() override;
 
     void initialize(const QString &dbPath);
+    void setMarketEdition(bool market) { m_marketEdition = market; }   // antes de cargar QML
+    bool marketEdition() const { return m_marketEdition; }
+    QString editionName() const
+    {
+        return m_marketEdition ? QStringLiteral("PosCuba Mercado") : QStringLiteral("PosCuba");
+    }
     const Session *session() const { return &m_session; }
     UserService *userService() const { return m_users.get(); }
 
@@ -80,7 +89,8 @@ signals:
     void loginUsersChanged();
 
 private:
-    bool m_darkTheme = false;
+    bool m_marketEdition = false;
+    bool m_darkTheme = true;   // sin ajuste guardado: oscuro
     Session m_session;
     std::unique_ptr<UserService> m_users;
     bool m_needsSetup = false;

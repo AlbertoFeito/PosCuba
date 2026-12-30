@@ -4,8 +4,10 @@ import QtQuick.Layouts 1.12
 import "../theme"
 import "../components"
 
-Dialog {
+AppDialog {
+    section: "caja"
     id: dlg
+    scanSafe: true
     onAboutToShow: help.enter("caja")
     onAboutToHide: help.leave("caja")
     property string errorText: ""
@@ -46,7 +48,8 @@ Dialog {
         }
         RowLayout {
             Label { text: qsTr("Fondo inicial") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("caja")
                 id: amountField
                 Layout.fillWidth: true
                 placeholderText: "0.00"
@@ -65,8 +68,8 @@ Dialog {
         }
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Abrir caja (Enter)"); onClicked: dlg.tryOpen() }
+            AppButton { tone: Theme.section("caja"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("caja"); iconName: "unlock"; text: qsTr("Abrir caja (Enter)"); onClicked: dlg.tryOpen() }
         }
     }
 }

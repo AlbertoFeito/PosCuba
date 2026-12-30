@@ -17,7 +17,18 @@ class CatalogController : public QObject
     Q_PROPERTY(QString folder READ folder CONSTANT)
 
 public:
+    // La edicion Tienda deja fuera la elaboracion al cambiar precios y exportar.
+    void setMarketEdition(bool market)
+    {
+        const ProductFilter::Kind kind = market ? ProductFilter::ForSale : ProductFilter::Closed;
+        m_pricing.setKind(kind);
+        m_import.setExportKind(kind);
+    }
+
     CatalogController(QSqlDatabase db, const Session *session, QObject *parent = nullptr);
+
+    // Precios en lote, exportar e importar: solo del area abierta.
+    void setArea(const QString &area);
 
     QString folder() const;   // Documentos\PosCuba\Productos
 

@@ -5,8 +5,10 @@ import "../theme"
 import "../components"
 
 // Cambia la cantidad de una linea del carrito.
-Dialog {
+AppDialog {
+    section: "venta"
     id: dlg
+    scanSafe: true
     onAboutToShow: help.enter("venta")
     onAboutToHide: help.leave("venta")
     property int row: -1
@@ -51,7 +53,8 @@ Dialog {
             elide: Text.ElideRight
         }
         RowLayout {
-            TextField {
+            AppTextField {
+                tone: Theme.section("venta")
                 id: qtyField
                 Layout.fillWidth: true
                 font.pixelSize: Theme.fontSize + 6
@@ -70,8 +73,8 @@ Dialog {
         }
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Aceptar (Enter)"); onClicked: dlg.apply() }
+            AppButton { tone: Theme.section("venta"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("venta"); text: qsTr("Aceptar (Enter)"); onClicked: dlg.apply() }
         }
     }
 }

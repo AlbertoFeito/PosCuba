@@ -8,17 +8,21 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 |---|---|
 | F1 | Manual en la sección de lo que tienes delante |
 | Ctrl+1 | Venta |
-| Ctrl+2 | Productos |
-| Ctrl+3 | Inventario |
+| Ctrl+2 | Productos | <!-- solo-admin -->
+| Ctrl+3 | Inventario | <!-- solo-admin -->
 | Ctrl+4 | Caja |
-| Ctrl+5 | Reportes |
-| Ctrl+6 | Configuración |
-| Ctrl+7 | Usuarios |
-| Ctrl+8 | Respaldos |
-| Ctrl+9 | Estado |
+| Ctrl+5 | Reportes | <!-- solo-admin -->
+| Ctrl+6 | Configuración | <!-- solo-admin -->
+| Ctrl+7 | Usuarios | <!-- solo-admin -->
+| Ctrl+8 | Respaldos | <!-- solo-admin -->
+| Ctrl+9 | Estado | <!-- solo-admin -->
 | Ctrl+Shift+C | Clientes |
-| Ctrl+Shift+G | Gastos |
-| Ctrl+Shift+P | Compras |
+| Ctrl+Shift+G | Gastos | <!-- solo-admin -->
+| Ctrl+Shift+P | Compras | <!-- solo-admin -->
+| Ctrl+Shift+O | Pedidos (Mercado) | <!-- cafe -->
+| Ctrl+Shift+E | Raciones (Mercado) | <!-- cafe -->
+| Ctrl+Shift+I | Insumos (Mercado) | <!-- cafe -->
+| Ctrl+M | Cambiar de área: Mercado / Cafetería (Mercado) | <!-- varias-areas -->
 | Ctrl+L | Cerrar sesión |
 | Ctrl+Q | Salir del programa |
 
@@ -36,9 +40,24 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 | Supr | Quitar la línea elegida (buscador vacío) |
 | F7 | Descuento (Tab cambia importe / %) |
 | F4 | Cobrar |
+| F5 | Cambiar de área (Mercado) | <!-- varias-areas -->
+| F6 | Para aquí / para llevar, si hay comida en la cuenta (Mercado) | <!-- cafe -->
 | F10 | Ventas recientes: reimprimir, devolver o anular |
 | F8 | Abrir caja |
 | Esc | Limpiar el buscador; con el buscador vacío, cancelar la venta |
+
+<!-- mercado -->
+<!-- cafe -->
+## Pedidos, Raciones e Insumos (Mercado)
+
+| Tecla | Acción |
+|---|---|
+| Flechas | Elegir pedido o producto |
+| Enter (Pedidos) | Entregar el pedido elegido |
+| Ctrl+N (Raciones o Insumos) | Nuevo producto de elaboración o nuevo insumo (administrador) | <!-- solo-admin -->
+| F3 (Insumos) | Editar el insumo elegido (administrador) | <!-- solo-admin -->
+<!-- /cafe -->
+<!-- /mercado -->
 
 ## Cobro
 
@@ -60,6 +79,7 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 | Supr | Devolver o anular la venta elegida |
 | Ctrl+S | Confirmar la devolución (en su ventana) |
 
+<!-- admin -->
 ## Productos
 
 | Tecla | Acción |
@@ -69,8 +89,9 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 | Ctrl+I | Importar o exportar productos |
 | F2 | Buscar |
 | Enter o F3 | Editar el elegido |
+| Ctrl+B | Poner o quitar el botón de Venta (Mercado) |
 | Supr | Desactivar o reactivar |
-| Ctrl+S | Guardar (en la ventana del producto) |
+| Ctrl+S | Guardar (en la ventana del producto) | <!-- solo-admin -->
 
 ## Inventario
 
@@ -79,6 +100,7 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 | F2 | Buscar |
 | F5 o Enter | Entrada de mercancía |
 | F6 | Ajuste de stock |
+<!-- /admin -->
 
 ## Caja
 
@@ -96,6 +118,7 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 | Enter o F3 | Editar el elegido |
 | F5 | Registrar un abono |
 
+<!-- admin -->
 ## Compras
 
 | Tecla | Acción |
@@ -117,7 +140,9 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 | Ctrl+N | Nuevo gasto |
 | Supr | Borrar el gasto elegido |
 | Ctrl+S | Guardar (en la ventana del gasto) |
+<!-- /admin -->
 
+<!-- admin -->
 ## Otras pantallas
 
 | Tecla | Acción |
@@ -126,6 +151,7 @@ El programa está pensado para usarse con el teclado y el lector de barras. Los 
 | Supr (Usuarios) | Desactivar o reactivar |
 | Ctrl+B (Respaldos) | Respaldar ahora |
 | Ctrl+S (Configuración) | Guardar |
+<!-- /admin -->
 
 ## Entrada (PIN)
 

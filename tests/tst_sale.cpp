@@ -90,7 +90,7 @@ private slots:
     void requiresOpenSession()
     {
         SaleService sales(Database::connection());
-        const CheckoutResult r = sales.checkout({lineOf(m_cola, 1000)}, 0, {cash(12000)}, m_user, false);
+        const CheckoutResult r = sales.checkout({lineOf(m_cola, 1000)}, 0, {cash(12000)}, m_user);
         QVERIFY(!r.ok);
         QVERIFY(r.error.contains(QStringLiteral("caja")));
         QCOMPARE(scalar(QStringLiteral("SELECT COUNT(*) FROM sales")), qint64(0));
@@ -105,7 +105,7 @@ private slots:
         SaleService sales(Database::connection());
         // 3 colas (360.00) + 1.5 lb arroz (375.00) = 735.00, descuento 35.00 = 700.00; paga 1000 -> vuelto 300
         const CheckoutResult r = sales.checkout({lineOf(m_cola, 3000), lineOf(m_arroz, 1500)}, 3500,
-                                                {cash(100000)}, m_user, false);
+                                                {cash(100000)}, m_user);
         QVERIFY2(r.ok, qPrintable(r.error));
         QCOMPARE(r.number, 1);
         QCOMPARE(r.change, qint64(30000));
@@ -118,12 +118,12 @@ private slots:
                         + QString::number(r.saleId)), qint64(2));
 
         // Segunda venta: numeracion correlativa.
-        const CheckoutResult r2 = sales.checkout({lineOf(m_cola, 1000)}, 0, {cash(12000)}, m_user, false);
+        const CheckoutResult r2 = sales.checkout({lineOf(m_cola, 1000)}, 0, {cash(12000)}, m_user);
         QVERIFY2(r2.ok, qPrintable(r2.error));
         QCOMPARE(r2.number, 2);
     }
 
-    void insufficientStockNeedsConfirmation()
+    void insufficientStockIsNeverSold()
     {
         CashService cashSvc(Database::connection());
         QString error;
@@ -132,16 +132,15 @@ private slots:
 
         // Mismo producto en dos lineas: 6 + 6 = 12 > 10
         const QVector<CartLine> lines = {lineOf(m_cola, 6000), lineOf(m_cola, 6000)};
-        CheckoutResult r = sales.checkout(lines, 0, {cash(144000)}, m_user, false);
+        CheckoutResult r = sales.checkout(lines, 0, {cash(144000)}, m_user);
         QVERIFY(!r.ok);
         QCOMPARE(r.stockIssues.size(), 1);
         QVERIFY(r.stockIssues.first().contains(QStringLiteral("Cola")));
         QCOMPARE(scalar(QStringLiteral("SELECT COUNT(*) FROM sales")), qint64(0));
         QCOMPARE(scalar(QStringLiteral("SELECT stock_milli FROM products WHERE code='1'")), qint64(10000));
 
-        r = sales.checkout(lines, 0, {cash(144000)}, m_user, true);
-        QVERIFY2(r.ok, qPrintable(r.error));
-        QCOMPARE(scalar(QStringLiteral("SELECT stock_milli FROM products WHERE code='1'")), qint64(-2000));
+        QVERIFY(r.error.contains(QStringLiteral("Cola")));
+        QCOMPARE(scalar(QStringLiteral("SELECT COUNT(*) FROM stock_movements WHERE type = 'sale'")), qint64(0));
     }
 
     void rejectsUnderpaymentWithoutSideEffects()
@@ -150,7 +149,7 @@ private slots:
         QString error;
         QVERIFY(cashSvc.open(0, m_user, nullptr, &error));
         SaleService sales(Database::connection());
-        const CheckoutResult r = sales.checkout({lineOf(m_cola, 2000)}, 0, {cash(10000)}, m_user, false);
+        const CheckoutResult r = sales.checkout({lineOf(m_cola, 2000)}, 0, {cash(10000)}, m_user);
         QVERIFY(!r.ok);
         QCOMPARE(scalar(QStringLiteral("SELECT COUNT(*) FROM sales")), qint64(0));
         QCOMPARE(scalar(QStringLiteral("SELECT stock_milli FROM products WHERE code='1'")), qint64(10000));
@@ -169,12 +168,12 @@ private slots:
         QVERIFY(cashSvc.open(100000, m_user, nullptr, &error));          // fondo 1000.00
 
         // Venta 1: 2 colas = 240.00, paga 500.00 efectivo -> vuelto 260.00
-        QVERIFY(sales.checkout({lineOf(m_cola, 2000)}, 0, {cash(50000)}, m_user, false).ok);
+        QVERIFY(sales.checkout({lineOf(m_cola, 2000)}, 0, {cash(50000)}, m_user).ok);
         // Venta 2: 4 lb arroz = 1000.00, transferencia 600 + 1 USD (400) = exacto
         QVERIFY(sales.checkout({lineOf(m_arroz, 4000)}, 0, {transfer(60000), cash(100, QStringLiteral("USD"))},
-                               m_user, false).ok);
+                               m_user).ok);
         // Venta 3: 1 cola = 120.00, paga 1 USD (400 CUP) -> vuelto 280 CUP
-        QVERIFY(sales.checkout({lineOf(m_cola, 1000)}, 0, {cash(100, QStringLiteral("USD"))}, m_user, false).ok);
+        QVERIFY(sales.checkout({lineOf(m_cola, 1000)}, 0, {cash(100, QStringLiteral("USD"))}, m_user).ok);
 
         QVERIFY(cashSvc.addMovement(-20000, QStringLiteral("Pago de hielo"), m_user, &error)); // retiro 200
         QVERIFY(!cashSvc.addMovement(-999999, QStringLiteral("Demasiado"), m_user, &error));
@@ -211,7 +210,7 @@ private slots:
 
         // Caja cerrada: no se puede vender; se puede abrir otra.
         QVERIFY(!cashSvc.current(nullptr));
-        QVERIFY(!sales.checkout({lineOf(m_cola, 1000)}, 0, {cash(12000)}, m_user, false).ok);
+        QVERIFY(!sales.checkout({lineOf(m_cola, 1000)}, 0, {cash(12000)}, m_user).ok);
         QVERIFY(cashSvc.open(0, m_user, nullptr, &error));
         QVERIFY(!cashSvc.open(0, m_user, nullptr, &error)); // solo una abierta
     }

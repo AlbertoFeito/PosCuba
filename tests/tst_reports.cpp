@@ -41,7 +41,7 @@ class TstReports : public QObject
     }
     void sell(const QVector<CartLine> &lines, qint64 discount, const QVector<Payment> &pays, const QString &when)
     {
-        const CheckoutResult r = SaleService(Database::connection()).checkout(lines, discount, pays, m_user, true);
+        const CheckoutResult r = SaleService(Database::connection()).checkout(lines, discount, pays, m_user);
         QVERIFY2(r.ok, qPrintable(r.error));
         QSqlQuery q(Database::connection());
         q.prepare(QStringLiteral("UPDATE sales SET created_at = :d WHERE id = :id"));
@@ -73,6 +73,7 @@ private slots:
         m_b.priceCents = 5000;
         m_b.costCents = 2000;
         QVERIFY(ps.save(m_b, &error));
+        QVERIFY(q.exec(QStringLiteral("UPDATE products SET stock_milli = 1000000")));
         QVERIFY(CashService(Database::connection()).open(0, m_user, nullptr, &error));
 
         // Octubre 2026: el 5 y el 12 son lunes, el 11 es domingo.

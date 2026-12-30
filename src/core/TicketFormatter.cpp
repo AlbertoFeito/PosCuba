@@ -7,6 +7,11 @@
 
 namespace {
 QString tr(const char *s) { return QCoreApplication::translate("TicketFormatter", s); }
+
+QString serviceLine(const QString &service)
+{
+    return service == QLatin1String("takeaway") ? tr("PARA LLEVAR") : tr("PARA AQUÍ");
+}
 } // namespace
 
 int TicketFormatter::columnsForPaper(int paperWidthMm)
@@ -63,6 +68,57 @@ QStringList TicketFormatter::wrap(const QString &text, int columns, int indent)
     return lines;
 }
 
+QString TicketFormatter::large(const QString &text)
+{
+    return QChar(LargeMark) + text;
+}
+
+QStringList TicketFormatter::plain(const QStringList &lines, int columns)
+{
+    QStringList out;
+    for (const QString &l : lines)
+        out << (l.startsWith(QChar(LargeMark)) ? center(l.mid(1), columns) : l);
+    return out;
+}
+
+QStringList TicketFormatter::formatKitchen(const SaleDetail &sale, int columns)
+{
+    QStringList names;
+    QVector<qint64> qtys;
+    for (const SaleItemDetail &it : sale.items) {
+        const qint64 left = it.qtyMilli - it.returnedMilli;
+        if (!it.prepared || left <= 0)
+            continue;
+        const int i = names.indexOf(it.name);
+        if (i < 0) {
+            names << it.name;
+            qtys << left;
+        } else {
+            qtys[i] += left;
+        }
+    }
+    if (sale.orderId <= 0 || names.isEmpty())
+        return QStringList();
+
+    const QString rule(columns, QLatin1Char('-'));
+    const QDateTime dt = QDateTime::fromString(sale.createdAt, QStringLiteral("yyyy-MM-dd HH:mm:ss"));
+    QStringList out;
+    out << large(tr("PEDIDO %1").arg(sale.orderNumber)) << large(serviceLine(sale.service));
+    out << center(dt.isValid() ? dt.toString(QStringLiteral("dd/MM/yyyy HH:mm")) : sale.createdAt, columns);
+    out << rule;
+    for (int i = 0; i < names.size(); ++i) {
+        const QString qty = Money::formatMilli(qtys.at(i)) + QStringLiteral(" x ");
+        QStringList wrapped = wrap(names.at(i), columns, qty.size());
+        if (!wrapped.isEmpty())
+            wrapped[0].replace(0, qty.size(), qty);
+        out << wrapped;
+    }
+    out << rule;
+    if (!sale.orderNote.isEmpty())
+        out << wrap(tr("Nota: %1").arg(sale.orderNote), columns);
+    return out;
+}
+
 QStringList TicketFormatter::format(const SaleDetail &sale, const TicketInfo &info, int columns)
 {
     QStringList out;
@@ -78,6 +134,10 @@ QStringList TicketFormatter::format(const SaleDetail &sale, const TicketInfo &in
     if (!info.phone.trimmed().isEmpty())
         out << center(tr("Tel: %1").arg(info.phone.trimmed()), columns);
     out << rule;
+    if (sale.orderId > 0) {
+        out << large(tr("PEDIDO %1").arg(sale.orderNumber)) << large(serviceLine(sale.service));
+        out << rule;
+    }
 
     const QDateTime dt = QDateTime::fromString(sale.createdAt, QStringLiteral("yyyy-MM-dd HH:mm:ss"));
     out << justify(tr("Ticket: %1").arg(sale.number, 6, 10, QLatin1Char('0')),
@@ -88,13 +148,37 @@ QStringList TicketFormatter::format(const SaleDetail &sale, const TicketInfo &in
         out << center(tr("*** ANULADA ***"), columns);
     out << rule;
 
-    // Lineas
-    for (const SaleItemDetail &it : sale.items) {
+    // Lineas. Con algo de cafeteria, un bloque por area (y su subtotal si hay de las dos).
+    const auto addLine = [&out, columns](const SaleItemDetail &it) {
         out << wrap(it.name, columns);
         const QString unit = it.unit == QLatin1String("u") ? QString() : QLatin1Char(' ') + it.unit;
         out << justify(QStringLiteral("  %1%2 x %3").arg(Money::formatMilli(it.qtyMilli), unit,
                                                         Money::formatCents(it.priceCents)),
                        Money::formatCents(it.lineTotalCents), columns);
+    };
+    int cafeLines = 0;
+    for (const SaleItemDetail &it : sale.items)
+        cafeLines += it.cafe ? 1 : 0;
+    if (cafeLines > 0) {
+        const bool both = cafeLines < sale.items.size();
+        for (const bool cafe : {false, true}) {
+            if (!cafe && !both)
+                continue;
+            out << center(cafe ? tr("CAFETERÍA") : tr("MERCADO"), columns);
+            qint64 subtotal = 0;
+            for (const SaleItemDetail &it : sale.items) {
+                if (it.cafe != cafe)
+                    continue;
+                addLine(it);
+                subtotal += it.lineTotalCents;
+            }
+            if (both)
+                out << justify(cafe ? tr("Subtotal cafetería:") : tr("Subtotal mercado:"),
+                               Money::formatCents(subtotal), columns);
+        }
+    } else {
+        for (const SaleItemDetail &it : sale.items)
+            addLine(it);
     }
     out << rule;
 

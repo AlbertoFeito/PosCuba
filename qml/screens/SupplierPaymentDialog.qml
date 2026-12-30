@@ -5,8 +5,10 @@ import "../theme"
 import "../components"
 
 // Pago a un proveedor de lo que se le debe.
-Dialog {
+AppDialog {
+    section: "compras"
     id: dlg
+    scanSafe: true
     onAboutToShow: help.enter("compras")
     onAboutToHide: help.leave("compras")
 
@@ -63,7 +65,8 @@ Dialog {
             columnSpacing: Theme.spacing
             rowSpacing: 10
             Label { text: qsTr("Importe") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("compras")
                 id: amountField
                 Layout.preferredWidth: 200
                 font.pixelSize: Theme.fontSize + 4
@@ -74,25 +77,29 @@ Dialog {
             Label { text: qsTr("Sale de"); Layout.alignment: Qt.AlignTop; Layout.topMargin: 8 }
             ColumnLayout {
                 spacing: 0
-                RadioButton {
+                AppRadioButton {
+                    tone: Theme.section("compras")
                     id: tillRadio
                     text: qsTr("Efectivo de la caja")
                     enabled: cashCtrl.isOpen
                     HelpTip { text: qsTr("Sale de la gaveta: se registra un retiro en la caja abierta.") }
                 }
-                RadioButton {
+                AppRadioButton {
+                    tone: Theme.section("compras")
                     id: transferRadio
                     text: qsTr("Transferencia")
                     HelpTip { text: qsTr("No toca la caja.") }
                 }
-                RadioButton {
+                AppRadioButton {
+                    tone: Theme.section("compras")
                     id: otherRadio
                     text: qsTr("Otro dinero")
                     HelpTip { text: qsTr("Dinero que no está en la gaveta (del dueño, guardado aparte). No toca la caja.") }
                 }
             }
             Label { text: qsTr("Nota") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("compras")
                 id: noteField
                 Layout.preferredWidth: 300
                 maximumLength: 120
@@ -120,8 +127,8 @@ Dialog {
 
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Registrar pago (Enter)"); onClicked: dlg.save() }
+            AppButton { tone: Theme.section("compras"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("compras"); iconName: "check"; text: qsTr("Registrar pago (Enter)"); onClicked: dlg.save() }
         }
     }
 }

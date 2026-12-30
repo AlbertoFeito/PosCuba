@@ -5,8 +5,10 @@ import "../theme"
 import "../components"
 
 // Compra a un proveedor: varias lineas, pago ahora (todo, parte o nada).
-Dialog {
+AppDialog {
+    section: "compras"
     id: dlg
+    scanSafe: true
     onAboutToShow: help.enter("compras")
     onAboutToHide: help.leave("compras")
 
@@ -18,6 +20,8 @@ Dialog {
     property var totals: ({ "valid": true, "total": 0, "totalText": "0.00" })
     property string errorText: ""
     property var savedInfo: ({})
+    readonly property bool market: app.marketEdition === true
+    property string destination: "market"  // "market" | "cafe" | "supply"
     readonly property real paidCents: payField.text.trim() === "" ? 0 : fmt.parseMoney(payField.text)
     signal saved()
 
@@ -30,6 +34,7 @@ Dialog {
         dateField.text = Qt.formatDate(new Date(), "dd/MM/yyyy")
         noteField.text = ""
         lines.clear()
+        destination = market ? areaCtrl.area : "market"
         productField.text = ""
         productResults = []
         payField.text = ""
@@ -86,7 +91,7 @@ Dialog {
 
     function showProducts(text) {
         productQuery = text
-        productResults = text === "" ? [] : purchaseCtrl.searchProducts(text)
+        productResults = text === "" ? [] : purchaseCtrl.searchProducts(text, market ? destination : "")
         productList.currentIndex = Math.max(0, codeMatch(text))
     }
 
@@ -109,7 +114,9 @@ Dialog {
         }
         showProducts(text)
         if (productResults.length === 0) {
-            errorText = qsTr("No se encontró «%1». Créalo primero en Productos.").arg(text)
+            errorText = destination === "supply"
+                    ? qsTr("No hay ningún insumo «%1». Créalo con «Nuevo insumo».").arg(text)
+                    : qsTr("No se encontró «%1». Créalo primero en Productos.").arg(text)
             productField.selectAll()
             return
         }
@@ -118,6 +125,27 @@ Dialog {
             addProduct(productResults[productList.currentIndex])
         else if (/^\d{8,14}$/.test(text))
             addProduct(productResults[0])
+        else
+            productField.selectAll()   // varios: se elige con flechas; otro escaneo lo reemplaza
+    }
+
+    // Lectura con el foco en cantidad, costo, pago...: como si se escaneara en el buscador.
+    function scanRead(code) {
+        productDebounce.stop()
+        focusProductSearch()
+        productResults = []
+        errorText = ""
+        productField.text = code
+        submitProduct()
+    }
+
+    // Aviso, sin bloquear: una cantidad grande que es tambien el codigo de un producto.
+    function codeWarning(text) {
+        var t = text.trim()
+        if (!(Number(t.replace(",", ".")) >= 100))
+            return ""
+        var name = purchaseCtrl.productWithCode(t)
+        return name === "" ? "" : qsTr("¿%1 unidades? También es el código de %2.").arg(t).arg(name)
     }
 
     function lineOf(productId) {
@@ -128,7 +156,18 @@ Dialog {
         return -1
     }
 
+    // Lo que solo existe en la otra area: se ofrece crearlo en el destino.
+    function offerTwin(p) {
+        productField.text = ""
+        productResults = []
+        twinDialog.openFor(p.id, p.name, p.createIn)
+    }
+
     function addProduct(p) {
+        if (p.createIn !== undefined && p.createIn !== "") {
+            offerTwin(p)
+            return
+        }
         errorText = ""
         productField.text = ""
         productResults = []
@@ -137,13 +176,35 @@ Dialog {
             lines.append({
                 "productId": p.id, "code": String(p.code), "name": p.name, "unit": p.unit,
                 "stockText": p.stockText, "currentCost": p.costText,
-                "qty": "1", "cost": p.costText, "updateCost": true,
-                "lineText": "", "lineOk": true
+                "qty": "1", "cost": p.costText, "updateCost": true, "supply": p.supply === true, "area": p.area,
+                "lineText": "", "lineOk": true, "warn": ""
             })
             row = lines.count - 1
             recalc()
         }
         focusLine(row)
+    }
+
+    function setDestination(value) {
+        destination = value
+        errorText = ""
+        productResults = []
+        focusProductSearch()
+        if (productField.text.trim() !== "")
+            showProducts(productField.text.trim())
+    }
+
+    function addNewSupply(productId) {
+        var p = productCtrl.get(productId)
+        if (!p.id)
+            return
+        var found = purchaseCtrl.searchProducts(p.code, "supply")
+        for (var i = 0; i < found.length; ++i) {
+            if (found[i].id === productId) {
+                addProduct(found[i])
+                return
+            }
+        }
     }
 
     function focusLine(row) {
@@ -207,6 +268,7 @@ Dialog {
     }
 
     readonly property bool shortcutsActive: visible && !supplierDialog.visible && !confirmDiscard.visible
+                                            && !supplyDialog.visible && !twinDialog.visible
 
     title: qsTr("Nueva compra")
     modal: true
@@ -248,8 +310,10 @@ Dialog {
             Layout.fillWidth: true
             spacing: 8
             Label { text: qsTr("Proveedor *") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("compras")
                 id: supplierField
+                scanSafe: false
                 Layout.fillWidth: true
                 selectByMouse: true
                 placeholderText: qsTr("Escribe el nombre y pulsa Enter (↓ para ver todos)")
@@ -273,7 +337,7 @@ Dialog {
                     visible: dlg.visible && dlg.supplierResults.length > 0
                     closePolicy: Popup.NoAutoClose
                     focus: false
-                    background: Rectangle { color: Theme.surface; border.color: Theme.accent; radius: Theme.radius }
+                    background: Rectangle { color: Theme.surface; border.color: Theme.section("compras"); radius: Theme.radius }
                     ListView {
                         id: supplierList
                         anchors.fill: parent
@@ -285,7 +349,7 @@ Dialog {
                         delegate: Rectangle {
                             width: supplierList.width
                             height: 36
-                            color: ListView.isCurrentItem ? Theme.selection : "transparent"
+                            color: ListView.isCurrentItem ? Theme.selected("compras") : "transparent"
                             RowLayout {
                                 anchors.fill: parent
                                 anchors.leftMargin: 10
@@ -306,7 +370,8 @@ Dialog {
                     }
                 }
             }
-            Button {
+            AppButton {
+                tone: Theme.section("compras")
                 text: "+"
                 implicitWidth: 36
                 focusPolicy: Qt.NoFocus
@@ -314,7 +379,8 @@ Dialog {
                 HelpTip { text: qsTr("Crear un proveedor nuevo (Ctrl+N).") }
             }
             Label { text: qsTr("Factura") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("compras")
                 id: invoiceField
                 Layout.preferredWidth: 150
                 maximumLength: 40
@@ -323,7 +389,8 @@ Dialog {
                 HelpTip { text: qsTr("Número de la factura o vale del proveedor. Sirve para buscar la compra después.") }
             }
             Label { text: qsTr("Fecha") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("compras")
                 id: dateField
                 Layout.preferredWidth: 120
                 inputMask: "99/99/9999"
@@ -339,8 +406,51 @@ Dialog {
             font.pixelSize: Theme.fontSmall
         }
 
-        TextField {
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+
+            AppButton {
+                visible: dlg.market
+                implicitHeight: 44
+                keepIcon: true
+                iconName: "sale"
+                text: qsTr("Mercado")
+                tone: Theme.areaColor("market")
+                kind: dlg.destination === "market" ? "primary" : "secondary"
+                focusPolicy: Qt.NoFocus
+                onClicked: dlg.setDestination("market")
+                HelpTip { text: qsTr("El buscador muestra los productos del mercado.") }
+            }
+            AppButton {
+                visible: dlg.market
+                implicitHeight: 44
+                keepIcon: true
+                iconName: "kitchen"
+                text: qsTr("Cafetería")
+                tone: Theme.areaColor("cafe")
+                kind: dlg.destination === "cafe" ? "primary" : "secondary"
+                focusPolicy: Qt.NoFocus
+                onClicked: dlg.setDestination("cafe")
+                HelpTip { text: qsTr("El buscador muestra lo que la cafetería vende cerrado.") }
+            }
+            AppButton {
+                visible: dlg.market
+                implicitHeight: 44
+                keepIcon: true
+                iconName: "container"
+                text: qsTr("Insumos")
+                tone: Theme.section("insumos")
+                kind: dlg.destination === "supply" ? "primary" : "secondary"
+                focusPolicy: Qt.NoFocus
+                onClicked: dlg.setDestination("supply")
+                HelpTip { text: qsTr("El buscador muestra los insumos de la cocina. Van a su propia existencia.") }
+            }
+
+        AppTextField {
+            tone: Theme.section("compras")
             id: productField
+            scanSafe: false
             Layout.fillWidth: true
             implicitHeight: 44
             font.pixelSize: Theme.fontSize + 2
@@ -361,7 +471,7 @@ Dialog {
                 visible: dlg.visible && dlg.productResults.length > 0
                 closePolicy: Popup.NoAutoClose
                 focus: false
-                background: Rectangle { color: Theme.surface; border.color: Theme.accent; radius: Theme.radius }
+                background: Rectangle { color: Theme.surface; border.color: Theme.section("compras"); radius: Theme.radius }
                 ListView {
                     id: productList
                     anchors.fill: parent
@@ -373,15 +483,30 @@ Dialog {
                     delegate: Rectangle {
                         width: productList.width
                         height: 38
-                        color: ListView.isCurrentItem ? Theme.selection : "transparent"
+                        color: ListView.isCurrentItem ? Theme.selected("compras") : "transparent"
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: 12
                             anchors.rightMargin: 12
                             Label { text: modelData.code; color: Theme.textMuted; Layout.preferredWidth: 90; elide: Text.ElideRight }
                             Label { text: modelData.name; Layout.fillWidth: true; elide: Text.ElideRight }
-                            Label { text: qsTr("stock %1 %2").arg(modelData.stockText).arg(modelData.unit); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
-                            Label { text: qsTr("costo %1").arg(modelData.costText); Layout.preferredWidth: 110; horizontalAlignment: Text.AlignRight }
+                            Label {
+                                visible: modelData.createIn === ""
+                                text: qsTr("stock %1 %2").arg(modelData.stockText).arg(modelData.unit)
+                                color: Theme.textMuted
+                                font.pixelSize: Theme.fontSmall
+                            }
+                            Label {
+                                visible: modelData.createIn === ""
+                                text: qsTr("costo %1").arg(modelData.costText)
+                                Layout.preferredWidth: 110
+                                horizontalAlignment: Text.AlignRight
+                            }
+                            Badge {
+                                visible: modelData.createIn !== ""
+                                text: qsTr("Crear en %1").arg(Theme.areaName(modelData.createIn))
+                                tone: Theme.areaColor(modelData.createIn)
+                            }
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -389,6 +514,19 @@ Dialog {
                         }
                     }
                 }
+            }
+        }
+
+            AppButton {
+                visible: dlg.market && dlg.destination === "supply"
+                implicitHeight: 44
+                tone: Theme.section("insumos")
+                iconName: "add"
+                keepIcon: true
+                text: qsTr("Nuevo insumo")
+                focusPolicy: Qt.NoFocus
+                onClicked: supplyDialog.openNew()
+                HelpTip { text: qsTr("Crea un insumo y lo añade a esta compra.") }
             }
         }
 
@@ -405,10 +543,10 @@ Dialog {
                 anchors.fill: parent
                 anchors.margins: 1
                 spacing: 0
-                Rectangle {
+                TableHeader {
+                    section: "compras"
                     Layout.fillWidth: true
                     height: 30
-                    color: Theme.surfaceAlt
                     Row {
                         anchors.fill: parent
                         anchors.leftMargin: 10
@@ -436,7 +574,9 @@ Dialog {
                     boundsBehavior: Flickable.StopAtBounds
                     ScrollBar.vertical: ScrollBar { }
 
-                    delegate: Rectangle {
+                    // FocusScope: al cambiar la linea actual, la lista le da el foco a la linea entera;
+                    // asi vuelve al campo donde se hizo clic en vez de quitarselo.
+                    delegate: FocusScope {
                         id: lineRow
                         function focusQty() {
                             qtyInput.forceActiveFocus()
@@ -444,7 +584,10 @@ Dialog {
                         }
                         width: linesView.width
                         height: 46
-                        color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                        Rectangle {
+                            anchors.fill: parent
+                            color: lineRow.ListView.isCurrentItem ? Theme.selected("compras") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                        }
                         Row {
                             anchors.fill: parent
                             anchors.leftMargin: 10
@@ -453,16 +596,39 @@ Dialog {
                             Column {
                                 width: linesView.nameWidth
                                 anchors.verticalCenter: parent.verticalCenter
-                                Label { width: parent.width; text: model.name; elide: Text.ElideRight }
+                                Row {
+                                    width: parent.width
+                                    spacing: 6
+                                    Badge {
+                                        id: areaBadge
+                                        visible: dlg.market
+                                        text: model.supply ? qsTr("Insumos") : model.area === "cafe" ? qsTr("Cafetería") : qsTr("Mercado")
+                                        tone: model.supply ? Theme.section("insumos") : Theme.areaColor(model.area)
+                                        implicitHeight: 18
+                                    }
+                                    Label {
+                                        width: parent.width - (areaBadge.visible ? areaBadge.width + 6 : 0)
+                                        text: model.name
+                                        elide: Text.ElideRight
+                                    }
+                                }
                                 Label {
                                     width: parent.width
-                                    text: qsTr("%1 · stock %2 %3 · costo actual %4").arg(model.code).arg(model.stockText).arg(model.unit).arg(model.currentCost)
-                                    color: Theme.textMuted
+                                    text: model.warn !== "" ? model.warn
+                                          : qsTr("%1 · stock %2 %3 · costo actual %4").arg(model.code).arg(model.stockText).arg(model.unit).arg(model.currentCost)
+                                    color: model.warn !== "" ? Theme.text : Theme.textMuted
+                                    font.bold: model.warn !== ""
                                     font.pixelSize: Theme.fontSmall
                                     elide: Text.ElideRight
+                                    background: Rectangle {
+                                        visible: model.warn !== ""
+                                        color: Theme.tint(Theme.warning, 0.4)
+                                        radius: Theme.radiusSmall
+                                    }
                                 }
                             }
-                            TextField {
+                            AppTextField {
+                                tone: Theme.section("compras")
                                 id: qtyInput
                                 property string before: ""
                                 width: 100
@@ -471,8 +637,15 @@ Dialog {
                                 inputMethodHints: Qt.ImhFormattedNumbersOnly
                                 color: model.lineOk ? Theme.text : Theme.danger
                                 text: model.qty
-                                onTextChanged: if (text !== model.qty) { lines.setProperty(index, "qty", text); dlg.recalc() }
-                                onActiveFocusChanged: if (activeFocus) { before = text; linesView.currentIndex = index }
+                                onTextChanged: if (text !== model.qty) { lines.setProperty(index, "qty", text); lines.setProperty(index, "warn", ""); dlg.recalc() }
+                                onActiveFocusChanged: {
+                                    if (activeFocus) {
+                                        before = text
+                                        linesView.currentIndex = index
+                                    } else {
+                                        lines.setProperty(index, "warn", dlg.codeWarning(text))
+                                    }
+                                }
                                 onAccepted: {
                                     // Si se escaneo otro producto estando en la cantidad, no es una cantidad.
                                     var scanned = text.trim()
@@ -486,7 +659,8 @@ Dialog {
                                     }
                                 }
                             }
-                            TextField {
+                            AppTextField {
+                                tone: Theme.section("compras")
                                 id: costInput
                                 width: 110
                                 anchors.verticalCenter: parent.verticalCenter
@@ -498,7 +672,8 @@ Dialog {
                                 onActiveFocusChanged: if (activeFocus) linesView.currentIndex = index
                                 onAccepted: dlg.focusProductSearch()
                             }
-                            CheckBox {
+                            AppCheckBox {
+                                tone: Theme.section("compras")
                                 width: 130
                                 anchors.verticalCenter: parent.verticalCenter
                                 checked: model.updateCost
@@ -514,7 +689,8 @@ Dialog {
                                 font.bold: true
                                 color: model.lineOk ? Theme.text : Theme.danger
                             }
-                            Button {
+                            AppButton {
+                                tone: Theme.section("compras")
                                 width: 36
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "✕"
@@ -525,11 +701,12 @@ Dialog {
                         }
                     }
 
-                    Label {
+                    EmptyState {
+                        parent: linesView
+                        iconName: Theme.sectionIcon("compras")
                         anchors.centerIn: parent
                         visible: lines.count === 0
-                        text: qsTr("Sin productos. Escanea o busca el primero arriba.")
-                        color: Theme.textMuted
+                        hint: qsTr("Sin productos. Escanea o busca el primero arriba.")
                     }
                 }
             }
@@ -540,7 +717,8 @@ Dialog {
             Layout.fillWidth: true
             spacing: 8
             Label { text: qsTr("Nota") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("compras")
                 id: noteField
                 Layout.fillWidth: true
                 maximumLength: 200
@@ -558,7 +736,8 @@ Dialog {
             Layout.fillWidth: true
             spacing: 8
             Label { text: qsTr("Pago ahora") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("compras")
                 id: payField
                 Layout.preferredWidth: 130
                 inputMethodHints: Qt.ImhFormattedNumbersOnly
@@ -567,21 +746,24 @@ Dialog {
                 onAccepted: dlg.save()
                 HelpTip { text: qsTr("Lo que pagas en este momento. Vacío o 0: queda todo a deber.") }
             }
-            Button {
+            AppButton {
+                tone: Theme.section("compras")
                 text: qsTr("Pagar todo")
                 enabled: dlg.totals.total > 0
                 onClicked: payField.text = dlg.totals.totalText
                 Keys.onReturnPressed: clicked()
                 Keys.onEnterPressed: clicked()
             }
-            RadioButton {
+            AppRadioButton {
+                tone: Theme.section("compras")
                 id: tillRadio
                 text: qsTr("Efectivo de la caja")
                 enabled: cashCtrl.isOpen
                 HelpTip { text: qsTr("Sale de la gaveta: se registra un retiro. Necesita la caja abierta.") }
             }
-            RadioButton { id: transferRadio; text: qsTr("Transferencia") }
-            RadioButton {
+            AppRadioButton { tone: Theme.section("compras"); id: transferRadio; text: qsTr("Transferencia") }
+            AppRadioButton {
+                tone: Theme.section("compras")
                 id: otherRadio
                 text: qsTr("Otro dinero")
                 HelpTip { text: qsTr("Dinero que no está en la gaveta. No toca la caja.") }
@@ -617,9 +799,23 @@ Dialog {
                 font.pixelSize: Theme.fontSmall
                 elide: Text.ElideRight
             }
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.requestClose() }
-            PrimaryButton { text: qsTr("Guardar compra (Ctrl+S)"); onClicked: dlg.save() }
+            AppButton { tone: Theme.section("compras"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.requestClose() }
+            PrimaryButton { tone: Theme.section("compras"); iconName: "save"; text: qsTr("Guardar compra (Ctrl+S)"); onClicked: dlg.save() }
         }
+    }
+
+    TwinDialog {
+        id: twinDialog
+        helpTopic: "compras"
+        onCreated: dlg.addProduct(createdProduct)
+        onClosed: dlg.focusProductSearch()
+    }
+
+    SupplyDialog {
+        id: supplyDialog
+        helpTopic: "compras"
+        onSaved: dlg.addNewSupply(supplyDialog.savedId)
+        onClosed: if (lines.count === 0) dlg.focusProductSearch()
     }
 
     SupplierDialog {
@@ -634,7 +830,8 @@ Dialog {
         }
     }
 
-    Dialog {
+    AppDialog {
+        section: "compras"
         id: confirmDiscard
         title: qsTr("Descartar la compra")
         modal: true
@@ -653,13 +850,16 @@ Dialog {
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
-                Button {
+                AppButton {
+                    kind: "danger"
+                    tone: Theme.section("compras")
                     text: qsTr("Sí, descartar")
                     onClicked: { confirmDiscard.close(); dlg.close() }
                     Keys.onReturnPressed: clicked()
                     Keys.onEnterPressed: clicked()
                 }
                 PrimaryButton {
+                    tone: Theme.section("compras")
                     id: keepButton
                     text: qsTr("Seguir editando (Enter)")
                     onClicked: confirmDiscard.close()

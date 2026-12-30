@@ -10,12 +10,14 @@ El cursor siempre vuelve al buscador (F2), así que se puede trabajar solo con e
 
 - **Con lector de código de barras**: escanea. El producto se agrega solo.
 - **Por código**: escribe el código del producto y pulsa **Enter**.
-- **Por nombre**: escribe parte del nombre (por ejemplo `arroz`). Aparece una lista con los que coinciden, su stock y su precio. Baja con **↓**, elige con **Enter** o haz clic. Si solo hay uno, Enter lo agrega directamente.
+- **Por nombre**: escribe parte del nombre (por ejemplo `arroz`). Aparece una lista con los que coinciden, su stock y su precio. Baja con **↓**, elige con **Enter** o haz clic. Si solo hay uno, Enter lo agrega directamente; si además coincide algo agotado, se avisa y se deja elegir en la lista.
 - **Con cantidad**: escribe la cantidad, un asterisco y el código o nombre: `3*7501055300`, `2.5*arroz`. Sin asterisco la cantidad es 1.
 
 Si escaneas o agregas un producto que ya está en el carrito, se suma a la misma línea.
 
-Los productos **desactivados** no aparecen. Si el stock no alcanza, la línea muestra *stock insuficiente* en amarillo; se puede seguir, y al cobrar el programa pide confirmación.
+Si algo se rechaza (agotado, no alcanza o no se encuentra), lo escrito queda **seleccionado**: el siguiente escaneo lo reemplaza, sin borrar nada a mano.
+
+Los productos **desactivados** no aparecen. No se puede agregar más de lo que queda, ni nada agotado: lo agotado no sale en la lista y, si se escanea, se avisa. Si las existencias bajan con la cuenta abierta, la línea muestra *stock insuficiente* en amarillo y no se puede cobrar hasta corregirla.
 
 ## Cambiar el carrito
 
@@ -50,6 +52,50 @@ Al terminar, el carrito queda vacío y en el centro se muestra el número de la 
 
 **F10** muestra las últimas 50 ventas con la vista previa de su ticket. Desde ahí se puede reimprimir, volver a generar el PDF del día, o **devolver productos y anular la venta**. Ver [Tickets](ayuda:tickets) y [Devoluciones y anulaciones](ayuda:devoluciones).
 
+<!-- mercado -->
+<!-- varias-areas -->
+## En PosCuba Mercado: las dos áreas
+
+Arriba dice **Venta · Mercado** o **Venta · Cafetería**: es el área abierta, que se cambia con el selector de la barra, **Ctrl+M** o **F5**. Los botones, las categorías, el buscador y el lector son **solo de esa área**.
+<!-- /varias-areas -->
+<!-- una-area -->
+## En PosCuba Mercado: tu área
+
+Arriba dice **Venta** y el nombre de tu área. Los botones, las categorías, el buscador y el lector son **solo de ella**.
+<!-- /una-area -->
+
+- Cada botón dice cuántos quedan. Lo que se acaba **desaparece** de los botones y del buscador, y vuelve solo cuando se le da entrada.
+- Un producto sin botón se agrega con el buscador o el lector.
+<!-- varias-areas -->
+- Si el código es de un producto de la otra área, no se agrega y se avisa, por ejemplo «Arroz es de Mercado. Cambia de área para venderlo.». Si ese producto está también en el área abierta, se toma el de esta.
+- La cuenta es **una sola** aunque lleve cosas de las dos áreas: sale en dos bloques, **Mercado** y **Cafetería**, cada uno con su subtotal, con un solo total y un solo cobro.
+<!-- /varias-areas -->
+<!-- una-area -->
+- Si el código es de un producto que no es de tu área, no se agrega y se avisa: ese lo cobra otra persona.
+<!-- /una-area -->
+- El botón **+** se apaga al llegar a lo que hay.
+<!-- cafe -->
+- En la Cafetería un icono distingue lo que se **elabora** de lo que se vende **listo** (cerrado, como un refresco frío).
+- El mismo refresco puede estar en las dos áreas: son dos productos, cada uno con su precio y su existencia, con el mismo código de barras. El lector toma el del área abierta. <!-- varias-areas -->
+
+**Solo cuando hay algo elaborado en la cuenta** aparecen:
+
+- **Para aquí** o **Para llevar** (F6).
+- **Nota para cocina**.
+- **Envase**: agrega el envase configurado y lo cobra.
+
+Al quitar la última línea elaborada desaparecen, y lo que se puso con el botón **Envase** sale de la cuenta con un aviso. Lo que agregaste a mano, aunque sea el mismo producto, se queda. Lo cerrado, también el de la cafetería, no crea pedido ni comanda.
+
+Al cobrar una cuenta con algo elaborado sale en grande el número del [pedido](ayuda:pedidos) y el vuelto. El cliente paga antes; si quiere algo más, es otra venta.
+
+<!-- varias-areas -->
+**Traer del Mercado** (arriba, en la Venta de la Cafetería, para quien atiende las dos áreas) pasa latas o botellas del Mercado a la nevera: busca el producto, escribe cuántas pasan y confirma. Se ve cuántas hay en cada lado y cuántas quedarían. Si el producto todavía no existe en la Cafetería, lo crea el administrador.
+
+<!-- /varias-areas -->
+Los [insumos](ayuda:elaboracion) no se venden: no aparecen en el buscador.
+<!-- /cafe -->
+<!-- /mercado -->
+
 ## Atajos de esta pantalla
 
 | Tecla | Acción |
@@ -61,6 +107,8 @@ Al terminar, el carrito queda vacío y en el centro se muestra el número de la 
 | Supr | Quitar la línea elegida |
 | F7 | Descuento |
 | F4 | Cobrar |
+| F5 | Cambiar de área (Mercado) | <!-- varias-areas -->
+| F6 | Para aquí / para llevar, con algo elaborado (Mercado) | <!-- cafe -->
 | F10 | Ventas recientes: reimprimir, devolver o anular |
 | F8 | Abrir caja (si está cerrada) |
 | Esc | Limpiar el buscador o cancelar la venta |

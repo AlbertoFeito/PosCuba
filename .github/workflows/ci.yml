@@ -23,10 +23,15 @@ jobs:
           sudo apt-get update
           if [ "${{ matrix.qt }}" = "6" ]; then
             sudo apt-get install -y --no-install-recommends ninja-build \
-              qt6-base-dev qt6-declarative-dev libqt6sql6-sqlite libgl-dev
+              qt6-base-dev qt6-declarative-dev libqt6sql6-sqlite libgl-dev \
+              qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript \
+              qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts \
+              qml6-module-qtquick-templates qml6-module-qtquick-window
           else
             sudo apt-get install -y --no-install-recommends ninja-build \
-              qtbase5-dev qtdeclarative5-dev qtquickcontrols2-5-dev libqt5sql5-sqlite
+              qtbase5-dev qtdeclarative5-dev qtquickcontrols2-5-dev libqt5sql5-sqlite \
+              qml-module-qtquick2 qml-module-qtquick-controls2 qml-module-qtquick-layouts \
+              qml-module-qtquick-templates2 qml-module-qtquick-window2
           fi
 
       - name: Configurar
@@ -76,6 +81,27 @@ jobs:
         run: |
           $mingw = Join-Path $env:IQTA_TOOLS "mingw1310_64\bin"
           .\scripts\deploy.ps1 -QtDir $env:QT_ROOT_DIR -MingwBin $mingw
+
+      - name: Probar el instalador (solo Mercado y las dos)
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dist\*-Setup.exe | Select-Object -First 1).FullName
+          $silent = @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART")
+          $cases = @(
+            @{ type = "mercado"; present = @("PosCubaMercado.exe"); absent = @("PosCuba.exe") },
+            @{ type = "ambas"; present = @("PosCubaMercado.exe", "PosCuba.exe"); absent = @() }
+          )
+          foreach ($c in $cases) {
+            $dir = Join-Path $env:RUNNER_TEMP "instalado-$($c.type)"
+            $p = Start-Process -FilePath $setup -Wait -PassThru `
+                   -ArgumentList ($silent + @("/CURRENTUSER", "/TYPE=$($c.type)", "/DIR=`"$dir`""))
+            if ($p.ExitCode -ne 0) { throw "El instalador ($($c.type)) terminó con código $($p.ExitCode)" }
+            foreach ($f in $c.present) { if (-not (Test-Path (Join-Path $dir $f))) { throw "$($c.type): falta $f" } }
+            foreach ($f in $c.absent) { if (Test-Path (Join-Path $dir $f)) { throw "$($c.type): sobra $f" } }
+            if (-not (Test-Path (Join-Path $dir "sqldrivers\qsqlite.dll"))) { throw "$($c.type): faltan las DLL" }
+            $u = Start-Process -FilePath (Join-Path $dir "unins000.exe") -ArgumentList $silent -Wait -PassThru
+            if ($u.ExitCode -ne 0) { throw "La desinstalación ($($c.type)) terminó con código $($u.ExitCode)" }
+          }
 
       - name: Publicar artefacto
         uses: actions/upload-artifact@v4

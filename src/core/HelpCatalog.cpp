@@ -8,6 +8,7 @@
 #include <QTextStream>
 
 #include <algorithm>
+#include <utility>
 
 namespace {
 
@@ -64,6 +65,156 @@ QVector<HelpSection> HelpCatalog::load(const QString &dir)
         out.append(s);
     }
     return out;
+}
+
+QVector<HelpSection> HelpCatalog::withoutMarket(const QVector<HelpSection> &sections)
+{
+    static const QRegularExpression marketLink(QStringLiteral("\\[([^\\]]*)\\]\\(ayuda:(?:pedidos|elaboracion)\\)"));
+    QVector<HelpSection> out;
+    for (HelpSection s : sections) {
+        if (s.id == QLatin1String("pedidos") || s.id == QLatin1String("elaboracion"))
+            continue;
+        QStringList kept;
+        bool skipping = false;   // dentro de un apartado "## ... Mercado"
+        bool marked = false;     // dentro de <!-- mercado -->
+        const QStringList lines = s.markdown.split(QLatin1Char('\n'));
+        for (const QString &line : lines) {
+            const QString mark = line.trimmed();
+            if (mark == QLatin1String("<!-- mercado -->") || mark == QLatin1String("<!-- /mercado -->")) {
+                marked = !mark.contains(QLatin1Char('/'));
+                skipping = false;
+                continue;
+            }
+            if (marked)
+                continue;
+            if (line.startsWith(QLatin1String("## ")))
+                skipping = line.contains(QLatin1String("Mercado"));
+            if (line.startsWith(QLatin1String("<!--"))) {   // las marcas se conservan siempre
+                kept.append(line);
+                continue;
+            }
+            if (skipping || line.contains(QLatin1String("(Mercado)"))
+                || line.startsWith(QLatin1String("En **PosCuba Mercado**")))
+                continue;
+            kept.append(line);
+        }
+        s.markdown = kept.join(QLatin1Char('\n'));
+        s.markdown.replace(marketLink, QStringLiteral("\\1"));
+        out.append(s);
+    }
+    return out;
+}
+
+QVector<HelpSection> HelpCatalog::forRole(const QVector<HelpSection> &sections, const QString &role,
+                                          const QString &shelf)
+{
+    static const QStringList adminOnly = {
+        QStringLiteral("productos"), QStringLiteral("precios"), QStringLiteral("importar"),
+        QStringLiteral("inventario"), QStringLiteral("compras"), QStringLiteral("gastos"),
+        QStringLiteral("reportes"), QStringLiteral("configuracion"), QStringLiteral("monedas"),
+        QStringLiteral("usuarios"), QStringLiteral("respaldos"), QStringLiteral("transfermovil"),
+        QStringLiteral("ediciones")};
+    static const QRegularExpression anyLink(QStringLiteral("\\[([^\\]]*)\\]\\(ayuda:([A-Za-z0-9_-]+)\\)"));
+    const bool admin = role == QLatin1String("admin");
+    const bool session = admin || role == QLatin1String("cashier");
+
+    QVector<HelpSection> out;
+    QStringList visible;
+    for (const HelpSection &s : sections) {
+        const bool cafeTopic = s.id == QLatin1String("pedidos") || s.id == QLatin1String("elaboracion");
+        const bool show = admin || (session ? !adminOnly.contains(s.id)
+                                                  && !(cafeTopic && shelf == QLatin1String("market"))
+                                            : s.id == QLatin1String("inicio") || s.id == QLatin1String("sesion"));
+        if (show) {
+            out.append(s);
+            visible << s.id;
+        }
+    }
+    for (HelpSection &s : out) {
+        const QString text = stripHidden(s.markdown, role, shelf);
+        // Enlaces a temas que este usuario no ve: queda solo el texto.
+        QString result;
+        int last = 0;
+        auto it = anyLink.globalMatch(text);
+        while (it.hasNext()) {
+            const QRegularExpressionMatch m = it.next();
+            if (visible.contains(m.captured(2)))
+                continue;
+            result += text.mid(last, m.capturedStart() - last) + m.captured(1);
+            last = m.capturedEnd();
+        }
+        s.markdown = result + text.mid(last);
+    }
+    return out;
+}
+
+QString HelpCatalog::stripHidden(const QString &markdown, const QString &role, const QString &shelf)
+{
+    const bool admin = role == QLatin1String("admin");
+    const bool session = admin || role == QLatin1String("cashier");
+    QStringList kept;
+    bool hideAdmin = false;
+    bool hideSession = false;
+    bool hideCafe = false;
+    bool hideMarket = false;
+    bool hideBoth = false;
+    bool hideOne = false;
+    const bool noCafe = !admin && shelf == QLatin1String("market");
+    const bool noMarket = !admin && shelf == QLatin1String("cafe");
+    const bool oneArea = noCafe || noMarket;
+    const QStringList lines = markdown.split(QLatin1Char('\n'));
+    for (QString line : lines) {
+        const QString mark = line.trimmed();
+        if (mark == QLatin1String("<!-- admin -->") || mark == QLatin1String("<!-- /admin -->")) {
+            hideAdmin = !admin && !mark.contains(QLatin1Char('/'));
+            continue;
+        }
+        if (mark == QLatin1String("<!-- con-sesion -->") || mark == QLatin1String("<!-- /con-sesion -->")) {
+            hideSession = !session && !mark.contains(QLatin1Char('/'));
+            continue;
+        }
+        if (mark == QLatin1String("<!-- cafe -->") || mark == QLatin1String("<!-- /cafe -->")) {
+            hideCafe = noCafe && !mark.contains(QLatin1Char('/'));
+            continue;
+        }
+        if (mark == QLatin1String("<!-- area-mercado -->") || mark == QLatin1String("<!-- /area-mercado -->")) {
+            hideMarket = noMarket && !mark.contains(QLatin1Char('/'));
+            continue;
+        }
+        if (mark == QLatin1String("<!-- varias-areas -->") || mark == QLatin1String("<!-- /varias-areas -->")) {
+            hideBoth = oneArea && !mark.contains(QLatin1Char('/'));
+            continue;
+        }
+        if (mark == QLatin1String("<!-- una-area -->") || mark == QLatin1String("<!-- /una-area -->")) {
+            hideOne = !oneArea && !mark.contains(QLatin1Char('/'));
+            continue;
+        }
+        if (mark == QLatin1String("<!-- mercado -->") || mark == QLatin1String("<!-- /mercado -->"))
+            continue;
+        // Marcas al final de la linea: cada una decide si la linea se ve.
+        bool hidden = hideAdmin || hideSession || hideCafe || hideMarket || hideBoth || hideOne;
+        const std::pair<QLatin1String, bool> suffixes[] = {
+            {QLatin1String("<!-- solo-admin -->"), !admin},
+            {QLatin1String("<!-- cafe -->"), noCafe},
+            {QLatin1String("<!-- area-mercado -->"), noMarket},
+            {QLatin1String("<!-- varias-areas -->"), oneArea},
+            {QLatin1String("<!-- una-area -->"), !oneArea},
+        };
+        for (const auto &suffix : suffixes) {
+            const int at = line.indexOf(suffix.first);
+            if (at >= 0) {
+                hidden = hidden || suffix.second;
+                line = line.left(at).trimmed();
+            }
+        }
+        if (hidden)
+            continue;
+        // Con una sola area la etiqueta de edicion "(Mercado)" solo confunde.
+        if (oneArea)
+            line.remove(QStringLiteral(" (Mercado)"));
+        kept.append(line);
+    }
+    return kept.join(QLatin1Char('\n'));
 }
 
 QString HelpCatalog::fold(const QString &text)

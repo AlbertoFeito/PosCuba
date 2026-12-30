@@ -5,8 +5,10 @@ import "../theme"
 import "../components"
 
 // Abono de un cliente a su deuda. El dinero entra a la caja abierta.
-Dialog {
+AppDialog {
+    section: "clientes"
     id: dlg
+    scanSafe: true
     onAboutToShow: help.enter("clientes")
     onAboutToHide: help.leave("clientes")
 
@@ -56,7 +58,8 @@ Dialog {
             columnSpacing: Theme.spacing
             rowSpacing: 10
             Label { text: qsTr("Importe") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("clientes")
                 id: amountField
                 Layout.preferredWidth: 200
                 font.pixelSize: Theme.fontSize + 4
@@ -66,16 +69,18 @@ Dialog {
             }
             Label { text: qsTr("Paga con") }
             RowLayout {
-                RadioButton {
+                AppRadioButton {
+                    tone: Theme.section("clientes")
                     id: cashRadio
                     text: qsTr("Efectivo")
                     checked: true
                     HelpTip { text: qsTr("El dinero entra a la gaveta: suma al efectivo esperado de la caja.") }
                 }
-                RadioButton { id: transferRadio; text: qsTr("Transferencia") }
+                AppRadioButton { tone: Theme.section("clientes"); id: transferRadio; text: qsTr("Transferencia") }
             }
             Label { text: qsTr("Nota") }
-            TextField {
+            AppTextField {
+                tone: Theme.section("clientes")
                 id: noteField
                 Layout.preferredWidth: 280
                 maximumLength: 120
@@ -94,8 +99,8 @@ Dialog {
 
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            Button { text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
-            PrimaryButton { text: qsTr("Registrar abono (Enter)"); onClicked: dlg.save() }
+            AppButton { tone: Theme.section("clientes"); text: qsTr("Cancelar (Esc)"); onClicked: dlg.close() }
+            PrimaryButton { tone: Theme.section("clientes"); iconName: "check"; text: qsTr("Registrar abono (Enter)"); onClicked: dlg.save() }
         }
     }
 }

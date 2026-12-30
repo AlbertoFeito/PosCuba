@@ -10,6 +10,11 @@ Item {
     property string selectedPath: ""
     property var details: ({})
 
+    // Lectura con el foco en un campo protegido: no se escribe nada y se avisa.
+    function scanRead(code) {
+        notify(qsTr("Se leyó el código %1. Guarda o cancela antes de escanear otro.").arg(code), true)
+    }
+
     function notify(message, isError) {
         var w = ApplicationWindow.window
         if (w && w.showToast)
@@ -58,11 +63,13 @@ Item {
             Layout.fillHeight: true
             spacing: Theme.spacing
 
-            RowLayout {
+            ScreenHeader {
                 Layout.fillWidth: true
-                Label { text: qsTr("Respaldos"); font.pixelSize: Theme.fontLarge; font.bold: true; Layout.fillWidth: true }
+                section: "respaldos"
+                title: qsTr("Respaldos")
+                subtitle: qsTr("Copias de seguridad de los datos")
                 HelpButton { topic: "respaldos" }
-                PrimaryButton { text: qsTr("Respaldar ahora (Ctrl+B)"); focusPolicy: Qt.NoFocus; onClicked: root.backupNow(); HelpTip { text: qsTr("Copia completa de todos los datos en la carpeta elegida. Se puede hacer con la caja abierta.") } }
+                PrimaryButton { tone: Theme.section("respaldos"); iconName: "backups"; text: qsTr("Respaldar ahora (Ctrl+B)"); focusPolicy: Qt.NoFocus; onClicked: root.backupNow(); HelpTip { text: qsTr("Copia completa de todos los datos en la carpeta elegida. Se puede hacer con la caja abierta.") } }
             }
 
             // ---- Ubicacion ----
@@ -73,7 +80,8 @@ Item {
                 columns: Theme.compact ? 2 : 3
                 rowSpacing: 6
                 columnSpacing: 8
-                Button {
+                AppButton {
+                    tone: Theme.section("respaldos")
                     text: qsTr("Carpeta de respaldos")
                     highlighted: backupCtrl.usingDefault
                     focusPolicy: Qt.NoFocus
@@ -82,7 +90,8 @@ Item {
                 }
                 Repeater {
                     model: backupCtrl.drives
-                    delegate: Button {
+                    delegate: AppButton {
+                        tone: Theme.section("respaldos")
                         visible: !modelData.system
                         Layout.fillWidth: true
                         Layout.maximumWidth: implicitWidth
@@ -93,7 +102,9 @@ Item {
                         HelpTip { text: qsTr("Guarda en esta unidad (memoria USB o disco), en la carpeta PosCuba_Respaldos.") }
                     }
                 }
-                Button {
+                AppButton {
+                    tone: Theme.section("respaldos")
+                    iconName: "refresh"
                     text: qsTr("Actualizar unidades")
                     focusPolicy: Qt.NoFocus
                     onClicked: backupCtrl.refresh()
@@ -102,14 +113,16 @@ Item {
             }
             RowLayout {
                 Layout.fillWidth: true
-                TextField {
+                AppTextField {
+                    tone: Theme.section("respaldos")
                     id: folderField
                     Layout.fillWidth: true
                     placeholderText: qsTr("Otra carpeta (ej.: E:\\Respaldos)")
                     onAccepted: useFolderButton.clicked()
                     HelpTip { text: qsTr("Cualquier otra carpeta, por ejemplo E:\\Respaldos.") }
                 }
-                Button {
+                AppButton {
+                    tone: Theme.section("respaldos")
                     id: useFolderButton
                     text: qsTr("Usar carpeta")
                     focusPolicy: Qt.NoFocus
@@ -128,7 +141,7 @@ Item {
                     color: Theme.textMuted
                     elide: Text.ElideMiddle
                 }
-                Button { text: qsTr("Abrir carpeta"); focusPolicy: Qt.NoFocus; onClicked: backupCtrl.openFolder() }
+                AppButton { tone: Theme.section("respaldos"); iconName: "folder"; text: qsTr("Abrir carpeta"); focusPolicy: Qt.NoFocus; onClicked: backupCtrl.openFolder() }
             }
 
             // ---- Lista ----
@@ -144,10 +157,10 @@ Item {
                     anchors.fill: parent
                     anchors.margins: 1
                     spacing: 0
-                    Rectangle {
+                    TableHeader {
+                        section: "respaldos"
                         Layout.fillWidth: true
                         height: 34
-                        color: Theme.surfaceAlt
                         Row {
                             anchors.fill: parent
                             anchors.leftMargin: 12
@@ -171,7 +184,7 @@ Item {
                         delegate: Rectangle {
                             width: list.width
                             height: Theme.rowHeight
-                            color: ListView.isCurrentItem ? Theme.selection : (index % 2 ? Theme.surfaceAlt : Theme.surface)
+                            color: ListView.isCurrentItem ? Theme.selected("respaldos") : (index % 2 ? Theme.surfaceAlt : Theme.surface)
                             Row {
                                 anchors.fill: parent
                                 anchors.leftMargin: 12
@@ -190,11 +203,12 @@ Item {
                             }
                         }
 
-                        Label {
+                        EmptyState {
+                            parent: list
+                            iconName: Theme.sectionIcon("respaldos")
                             anchors.centerIn: parent
                             visible: list.count === 0
-                            text: qsTr("No hay respaldos en esta carpeta.")
-                            color: Theme.textMuted
+                            hint: qsTr("No hay respaldos en esta carpeta.")
                         }
                     }
                 }
@@ -204,7 +218,8 @@ Item {
         // ---------------- Panel derecho ----------------
         // Column (no ColumnLayout): si el ancho cambia con la pantalla oculta, Qt 6 deja las tarjetas encogidas.
         Column {
-            Layout.preferredWidth: 320
+            // Ancho fijo por ventana: con fillWidth el Column (ancho segun sus hijos) se desbordaria.
+            Layout.preferredWidth: Theme.compact ? 320 : 420
             Layout.fillHeight: true
             spacing: Theme.spacing
 
@@ -250,7 +265,9 @@ Item {
                         color: Theme.danger
                         wrapMode: Text.Wrap
                     }
-                    Button {
+                    AppButton {
+                        tone: Theme.section("respaldos")
+                        iconName: "restore"
                         Layout.fillWidth: true
                         visible: root.selectedPath !== ""
                         enabled: root.details.valid === true
@@ -275,7 +292,8 @@ Item {
                     anchors.margins: 16
                     spacing: 8
                     Label { text: qsTr("Respaldo automático"); font.bold: true }
-                    CheckBox {
+                    AppCheckBox {
+                        tone: Theme.section("respaldos")
                         id: autoCheck
                         text: qsTr("Al iniciar cada día y al cerrar caja")
                         checked: backupCtrl.autoEnabled
@@ -283,7 +301,7 @@ Item {
                     }
                     RowLayout {
                         Label { text: qsTr("Conservar los últimos") }
-                        SpinBox { id: keepSpin; from: 1; to: 365; value: backupCtrl.keepCount; editable: true; HelpTip { text: qsTr("Cuántos respaldos automáticos se guardan; los más viejos se borran. Los manuales nunca se borran.") } }
+                        AppSpinBox { tone: Theme.section("respaldos"); id: keepSpin; scanSafe: true; from: 1; to: 365; value: backupCtrl.keepCount; editable: true; HelpTip { text: qsTr("Cuántos respaldos automáticos se guardan; los más viejos se borran. Los manuales nunca se borran.") } }
                     }
                     Label {
                         Layout.preferredWidth: 280
@@ -292,7 +310,9 @@ Item {
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSmall
                     }
-                    Button {
+                    AppButton {
+                        tone: Theme.section("respaldos")
+                        iconName: "save"
                         text: qsTr("Guardar")
                         focusPolicy: Qt.NoFocus
                         onClicked: {
@@ -313,7 +333,8 @@ Item {
         }
     }
 
-    Dialog {
+    AppDialog {
+        section: "respaldos"
         id: confirmDialog
         onAboutToShow: help.enter("respaldos")
         onAboutToHide: help.leave("respaldos")
@@ -360,7 +381,8 @@ Item {
                 text: qsTr("Antes se guardará automáticamente una copia de los datos actuales. Después tendrás que iniciar sesión con los usuarios y PIN del respaldo.")
             }
             Label { text: qsTr("Escribe RESTAURAR para confirmar:"); font.bold: true }
-            TextField {
+            AppTextField {
+                tone: Theme.section("respaldos")
                 id: wordField
                 Layout.fillWidth: true
                 onAccepted: confirmDialog.doRestore()
@@ -374,8 +396,11 @@ Item {
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
-                Button { text: qsTr("Cancelar (Esc)"); onClicked: confirmDialog.close() }
+                AppButton { tone: Theme.section("respaldos"); text: qsTr("Cancelar (Esc)"); onClicked: confirmDialog.close() }
                 PrimaryButton {
+                    kind: "danger"
+                    tone: Theme.section("respaldos")
+                    iconName: "restore"
                     text: qsTr("Restaurar")
                     enabled: wordField.text.trim().toUpperCase() === qsTr("RESTAURAR")
                     onClicked: confirmDialog.doRestore()

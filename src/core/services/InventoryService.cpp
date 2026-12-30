@@ -23,7 +23,13 @@ QStringList InventoryService::adjustReasons()
             tr("Corrección"), tr("Otro")};
 }
 
-bool InventoryService::applyChange(const StockChange &c, bool allowNegative, qint64 *newStock, QString *error)
+QStringList InventoryService::lossReasons()
+{
+    return {tr("Merma"), tr("Rotura o vencido")};
+}
+
+bool InventoryService::applyChange(const StockChange &c, bool allowNegative, qint64 *newStock, QString *error,
+                                   int *movementId)
 {
     if (c.deltaMilli == 0) {
         setErr(error, tr("La cantidad no puede ser cero."));
@@ -54,6 +60,8 @@ bool InventoryService::applyChange(const StockChange &c, bool allowNegative, qin
     StockMovement m;
     m.productId = c.productId;
     m.type = c.type;
+    m.detail = c.detail;
+    m.flow = c.flow;
     m.qtyMilli = c.deltaMilli;
     m.costCents = c.costCents;
     m.saleId = c.saleId;
@@ -61,12 +69,15 @@ bool InventoryService::applyChange(const StockChange &c, bool allowNegative, qin
     m.userId = c.userId;
     m.note = c.note.trimmed();
     m.stockAfterMilli = after;
-    if (m_movements.insert(m) <= 0) {
+    const int id = m_movements.insert(m);
+    if (id <= 0) {
         setErr(error, tr("No se pudo registrar el movimiento: %1").arg(m_movements.lastError()));
         return false;
     }
     if (newStock)
         *newStock = after;
+    if (movementId)
+        *movementId = id;
     return true;
 }
 
@@ -140,6 +151,12 @@ bool InventoryService::adjustToCounted(int productId, qint64 countedMilli, const
     c.deltaMilli = countedMilli - current;
     c.type = MovementType::adjust();
     c.userId = userId;
+    if (lossReasons().contains(reason.trimmed())) {
+        // La perdida se resta de la ganancia con el costo de hoy, aunque despues cambie.
+        Product p;
+        if (m_products.get(productId, &p))
+            c.costCents = p.costCents;
+    }
     const QString n = note.trimmed();
     c.note = n.isEmpty() ? reason.trimmed() : reason.trimmed() + QStringLiteral(": ") + n;
     // Corregir un stock ya negativo hacia arriba siempre se permite; el contado nunca es negativo.
@@ -153,7 +170,8 @@ bool InventoryService::adjustToCounted(int productId, qint64 countedMilli, const
     return true;
 }
 
-QVector<StockMovement> InventoryService::history(int productId, int limit)
+QVector<StockMovement> InventoryService::history(int productId, int limit, const QString &dbArea,
+                                                 const QString &shelf)
 {
-    return m_movements.list(productId, limit);
+    return m_movements.list(productId, limit, dbArea, shelf);
 }

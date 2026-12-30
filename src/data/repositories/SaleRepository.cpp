@@ -42,7 +42,9 @@ bool SaleRepository::insertItem(int saleId, const CartLine &l, qint64 lineTotal)
     QSqlQuery q(m_db);
     q.prepare(QStringLiteral(
         "INSERT INTO sale_items (sale_id, product_id, product_name, qty_milli, price_cents, cost_cents, "
-        "discount_cents, line_total_cents) VALUES (:s, :p, :name, :q, :price, :cost, 0, :total)"));
+        "discount_cents, line_total_cents, prepared, shelf) VALUES (:s, :p, :name, :q, :price, :cost, 0, :total, "
+        "COALESCE((SELECT kind = 'prepared' FROM products WHERE id = :p2), 0), "
+        "COALESCE((SELECT shelf FROM products WHERE id = :p3), 'market'))"));
     q.bindValue(QStringLiteral(":s"), saleId);
     q.bindValue(QStringLiteral(":p"), l.productId);
     q.bindValue(QStringLiteral(":name"), l.name);
@@ -50,6 +52,8 @@ bool SaleRepository::insertItem(int saleId, const CartLine &l, qint64 lineTotal)
     q.bindValue(QStringLiteral(":price"), l.priceCents);
     q.bindValue(QStringLiteral(":cost"), l.costCents);
     q.bindValue(QStringLiteral(":total"), lineTotal);
+    q.bindValue(QStringLiteral(":p2"), l.productId);
+    q.bindValue(QStringLiteral(":p3"), l.productId);
     if (!q.exec()) {
         m_lastError = q.lastError().text();
         return false;
@@ -117,7 +121,8 @@ bool SaleRepository::load(int saleId, SaleDetail *out)
     d.customerName = q.value(10).toString();
 
     q.prepare(QStringLiteral(
-        "SELECT i.product_name, p.unit, i.qty_milli, i.price_cents, i.line_total_cents "
+        "SELECT i.product_name, p.unit, i.qty_milli, i.price_cents, i.line_total_cents, i.prepared, "
+        "i.shelf, (SELECT COALESCE(SUM(r.qty_milli), 0) FROM refund_items r WHERE r.sale_item_id = i.id) "
         "FROM sale_items i LEFT JOIN products p ON p.id = i.product_id WHERE i.sale_id = :id ORDER BY i.id"));
     q.bindValue(QStringLiteral(":id"), saleId);
     if (q.exec()) {
@@ -128,6 +133,9 @@ bool SaleRepository::load(int saleId, SaleDetail *out)
             it.qtyMilli = q.value(2).toLongLong();
             it.priceCents = q.value(3).toLongLong();
             it.lineTotalCents = q.value(4).toLongLong();
+            it.prepared = q.value(5).toBool();
+            it.cafe = q.value(6).toString() == QLatin1String("cafe");
+            it.returnedMilli = q.value(7).toLongLong();
             d.items.append(it);
         }
     }
@@ -162,6 +170,15 @@ bool SaleRepository::load(int saleId, SaleDetail *out)
             r.total = q.value(5).toLongLong();
             d.refunds.append(r);
         }
+    }
+    q.prepare(QStringLiteral("SELECT id, number, order_day, service, note FROM orders WHERE sale_id = :id"));
+    q.bindValue(QStringLiteral(":id"), saleId);
+    if (q.exec() && q.next()) {
+        d.orderId = q.value(0).toInt();
+        d.orderNumber = q.value(1).toInt();
+        d.orderDay = q.value(2).toString();
+        d.service = q.value(3).toString();
+        d.orderNote = q.value(4).toString();
     }
     if (out)
         *out = d;

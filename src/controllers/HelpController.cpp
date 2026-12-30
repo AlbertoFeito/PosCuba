@@ -1,5 +1,7 @@
 #include "controllers/HelpController.h"
 
+#include "core/Paths.h"
+
 #include <QCoreApplication>
 #include <QColor>
 #include <QDesktopServices>
@@ -10,7 +12,6 @@
 #include <QPageLayout>
 #include <QPageSize>
 #include <QPrinter>
-#include <QStandardPaths>
 #include <QTextBlock>
 #include <QTextBlockFormat>
 #include <QTextFrame>
@@ -27,9 +28,53 @@ const char *const TipsKey = "show_tips";
 }
 
 HelpController::HelpController(QSqlDatabase db, QObject *parent)
-    : QObject(parent), m_db(db), m_sections(HelpCatalog::load())
+    : QObject(parent), m_db(db), m_edition(HelpCatalog::load())
 {
+    m_sections = HelpCatalog::forRole(m_edition, m_role);
     reloadSettings();
+}
+
+void HelpController::setMarketEdition(bool market)
+{
+    m_edition = HelpCatalog::load();
+    if (!market)
+        m_edition = HelpCatalog::withoutMarket(m_edition);
+    rebuild();
+}
+
+void HelpController::setSession(const Session *session)
+{
+    m_session = session;
+    sessionChanged();
+}
+
+QString HelpController::role() const
+{
+    if (!m_session)
+        return QStringLiteral("admin");
+    return m_session->isValid() ? m_session->role : QString();
+}
+
+QString HelpController::manualTitle() const
+{
+    return m_role == QLatin1String("admin") ? tr("Manual de usuario") : tr("Ayuda");
+}
+
+void HelpController::sessionChanged()
+{
+    const QString shelf = m_session && m_session->isValid() ? m_session->shelf : QString();
+    if (role() == m_role && shelf == m_shelf)
+        return;
+    m_role = role();
+    m_shelf = shelf;
+    rebuild();
+}
+
+void HelpController::rebuild()
+{
+    m_sections = HelpCatalog::forRole(m_edition, m_role, m_shelf);
+    emit sectionsChanged();
+    emit topicChanged();
 }
 
 void HelpController::reloadSettings()
@@ -226,9 +271,12 @@ int HelpController::find(const QString &text, const QString &term, int from) con
 
 QVariantMap HelpController::exportPdf() const
 {
-    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString docs = documentsDir();
     const QString folder = QDir(docs).filePath(QStringLiteral("PosCuba"));
-    const QString path = QDir(folder).filePath(QStringLiteral("Manual_PosCuba.pdf"));
+    // Cada usuario guarda lo suyo: el del cajero no pisa el manual completo.
+    const bool full = m_role == QLatin1String("admin");
+    const QString path = QDir(folder).filePath(full ? QStringLiteral("Manual_PosCuba.pdf")
+                                                    : QStringLiteral("Ayuda_PosCuba.pdf"));
     auto result = [](bool ok, const QString &error, const QString &p) {
         return QVariantMap{{QStringLiteral("ok"), ok}, {QStringLiteral("error"), error},
                            {QStringLiteral("path"), QDir::toNativeSeparators(p)}};
@@ -243,8 +291,8 @@ QVariantMap HelpController::exportPdf() const
     QTextCursor cursor(&doc);
 
     // Portada con el indice
-    QString cover = tr("# Manual de usuario de PosCuba\n\nVersión %1\n\n## Contenido\n\n")
-                        .arg(QCoreApplication::applicationVersion());
+    QString cover = tr("# %1 de PosCuba\n\nVersión %2\n\n## Contenido\n\n")
+                        .arg(manualTitle(), QCoreApplication::applicationVersion());
     for (int i = 0; i < m_sections.size(); ++i)
         cover += QStringLiteral("%1. %2\n").arg(i + 1).arg(m_sections.at(i).title);
     QTextDocument part;

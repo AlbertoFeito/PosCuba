@@ -25,6 +25,11 @@ public:
         MinStockTextRole,
         LowStockRole,
         ActiveRole,
+        PreparedRole,
+        InMenuRole,
+        SupplyRole,
+        AreaRole,
+        TwinIdRole,
     };
 
     explicit ProductListModel(QObject *parent = nullptr);
@@ -33,6 +38,7 @@ public:
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
+    void setInMenu(int id, bool on);
     void setProducts(const QVector<Product> &products);
     int count() const { return m_items.size(); }
 

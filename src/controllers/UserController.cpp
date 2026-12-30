@@ -2,6 +2,7 @@
 
 #include <QDateTime>
 
+#include "core/Area.h"
 #include "core/services/UserService.h"
 
 namespace {
@@ -37,6 +38,9 @@ void UserController::refresh()
                 {QStringLiteral("name"), u.name},
                 {QStringLiteral("role"), u.role},
                 {QStringLiteral("roleText"), u.role == Role::admin() ? tr("Administrador") : tr("Cajero")},
+                {QStringLiteral("shelf"), u.shelf},
+                {QStringLiteral("shelfText"), u.shelf.isEmpty() ? tr("Las dos áreas")
+                                                                : tr("Solo %1").arg(Area::name(u.shelf))},
                 {QStringLiteral("active"), u.active},
                 {QStringLiteral("hasPin"), u.hasPin},
                 {QStringLiteral("lastLoginText"),
@@ -48,7 +52,8 @@ void UserController::refresh()
     emit usersChanged();
 }
 
-QVariantMap UserController::create(const QString &name, const QString &role, const QString &pin, const QString &confirm)
+QVariantMap UserController::create(const QString &name, const QString &role, const QString &pin, const QString &confirm,
+                                   const QString &shelf)
 {
     QVariantMap denied;
     if (!allowed(&denied))
@@ -56,19 +61,19 @@ QVariantMap UserController::create(const QString &name, const QString &role, con
     if (pin != confirm)
         return result(false, tr("Los PIN no coinciden."));
     QString error;
-    if (m_service->create(name, role, pin, &error) <= 0)
+    if (m_service->create(name, role, pin, &error, shelf) <= 0)
         return result(false, error);
     refresh();
     return result(true, QString());
 }
 
-QVariantMap UserController::update(int id, const QString &name, const QString &role)
+QVariantMap UserController::update(int id, const QString &name, const QString &role, const QString &shelf)
 {
     QVariantMap denied;
     if (!allowed(&denied))
         return denied;
     QString error;
-    if (!m_service->update(id, name, role, &error))
+    if (!m_service->update(id, name, role, &error, shelf))
         return result(false, error);
     refresh();
     return result(true, QString());

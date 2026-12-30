@@ -40,6 +40,9 @@ struct PricePreview
 class PricingService
 {
 public:
+    // La edicion Tienda solo cambia precios de productos cerrados.
+    void setKind(ProductFilter::Kind kind) { m_kind = kind; }
+    void setArea(const QString &area) { m_area = area; }   // vacio = las dos
     explicit PricingService(QSqlDatabase db);
 
     // "10", "-5,5", "12.25" -> puntos basicos. Entre -99.99 % y 1000 %.
@@ -53,4 +56,6 @@ public:
 private:
     QSqlDatabase m_db;
     ProductRepository m_products;
+    ProductFilter::Kind m_kind = ProductFilter::ForSale;
+    QString m_area;
 };
