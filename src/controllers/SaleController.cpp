@@ -84,13 +84,15 @@ QString SaleController::soldOutMessage()
 {
     ProductFilter f;
     f.text = m_searchText;
-    f.limit = 1;
     f.kind = m_kind;
     f.area = m_area;
-    if (m_searchText.trimmed().isEmpty() || m_results.rowCount() > 0)
+    if (m_searchText.trimmed().isEmpty())
         return QString();
-    const QVector<Product> found = m_productsRepo.find(f);
-    return found.isEmpty() ? QString() : tr("%1 está agotado.").arg(found.first().name);
+    for (const Product &p : m_productsRepo.find(f)) {
+        if (p.stockMilli <= 0)
+            return tr("%1 está agotado.").arg(p.name);
+    }
+    return QString();
 }
 
 bool SaleController::hasMarket() const { return !linesOf(m_cart.lines(), false).isEmpty(); }

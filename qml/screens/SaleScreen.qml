@@ -78,13 +78,17 @@ Item {
         }
         // Sin coincidencia exacta: buscar por nombre.
         saleCtrl.searchText = text.indexOf("*") > 0 ? text.substring(text.indexOf("*") + 1) : text
-        if (resultsList.count === 1) {
+        var soldOut = saleCtrl.soldOutMessage()
+        if (resultsList.count === 1 && soldOut === "") {
             afterAdd(saleCtrl.addProduct(saleCtrl.searchResults.idAt(0), quantityPrefix()))
-        } else if (resultsList.count > 1) {
+        } else if (resultsList.count > 0) {
+            // Un unico resultado porque otro esta agotado: puede no ser el que se busca, se elige.
+            if (resultsList.count === 1)
+                notify(soldOut, true)
             resultsList.currentIndex = 0
             resultsList.forceActiveFocus()
         } else {
-            reject(saleCtrl.soldOutMessage() || qsTr("No se encontró «%1».").arg(text))
+            reject(soldOut || qsTr("No se encontró «%1».").arg(text))
         }
     }
 
@@ -424,7 +428,7 @@ Item {
                     title: root.cafe ? qsTr("Nada con existencias en Cafetería.") : qsTr("Ningún botón con existencias en Mercado.")
                     hint: !app.isAdmin
                           ? qsTr("Pide a un administrador que dé entrada o ponga más botones. Mientras tanto, usa el buscador.")
-                          : root.cafe ? qsTr("Suma raciones en Elaboración o da entrada en Inventario. Los botones se marcan en Menú (Ctrl+2).")
+                          : root.cafe ? qsTr("Suma más en Raciones o da entrada en Inventario. Los botones se marcan en Menú (Ctrl+2).")
                                       : qsTr("Da entrada en Inventario (Ctrl+3) o marca más productos en la columna «Botón» de Productos (Ctrl+2).")
                 }
             }

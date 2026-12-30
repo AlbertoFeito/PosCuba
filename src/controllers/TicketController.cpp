@@ -1,9 +1,10 @@
 #include "TicketController.h"
 
+#include "core/Paths.h"
+
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
-#include <QStandardPaths>
 #include <QUrl>
 
 #include "core/Money.h"
@@ -76,7 +77,7 @@ QString TicketController::monoFamily() const
 
 QString TicketController::pdfFolder() const
 {
-    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString docs = documentsDir();
     return QDir(docs).filePath(QStringLiteral("PosCuba/Tickets"));
 }
 

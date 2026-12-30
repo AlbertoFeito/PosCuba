@@ -1,5 +1,7 @@
 #include "BackupService.h"
 
+#include "core/Paths.h"
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -93,7 +95,7 @@ BackupService::BackupService(QSqlDatabase db)
 
 QString BackupService::defaultFolder()
 {
-    return QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation))
+    return QDir(documentsDir())
         .filePath(QStringLiteral("PosCuba/Respaldos"));
 }
 

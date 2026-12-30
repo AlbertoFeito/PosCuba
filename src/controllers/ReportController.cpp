@@ -1,9 +1,10 @@
 #include "ReportController.h"
 
+#include "core/Paths.h"
+
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
-#include <QStandardPaths>
 #include <QUrl>
 
 #include "core/Area.h"
@@ -52,7 +53,7 @@ TopOrder ReportController::order() const
 
 QString ReportController::exportFolder() const
 {
-    return QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation))
+    return QDir(documentsDir())
         .filePath(QStringLiteral("PosCuba/Reportes"));
 }
 

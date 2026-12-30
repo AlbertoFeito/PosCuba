@@ -10,7 +10,7 @@ El cursor siempre vuelve al buscador (F2), así que se puede trabajar solo con e
 
 - **Con lector de código de barras**: escanea. El producto se agrega solo.
 - **Por código**: escribe el código del producto y pulsa **Enter**.
-- **Por nombre**: escribe parte del nombre (por ejemplo `arroz`). Aparece una lista con los que coinciden, su stock y su precio. Baja con **↓**, elige con **Enter** o haz clic. Si solo hay uno, Enter lo agrega directamente.
+- **Por nombre**: escribe parte del nombre (por ejemplo `arroz`). Aparece una lista con los que coinciden, su stock y su precio. Baja con **↓**, elige con **Enter** o haz clic. Si solo hay uno, Enter lo agrega directamente; si además coincide algo agotado, se avisa y se deja elegir en la lista.
 - **Con cantidad**: escribe la cantidad, un asterisco y el código o nombre: `3*7501055300`, `2.5*arroz`. Sin asterisco la cantidad es 1.
 
 Si escaneas o agregas un producto que ya está en el carrito, se suma a la misma línea.

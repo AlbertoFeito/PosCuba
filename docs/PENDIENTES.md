@@ -29,6 +29,8 @@ Los formatos están en `src/core/TransfermovilQr.cpp` y sus pruebas en `tests/ts
 
 - [ ] Que las búsquedas no distingan acentos («jabon» debe encontrar «Jabón»).
 - [ ] En pantallas de 1024 px, los nombres de «Más vendidos» salen muy cortados.
+- [ ] En Productos, al marcar «Botón» en una fila cortada por el borde, la lista se desplaza para mostrarla entera.
+- [ ] Ctrl+B desde el buscador de Productos no hace nada ni avisa hasta elegir un producto.
 - [ ] Reconocer lectores lentos o que no terminan en Enter o Tab.
 
 ## Falta probar con equipos reales

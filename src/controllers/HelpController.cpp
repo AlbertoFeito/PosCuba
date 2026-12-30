@@ -1,5 +1,7 @@
 #include "controllers/HelpController.h"
 
+#include "core/Paths.h"
+
 #include <QCoreApplication>
 #include <QColor>
 #include <QDesktopServices>
@@ -10,7 +12,6 @@
 #include <QPageLayout>
 #include <QPageSize>
 #include <QPrinter>
-#include <QStandardPaths>
 #include <QTextBlock>
 #include <QTextBlockFormat>
 #include <QTextFrame>
@@ -270,7 +271,7 @@ int HelpController::find(const QString &text, const QString &term, int from) con
 
 QVariantMap HelpController::exportPdf() const
 {
-    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString docs = documentsDir();
     const QString folder = QDir(docs).filePath(QStringLiteral("PosCuba"));
     // Cada usuario guarda lo suyo: el del cajero no pisa el manual completo.
     const bool full = m_role == QLatin1String("admin");

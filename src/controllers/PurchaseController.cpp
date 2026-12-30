@@ -1,8 +1,9 @@
 #include "PurchaseController.h"
 
+#include "core/Paths.h"
+
 #include <QDateTime>
 #include <QDir>
-#include <QStandardPaths>
 
 #include "core/Area.h"
 #include "core/CsvWriter.h"
@@ -558,7 +559,7 @@ QVariantMap PurchaseController::exportPayables(const QString &format)
 {
     if (!isAdmin())
         return result(false, tr("Solo un administrador puede exportar."));
-    const QString folder = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation))
+    const QString folder = QDir(documentsDir())
                                .filePath(QStringLiteral("PosCuba/Reportes"));
     const QString path = QDir(folder).filePath(
         QStringLiteral("cuentas_por_pagar_%1.csv").arg(QDate::currentDate().toString(QStringLiteral("yyyy-MM-dd"))));

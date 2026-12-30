@@ -17,6 +17,7 @@
 #include "controllers/ReportController.h"
 #include "controllers/SaleController.h"
 #include "controllers/SupplyController.h"
+#include "core/Paths.h"
 #include "core/TicketFormatter.h"
 #include "core/services/CashService.h"
 #include "core/services/InventoryService.h"
@@ -159,7 +160,11 @@ class TstAreas : public QObject
     }
 
 private slots:
-    void initTestCase() { QStandardPaths::setTestModeEnabled(true); }
+    void initTestCase()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        QVERIFY(documentsDir().startsWith(QDir::tempPath()));   // nunca la carpeta real
+    }
 
     void init()
     {
@@ -303,6 +308,13 @@ private slots:
         sale.setSearchText(QStringLiteral("Refresco"));
         QCOMPARE(sale.searchResults()->rowCount(), 0);   // no sale en la lista, pero se explica
         QCOMPARE(sale.soldOutMessage(), QStringLiteral("Refresco está agotado."));
+        // Con algo disponible en la lista tambien se avisa: Enter no lo anade a ciegas.
+        stock(make(QStringLiteral("R2"), QStringLiteral("Refresco grande"), 1000, 500, kCafe).id, 5000);
+        sale.setSearchText(QStringLiteral("refre"));
+        QCOMPARE(sale.searchResults()->rowCount(), 1);
+        QCOMPARE(sale.soldOutMessage(), QStringLiteral("Refresco está agotado."));
+        sale.setSearchText(QStringLiteral("grande"));
+        QCOMPARE(sale.soldOutMessage(), QString());
         sale.setSearchText(QStringLiteral("nada de esto"));
         QCOMPARE(sale.soldOutMessage(), QString());
 
