@@ -205,8 +205,10 @@ private slots:
             const QString text = HelpCatalog::fold(HelpCatalog::plainText(
                 HelpCatalog::stripHidden(s.markdown, QStringLiteral("admin"))));
             for (const char *w : words) {
-                // "Merma" es tambien un motivo de ajuste de inventario en la Tienda.
-                if (s.id == QLatin1String("inventario") && QLatin1String(w) == QLatin1String("merma"))
+                // "Merma" es tambien un motivo de ajuste de inventario en la Tienda, y Reportes la
+                // resta si las dos ediciones comparten los datos.
+                if ((s.id == QLatin1String("inventario") || s.id == QLatin1String("reportes"))
+                    && QLatin1String(w) == QLatin1String("merma"))
                     continue;
                 // Al principio de palabra: "operacion" no cuenta como "racion".
                 QVERIFY2(!text.contains(QRegularExpression(QStringLiteral("\\b") + QLatin1String(w))),

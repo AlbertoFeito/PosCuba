@@ -20,7 +20,7 @@ La pantalla **Reportes** (Ctrl+5, solo administrador) resume las ventas de un pe
 | Transferencias | Cobrado por transferencia |
 | A crédito | Vendido fiado en el período; debajo, los abonos que pagaron los clientes (ver [Clientes y fiado](ayuda:clientes)) |
 
-En **PosCuba Mercado** la ganancia neta resta además la merma de [elaboración](ayuda:elaboracion) a costo: ganancia bruta − gastos − merma (si hubo, se ve debajo).
+Si debajo de la ganancia neta aparece **merma**, es comida preparada que se botó, a costo: también se resta. En PosCuba (tienda) solo sale si comparte los datos con [la otra edición](ayuda:ediciones).
 
 Las **devoluciones** se restan en la fecha en que se hicieron, no en la de la venta. Una venta anulada no cuenta en *Ventas*. Ver [Devoluciones y anulaciones](ayuda:devoluciones).
 
