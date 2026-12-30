@@ -26,6 +26,7 @@
 #include "controllers/RefundController.h"
 #include "controllers/ReportController.h"
 #include "controllers/SaleController.h"
+#include "controllers/ScanGuard.h"
 #include "controllers/SupplyController.h"
 #include "controllers/TicketController.h"
 #include "controllers/TransfermovilController.h"
@@ -249,6 +250,7 @@ int main(int argc, char *argv[])
 
     qmlRegisterType<QrItem>("PosCuba", 1, 0, "QrItem");
 
+    ScanGuard scanGuard;
     QQmlApplicationEngine engine;
     QQmlContext *ctx = engine.rootContext();
     ctx->setContextProperty(QStringLiteral("app"), &controller);
@@ -272,9 +274,11 @@ int main(int argc, char *argv[])
     ctx->setContextProperty(QStringLiteral("purchaseCtrl"), &purchaseController);
     ctx->setContextProperty(QStringLiteral("marketCtrl"), &marketController);
     ctx->setContextProperty(QStringLiteral("supplyCtrl"), &supplyController);
+    ctx->setContextProperty(QStringLiteral("scanGuard"), &scanGuard);
     engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
     if (engine.rootObjects().isEmpty())
         return -1;
+    scanGuard.watch(qobject_cast<QQuickWindow *>(engine.rootObjects().first()));
 
     return app.exec();
 }

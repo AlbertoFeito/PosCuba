@@ -28,6 +28,11 @@ RowLayout {
     readonly property int colCost: app.isAdmin ? (Theme.compact ? 62 : 90) : 0
     readonly property int headSize: Theme.compact ? Theme.fontSmall - 1 : Theme.fontSize
 
+    // Lectura con el foco en un campo protegido: no se escribe nada y se avisa.
+    function scanRead(code) {
+        notify(qsTr("Se leyó el código %1. Guarda o cancela antes de escanear otro.").arg(code), true)
+    }
+
     function notify(message, isError) {
         var w = ApplicationWindow.window
         if (w && w.showToast)
@@ -254,6 +259,7 @@ RowLayout {
                     spacing: Theme.sp2
                     AppTextField {
                         id: qtyField
+                        scanSafe: true
                         tone: Theme.section("insumos")
                         Layout.fillWidth: true
                         Layout.minimumWidth: 70
@@ -280,6 +286,7 @@ RowLayout {
                 }
                 AppTextField {
                     id: noteField
+                    scanSafe: true
                     tone: Theme.section("insumos")
                     Layout.fillWidth: true
                     maximumLength: 120

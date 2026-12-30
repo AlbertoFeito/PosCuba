@@ -7,6 +7,7 @@ import "../components"
 AppDialog {
     section: "caja"
     id: dlg
+    scanSafe: true
     onAboutToShow: help.enter("caja")
     onAboutToHide: help.leave("caja")
     property string errorText: ""

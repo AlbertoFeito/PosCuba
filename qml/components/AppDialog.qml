@@ -11,6 +11,27 @@ Dialog {
     property bool closable: false
     readonly property color tone: Theme.section(section)
 
+    // Lector de barras: con scanSafe una lectura no escribe ni confirma nada en el dialogo.
+    property bool scanSafe: false
+    property string scanNotice: ""
+    function scanRead(code) {
+        scanNotice = qsTr("Se leyó el código %1. Guarda o cancela antes de escanear otro.").arg(code)
+    }
+    onAboutToShow: scanNotice = ""
+
+    footer: Label {
+        visible: dlg.scanNotice !== ""
+        text: dlg.scanNotice
+        wrapMode: Text.Wrap
+        padding: Theme.sp3
+        font.bold: true
+        background: Rectangle {
+            color: Theme.tint(Theme.warning, 0.22)
+            border.color: Theme.warning
+            radius: Theme.radius
+        }
+    }
+
     padding: Theme.sp4
     topPadding: Theme.sp3
     modal: true

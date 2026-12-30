@@ -7,6 +7,7 @@ import "../components"
 AppDialog {
     section: "productos"
     id: dlg
+    scanSafe: true
     onAboutToShow: help.enter("productos")
     onAboutToHide: help.leave("productos")
     // Sin parametros en la señal: Qt 6 desaconseja inyectarlos en los handlers.

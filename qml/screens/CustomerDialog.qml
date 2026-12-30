@@ -8,6 +8,7 @@ import "../components"
 AppDialog {
     section: "clientes"
     id: dlg
+    scanSafe: true
     onAboutToShow: help.enter("clientes")
     onAboutToHide: help.leave("clientes")
 

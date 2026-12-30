@@ -8,6 +8,7 @@ import "../components"
 AppDialog {
     section: "compras"
     id: dlg
+    scanSafe: true
     onAboutToShow: help.enter("compras")
     onAboutToHide: help.leave("compras")
 
@@ -128,6 +129,25 @@ AppDialog {
             productField.selectAll()   // varios: se elige con flechas; otro escaneo lo reemplaza
     }
 
+    // Lectura con el foco en cantidad, costo, pago...: como si se escaneara en el buscador.
+    function scanRead(code) {
+        productDebounce.stop()
+        focusProductSearch()
+        productResults = []
+        errorText = ""
+        productField.text = code
+        submitProduct()
+    }
+
+    // Aviso, sin bloquear: una cantidad grande que es tambien el codigo de un producto.
+    function codeWarning(text) {
+        var t = text.trim()
+        if (!(Number(t.replace(",", ".")) >= 100))
+            return ""
+        var name = purchaseCtrl.productWithCode(t)
+        return name === "" ? "" : qsTr("¿%1 unidades? También es el código de %2.").arg(t).arg(name)
+    }
+
     function lineOf(productId) {
         for (var i = 0; i < lines.count; ++i) {
             if (lines.get(i).productId === productId)
@@ -157,7 +177,7 @@ AppDialog {
                 "productId": p.id, "code": String(p.code), "name": p.name, "unit": p.unit,
                 "stockText": p.stockText, "currentCost": p.costText,
                 "qty": "1", "cost": p.costText, "updateCost": true, "supply": p.supply === true, "area": p.area,
-                "lineText": "", "lineOk": true
+                "lineText": "", "lineOk": true, "warn": ""
             })
             row = lines.count - 1
             recalc()
@@ -293,6 +313,7 @@ AppDialog {
             AppTextField {
                 tone: Theme.section("compras")
                 id: supplierField
+                scanSafe: false
                 Layout.fillWidth: true
                 selectByMouse: true
                 placeholderText: qsTr("Escribe el nombre y pulsa Enter (↓ para ver todos)")
@@ -429,6 +450,7 @@ AppDialog {
         AppTextField {
             tone: Theme.section("compras")
             id: productField
+            scanSafe: false
             Layout.fillWidth: true
             implicitHeight: 44
             font.pixelSize: Theme.fontSize + 2
@@ -587,10 +609,17 @@ AppDialog {
                                 }
                                 Label {
                                     width: parent.width
-                                    text: qsTr("%1 · stock %2 %3 · costo actual %4").arg(model.code).arg(model.stockText).arg(model.unit).arg(model.currentCost)
-                                    color: Theme.textMuted
+                                    text: model.warn !== "" ? model.warn
+                                          : qsTr("%1 · stock %2 %3 · costo actual %4").arg(model.code).arg(model.stockText).arg(model.unit).arg(model.currentCost)
+                                    color: model.warn !== "" ? Theme.text : Theme.textMuted
+                                    font.bold: model.warn !== ""
                                     font.pixelSize: Theme.fontSmall
                                     elide: Text.ElideRight
+                                    background: Rectangle {
+                                        visible: model.warn !== ""
+                                        color: Theme.tint(Theme.warning, 0.4)
+                                        radius: Theme.radiusSmall
+                                    }
                                 }
                             }
                             AppTextField {
@@ -603,8 +632,15 @@ AppDialog {
                                 inputMethodHints: Qt.ImhFormattedNumbersOnly
                                 color: model.lineOk ? Theme.text : Theme.danger
                                 text: model.qty
-                                onTextChanged: if (text !== model.qty) { lines.setProperty(index, "qty", text); dlg.recalc() }
-                                onActiveFocusChanged: if (activeFocus) { before = text; linesView.currentIndex = index }
+                                onTextChanged: if (text !== model.qty) { lines.setProperty(index, "qty", text); lines.setProperty(index, "warn", ""); dlg.recalc() }
+                                onActiveFocusChanged: {
+                                    if (activeFocus) {
+                                        before = text
+                                        linesView.currentIndex = index
+                                    } else {
+                                        lines.setProperty(index, "warn", dlg.codeWarning(text))
+                                    }
+                                }
                                 onAccepted: {
                                     // Si se escaneo otro producto estando en la cantidad, no es una cantidad.
                                     var scanned = text.trim()

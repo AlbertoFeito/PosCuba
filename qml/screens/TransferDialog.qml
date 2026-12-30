@@ -8,6 +8,7 @@ import "../components"
 // como quedaria. Sin costos: lo usa tambien el cajero.
 AppDialog {
     id: dlg
+    scanSafe: true
 
     property string fromArea: "market"
     property var product: ({})       // twinOf(); vacio = todavia hay que elegirlo
@@ -106,6 +107,7 @@ AppDialog {
         // ---- Elegir el producto ----
         AppTextField {
             id: searchField
+            scanSafe: false
             tone: Theme.areaColor(dlg.fromArea)
             visible: dlg.picking && !dlg.hasProduct
             Layout.fillWidth: true
@@ -129,6 +131,7 @@ AppDialog {
             clip: true
             ListView {
                 id: pickList
+                property bool scanSafe: false   // lo escaneado va al buscador
                 anchors.fill: parent
                 anchors.margins: 1
                 clip: true

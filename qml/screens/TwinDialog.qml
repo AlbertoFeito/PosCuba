@@ -7,6 +7,7 @@ import "../components"
 // Crear en la otra area el mismo producto: solo hace falta su precio de venta alli.
 AppDialog {
     id: dlg
+    scanSafe: true
 
     property int productId: 0
     property string productName: ""

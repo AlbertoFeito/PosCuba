@@ -12,6 +12,11 @@ Item {
     property bool editingBase: false
     property string errorText: ""
 
+    // Lectura con el foco en un campo protegido: no se escribe nada y se avisa.
+    function scanRead(code) {
+        notify(qsTr("Se leyó el código %1. Guarda o cancela antes de escanear otro.").arg(code), true)
+    }
+
     function notify(message, isError) {
         var w = ApplicationWindow.window
         if (w && w.showToast)
@@ -221,6 +226,7 @@ Item {
                         AppTextField {
                             tone: Theme.section("configuracion")
                             id: rateField
+                            scanSafe: true
                             Layout.fillWidth: true
                             enabled: !root.editingBase
                             font.pixelSize: Theme.fontSize + 3

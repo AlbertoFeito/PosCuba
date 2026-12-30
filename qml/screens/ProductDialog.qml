@@ -7,6 +7,7 @@ import "../components"
 AppDialog {
     section: "productos"
     id: dlg
+    scanSafe: true
 
     onAboutToShow: help.enter("productos")
     onAboutToHide: help.leave("productos")
@@ -207,6 +208,7 @@ AppDialog {
             AppTextField {
                 tone: Theme.section("productos")
                 id: barcodeField
+                scanSafe: false    // aqui si se escanea
                 Layout.fillWidth: true
                 maximumLength: 64
                 placeholderText: qsTr("Escanear o escribir (opcional)")

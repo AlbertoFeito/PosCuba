@@ -44,6 +44,8 @@ add_library(poscore OBJECT
     src/core/HelpCatalog.h
     src/core/Report.h
     src/core/Sale.h
+    src/core/ScanDetector.cpp
+    src/core/ScanDetector.h
     src/core/SaleCalculator.cpp
     src/core/SaleCalculator.h
     src/core/Session.h
@@ -194,6 +196,8 @@ add_library(posapp OBJECT
     src/controllers/ReportController.h
     src/controllers/SaleController.cpp
     src/controllers/SaleController.h
+    src/controllers/ScanGuard.cpp
+    src/controllers/ScanGuard.h
     src/controllers/SupplyController.cpp
     src/controllers/SupplyController.h
     src/controllers/TicketController.cpp
@@ -301,6 +305,15 @@ if(POS_BUILD_TESTS)
     endif()
     add_test(NAME tst_areas COMMAND tst_areas)
     set_tests_properties(tst_areas PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    # Lector de barras: deteccion y campos protegidos, con la ventana de compra real.
+    add_executable(tst_scanguard tests/tst_scanguard.cpp)
+    target_link_libraries(tst_scanguard PRIVATE posapp poscore posqr Qt${QT_VERSION_MAJOR}::Test)
+    if(MSVC)
+        target_compile_options(tst_scanguard PRIVATE /utf-8)
+    endif()
+    add_test(NAME tst_scanguard COMMAND tst_scanguard)
+    set_tests_properties(tst_scanguard PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     # Impresion: necesita GUI (fuentes), se ejecuta con la plataforma offscreen.
     add_executable(tst_ticketprinter tests/tst_ticketprinter.cpp src/printing/TicketPrinter.cpp)

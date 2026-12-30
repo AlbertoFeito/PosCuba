@@ -16,6 +16,11 @@ Item {
     property bool readError: false
     readonly property bool rawHasAmount: onlineRaw !== "" && transfermovilCtrl.hasAmountField(onlineRaw)
 
+    // Lectura con el foco en un campo protegido: no se escribe nada y se avisa.
+    function scanRead(code) {
+        notify(qsTr("Se leyó el código %1. Guarda o cancela antes de escanear otro.").arg(code), true)
+    }
+
     function notify(message, isError) {
         var w = ApplicationWindow.window
         if (w && w.showToast)
@@ -109,6 +114,7 @@ Item {
                 AppTextField {
                     tone: Theme.section("configuracion")
                     id: cardField
+                    scanSafe: true
                     Layout.fillWidth: true
                     maximumLength: 24
                     placeholderText: "0000 0000 0000 0000"
@@ -119,6 +125,7 @@ Item {
                 AppTextField {
                     tone: Theme.section("configuracion")
                     id: phoneField
+                    scanSafe: true
                     Layout.fillWidth: true
                     maximumLength: 16
                     placeholderText: "50000000"
@@ -139,6 +146,7 @@ Item {
                 AppTextField {
                     tone: Theme.section("configuracion")
                     id: providerField
+                    scanSafe: true
                     Layout.fillWidth: true
                     maximumLength: 20
                     enabled: root.onlineRaw === ""

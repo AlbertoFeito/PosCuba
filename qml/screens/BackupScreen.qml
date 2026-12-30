@@ -10,6 +10,11 @@ Item {
     property string selectedPath: ""
     property var details: ({})
 
+    // Lectura con el foco en un campo protegido: no se escribe nada y se avisa.
+    function scanRead(code) {
+        notify(qsTr("Se leyó el código %1. Guarda o cancela antes de escanear otro.").arg(code), true)
+    }
+
     function notify(message, isError) {
         var w = ApplicationWindow.window
         if (w && w.showToast)
@@ -296,7 +301,7 @@ Item {
                     }
                     RowLayout {
                         Label { text: qsTr("Conservar los últimos") }
-                        AppSpinBox { tone: Theme.section("respaldos"); id: keepSpin; from: 1; to: 365; value: backupCtrl.keepCount; editable: true; HelpTip { text: qsTr("Cuántos respaldos automáticos se guardan; los más viejos se borran. Los manuales nunca se borran.") } }
+                        AppSpinBox { tone: Theme.section("respaldos"); id: keepSpin; scanSafe: true; from: 1; to: 365; value: backupCtrl.keepCount; editable: true; HelpTip { text: qsTr("Cuántos respaldos automáticos se guardan; los más viejos se borran. Los manuales nunca se borran.") } }
                     }
                     Label {
                         Layout.preferredWidth: 280

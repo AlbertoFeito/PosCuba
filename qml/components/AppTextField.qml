@@ -5,6 +5,9 @@ import "../theme"
 TextField {
     id: control
     property color tone: Theme.accent
+    // Lector de barras (ScanGuard): true = una lectura no se escribe aqui; false = la acepta
+    // aunque este en un dialogo protegido (buscadores). Sin definir = lo que diga el dialogo.
+    property var scanSafe: undefined
 
     leftPadding: Theme.sp3
     rightPadding: Theme.sp3

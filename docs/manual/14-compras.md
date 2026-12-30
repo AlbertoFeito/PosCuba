@@ -24,6 +24,8 @@ No registres la misma mercancía de las dos formas: entraría dos veces al inven
 7. **Pago ahora** y de dónde sale el dinero.
 8. **Ctrl+S** o *Guardar compra*.
 
+Puedes escanear el siguiente producto estando en la cantidad, el costo, el pago, la nota o la factura: no se escribe como número, sino que se añade a la compra (el lector debe estar configurado para terminar en **Enter** o Tab).
+
 **F2** vuelve al buscador de productos, **Ctrl+D** quita la línea elegida y **Esc** cierra; si ya hay líneas, pregunta antes de descartarlas.
 
 Al guardar, la mercancía entra al inventario y en el historial aparece como *Compra #N · proveedor*.

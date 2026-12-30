@@ -290,6 +290,7 @@ Item {
     AppDialog {
         section: "gastos"
         id: confirmDelete
+        scanSafe: true
         onAboutToShow: help.enter("gastos")
         onAboutToHide: help.leave("gastos")
         title: qsTr("Borrar gasto")

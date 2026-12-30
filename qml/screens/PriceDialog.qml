@@ -8,6 +8,7 @@ import "../components"
 AppDialog {
     section: "productos"
     id: dlg
+    scanSafe: true
     onAboutToShow: help.enter("precios")
     onAboutToHide: help.leave("precios")
 
@@ -243,6 +244,7 @@ AppDialog {
     AppDialog {
         section: "productos"
         id: confirm
+        scanSafe: true
         title: qsTr("Confirmar cambio de precios")
         modal: true
         parent: Overlay.overlay

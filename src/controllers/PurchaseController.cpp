@@ -365,6 +365,18 @@ QVariantList PurchaseController::searchProducts(const QString &text, const QStri
     return out;
 }
 
+QString PurchaseController::productWithCode(const QString &text)
+{
+    Product p;
+    const QString code = text.trimmed();
+    if (!isAdmin() || code.isEmpty())
+        return QString();
+    if ((m_products.getByCode(code, &p) && p.active && p.code == code)
+        || (m_products.getByBarcode(code, &p) && p.active && p.barcode == code))
+        return p.name;
+    return QString();
+}
+
 QVariantMap PurchaseController::createTwin(int productId, const QString &area, const QString &priceText)
 {
     if (!isAdmin() || !m_market)

@@ -8,6 +8,7 @@ import "../components"
 AppDialog {
     section: "insumos"
     id: dlg
+    scanSafe: true
 
     property int editingId: 0
     property int savedId: 0

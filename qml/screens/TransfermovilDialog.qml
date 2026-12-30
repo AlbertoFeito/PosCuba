@@ -10,6 +10,7 @@ import "../components"
 AppDialog {
     section: "venta"
     id: dlg
+    scanSafe: true
     onAboutToShow: help.enter("transfermovil")
     onAboutToHide: help.leave("transfermovil")
 

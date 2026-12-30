@@ -8,6 +8,7 @@ import "../components"
 AppDialog {
     section: "insumos"
     id: dlg
+    scanSafe: true
 
     property var product: ({})       // saleProduct(); vacio = todavia hay que elegirlo
     property var choices: []
@@ -126,6 +127,7 @@ AppDialog {
         // ---- Elegir el producto ----
         AppTextField {
             id: searchField
+            scanSafe: false
             tone: dlg.tone
             visible: dlg.picking && !dlg.hasProduct
             Layout.fillWidth: true
@@ -149,6 +151,7 @@ AppDialog {
             clip: true
             ListView {
                 id: pickList
+                property bool scanSafe: false   // lo escaneado va al buscador
                 anchors.fill: parent
                 anchors.margins: 1
                 clip: true
@@ -259,7 +262,7 @@ AppDialog {
                     tone: dlg.tone
                     Layout.preferredWidth: 140
                     inputMethodHints: Qt.ImhFormattedNumbersOnly
-                    onTextEdited: { dlg.inEdited = true; dlg.errorText = "" }
+                    onTextEdited: { dlg.inEdited = text !== qtyOut.text; dlg.errorText = "" }
                     onAccepted: dlg.save()
                     HelpTip { text: qsTr("En la unidad del insumo. Por ejemplo, sale 1 paquete y entran 5 lb.") }
                 }

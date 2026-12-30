@@ -8,6 +8,7 @@ import "../components"
 AppDialog {
     section: "compras"
     id: dlg
+    scanSafe: true
     onAboutToShow: help.enter("compras")
     onAboutToHide: help.leave("compras")
 

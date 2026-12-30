@@ -69,6 +69,8 @@ public:
     Q_INVOKABLE QVariantMap createTwin(int productId, const QString &area, const QString &priceText);
     // La Tienda no compra insumos.
     void setMarketEdition(bool market) { m_market = market; }
+    // Nombre del producto cuyo codigo o codigo de barras es exactamente text; vacio si no hay.
+    Q_INVOKABLE QString productWithCode(const QString &text);
     Q_INVOKABLE QVariantMap lineTotals(const QVariantList &lines);
     Q_INVOKABLE QVariantMap savePurchase(const QVariantMap &form);
     Q_INVOKABLE QVariantMap purchase(int id);

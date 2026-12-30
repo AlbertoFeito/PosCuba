@@ -5,6 +5,7 @@ import "../theme"
 SpinBox {
     id: control
     property color tone: Theme.accent
+    property var scanSafe: undefined    // ver AppTextField
 
     implicitWidth: 120
     implicitHeight: Theme.controlHeight

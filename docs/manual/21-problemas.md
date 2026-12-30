@@ -37,6 +37,10 @@ El buscador y el lector muestran solo lo de tu área. Si no es de tu área, lo c
 <!-- /una-area -->
 <!-- /mercado -->
 
+## El código escaneado se escribió como cantidad o importe
+
+Configura el lector para que termine cada lectura en **Enter** (viene en su hoja de instrucciones): sin él PosCuba no la distingue de lo escrito a mano y el número queda en el campo.
+
 ## El lector de barras no hace nada
 
 - Comprueba que el cursor esté en el buscador (**F2**).

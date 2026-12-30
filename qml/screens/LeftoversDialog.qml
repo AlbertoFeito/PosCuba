@@ -9,6 +9,7 @@ import "../components"
 AppDialog {
     section: "elaboracion"
     id: dlg
+    scanSafe: true
 
     property bool closing: false
     property var items: []
