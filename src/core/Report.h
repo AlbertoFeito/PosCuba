@@ -28,7 +28,7 @@ struct PeriodRow
     qint64 discount = 0;
     qint64 refunds = 0;   // devuelto en el periodo (ya restado de total)
     qint64 expenses = 0;  // gastos del periodo
-    qint64 waste = 0;     // merma de elaboracion a costo
+    qint64 waste = 0;     // merma de elaboracion y perdidas de inventario, a costo
 };
 
 struct ProductRow
@@ -57,7 +57,8 @@ struct ReportSummary
     qint64 creditPayments = 0;  // abonos de clientes cobrados en el periodo
     qint64 expenses = 0;    // gastos del periodo
     qint64 wasteCost = 0;   // merma de elaboracion a costo
-    qint64 netProfit = 0;   // ganancia - gastos - merma
+    qint64 lossCost = 0;    // roto, vencido o merma anotados con un ajuste, a costo
+    qint64 netProfit = 0;   // ganancia - gastos - merma - perdidas
     int refundsCount = 0;
     qint64 averageTicket = 0;
     int marginPercent = 0;  // ganancia / total

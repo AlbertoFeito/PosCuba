@@ -52,10 +52,9 @@ Item {
         { "tone": Theme.section("gastos"), "label": qsTr("Gastos"), "value": root.s.expensesText || "", "hint": "",
           "tip": qsTr("Gastos del negocio en el período (alquiler, electricidad, salarios…). Se registran en Gastos.") },
         { "tone": Theme.success, "label": qsTr("Ganancia neta"), "value": root.s.netProfitText || "",
-          "hint": root.s.hasWaste ? qsTr("merma %1").arg(root.s.wasteText) : "", "negative": root.s.netNegative === true,
-          "tip": app.marketEdition ? qsTr("Ganancia bruta menos los gastos y menos la merma de elaboración (a costo): lo que realmente le queda al negocio.")
-                                   : root.s.hasWaste ? qsTr("Ganancia bruta menos los gastos y menos la merma de elaboración (a costo): lo que realmente le queda al negocio.")
-                                   : qsTr("Ganancia bruta menos los gastos: lo que realmente le queda al negocio.") },
+          "hint": root.s.hasWaste ? qsTr("pérdidas %1").arg(root.s.wasteText) : "", "negative": root.s.netNegative === true,
+          "tip": app.marketEdition ? qsTr("Ganancia bruta menos los gastos y menos las pérdidas a costo (lo roto, lo vencido y la comida que se botó): lo que realmente le queda al negocio.")
+                                   : qsTr("Ganancia bruta menos los gastos y menos las pérdidas a costo (lo roto y lo vencido): lo que realmente le queda al negocio.") },
         { "tone": Theme.section("caja"), "label": qsTr("Efectivo"), "value": root.s.cashText || "", "hint": "",
           "tip": qsTr("Cobrado en efectivo, convertido a la moneda base y sin el vuelto.") },
         { "tone": Theme.section("productos"), "label": qsTr("Transferencias"), "value": root.s.transferText || "", "hint": "",

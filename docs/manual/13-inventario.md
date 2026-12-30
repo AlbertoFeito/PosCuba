@@ -48,6 +48,8 @@ Para corregir el stock cuando no coincide con lo que hay de verdad:
 4. **Nota**: opcional.
 5. Se muestra la diferencia (+ en verde, − en rojo). **Enter** aplica.
 
+Con los motivos **Merma** y **Rotura o vencido**, lo que falta es una **pérdida**: su costo se resta de la ganancia neta en [Reportes](ayuda:reportes). Los demás motivos solo corrigen la cantidad. Si anotaste una pérdida por error, haz otro ajuste con el **mismo motivo** y la cantidad correcta: se descuenta sola.
+
 ## Historial de movimientos
 
 | Columna | Qué es |

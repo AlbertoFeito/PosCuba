@@ -23,6 +23,11 @@ QStringList InventoryService::adjustReasons()
             tr("Corrección"), tr("Otro")};
 }
 
+QStringList InventoryService::lossReasons()
+{
+    return {tr("Merma"), tr("Rotura o vencido")};
+}
+
 bool InventoryService::applyChange(const StockChange &c, bool allowNegative, qint64 *newStock, QString *error,
                                    int *movementId)
 {
@@ -146,6 +151,12 @@ bool InventoryService::adjustToCounted(int productId, qint64 countedMilli, const
     c.deltaMilli = countedMilli - current;
     c.type = MovementType::adjust();
     c.userId = userId;
+    if (lossReasons().contains(reason.trimmed())) {
+        // La perdida se resta de la ganancia con el costo de hoy, aunque despues cambie.
+        Product p;
+        if (m_products.get(productId, &p))
+            c.costCents = p.costCents;
+    }
     const QString n = note.trimmed();
     c.note = n.isEmpty() ? reason.trimmed() : reason.trimmed() + QStringLiteral(": ") + n;
     // Corregir un stock ya negativo hacia arriba siempre se permite; el contado nunca es negativo.

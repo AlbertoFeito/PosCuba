@@ -131,7 +131,7 @@ Item {
                         text: expenseCtrl.totalText + " " + saleCtrl.baseCurrency
                         font.pixelSize: 26
                         font.bold: true
-                        HelpTip { text: app.marketEdition ? qsTr("Todos los gastos del período. En Reportes se restan de la ganancia, junto con la merma de elaboración, para dar la ganancia neta.")
+                        HelpTip { text: app.marketEdition ? qsTr("Todos los gastos del período. En Reportes se restan de la ganancia, junto con las pérdidas, para dar la ganancia neta.")
                                                                   : qsTr("Todos los gastos del período. En Reportes se restan de la ganancia para dar la ganancia neta.") }
                     }
                     Label { text: qsTr("Por categoría"); font.bold: true; Layout.topMargin: 8 }

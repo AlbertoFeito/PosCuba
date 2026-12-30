@@ -33,6 +33,8 @@ public:
                                    const QString &shelf = QString());
 
     static QStringList adjustReasons();
+    // Motivos que en Reportes se restan de la ganancia, a costo. El movimiento guarda "motivo: nota".
+    static QStringList lossReasons();
 
     ProductRepository &products() { return m_products; }
     StockMovementRepository &movements() { return m_movements; }

@@ -334,6 +334,47 @@ private slots:
         QCOMPARE(scalar(QStringLiteral("SELECT status = 'completed' FROM sales")), qint64(1));
     }
 
+    // Lo roto o vencido (ajuste con ese motivo) resta ganancia una sola vez; un conteo no.
+    void adjustLosses()
+    {
+        InventoryService inv(Database::connection());
+        MarketService market(Database::connection());
+        QString error;
+        const QDate today = QDate::currentDate();
+        const auto loss = [&today]() { return ReportService(Database::connection()).summary(today, today).lossCost; };
+        const QString broken = QStringLiteral("Rotura o vencido");
+        const auto count = [&](qint64 qty, const QString &reason, const QString &note = QString()) {
+            return inv.adjustToCounted(m_cola.id, qty, reason, note, m_admin.userId, &error);
+        };
+
+        QVERIFY(count(9000, QStringLiteral("Conteo físico")));
+        QVERIFY(count(8000, QStringLiteral("Consumo interno")));
+        QVERIFY(count(7000, QStringLiteral("Otro"), QStringLiteral("Merma")));   // el motivo es Otro
+        QCOMPARE(loss(), qint64(0));
+
+        QVERIFY(count(5000, broken, QStringLiteral("se cayó: dos latas")));
+        QCOMPARE(loss(), qint64(16000));
+        m_cola.costCents = 9000;   // el costo de hoy no cambia lo ya anotado
+        QVERIFY2(ProductService(Database::connection()).save(m_cola, &error), qPrintable(error));
+        QCOMPARE(loss(), qint64(16000));
+        // Ajuste de una version anterior: sin costo guardado, vale el actual.
+        QVERIFY(exec(QStringLiteral("UPDATE stock_movements SET cost_cents = NULL WHERE note LIKE 'Rotura%'")));
+        QCOMPARE(loss(), qint64(18000));
+        QVERIFY(count(6000, broken));   // solo se rompio una: se corrige con el mismo motivo
+        QCOMPARE(loss(), qint64(9000));
+
+        // La merma de elaboracion ya cuenta por su lado, aunque el motivo se llame igual.
+        WasteItem w;
+        w.productId = m_pizza.id;
+        w.qtyMilli = 1000;
+        w.reason = QStringLiteral("Merma");
+        QVERIFY(market.registerWaste({w}, m_admin.userId, nullptr, &error));
+        const ReportSummary s = ReportService(Database::connection()).summary(today, today);
+        QCOMPARE(s.lossCost, qint64(9000));
+        QCOMPARE(s.wasteCost, qint64(6000));
+        QCOMPARE(s.netProfit, qint64(-15000));
+    }
+
     void refundAfterDelivery()
     {
         const CheckoutResult r = sell({lineOf(m_pizza, 2000), lineOf(m_cola, 1000)});

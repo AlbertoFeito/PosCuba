@@ -6,6 +6,8 @@
 #include <QSqlQuery>
 #include <QVariant>
 
+#include "core/services/InventoryService.h"
+
 namespace {
 
 QString tr(const char *s) { return QCoreApplication::translate("ReportService", s); }
@@ -22,6 +24,26 @@ void bindRange(QSqlQuery &q, const QDate &from, const QDate &to)
 {
     q.bindValue(QStringLiteral(":from"), lower(from));
     q.bindValue(QStringLiteral(":to"), upper(to));
+}
+
+// Perdidas anotadas con un ajuste (roto, vencido, merma). La merma de elaboracion tiene su tabla y sus
+// movimientos llevan detail, asi que no entra. Un ajuste hacia arriba con el mismo motivo la corrige.
+// Los ajustes de versiones anteriores no guardaban el costo: se usa el actual del producto.
+const char *kLosses =
+    "SELECT date(m.created_at), "
+    "SUM(CASE WHEN m.qty_milli < 0 THEN (-m.qty_milli * COALESCE(m.cost_cents, p.cost_cents) + 500) / 1000 "
+    "ELSE -((m.qty_milli * COALESCE(m.cost_cents, p.cost_cents) + 500) / 1000) END) "
+    "FROM stock_movements m JOIN products p ON p.id = m.product_id "
+    "WHERE m.type = 'adjust' AND m.detail IS NULL AND m.flow IS NULL "
+    "AND (CASE WHEN instr(m.note, ':') > 0 THEN substr(m.note, 1, instr(m.note, ':') - 1) ELSE m.note END) "
+    "IN (:r1, :r2) AND m.created_at >= :from AND m.created_at < :to GROUP BY date(m.created_at)";
+
+void bindLosses(QSqlQuery &q, const QDate &from, const QDate &to)
+{
+    const QStringList reasons = InventoryService::lossReasons();
+    q.bindValue(QStringLiteral(":r1"), reasons.first());
+    q.bindValue(QStringLiteral(":r2"), reasons.last());
+    bindRange(q, from, to);
 }
 
 } // namespace
@@ -136,7 +158,13 @@ ReportSummary ReportService::summary(const QDate &from, const QDate &to)
     bindRange(q, from, to);
     if (q.exec() && q.next())
         s.wasteCost = q.value(0).toLongLong();
-    s.netProfit = s.profit - s.expenses - s.wasteCost;
+    q.prepare(QString::fromLatin1(kLosses));
+    bindLosses(q, from, to);
+    if (q.exec()) {
+        while (q.next())
+            s.lossCost += q.value(1).toLongLong();
+    }
+    s.netProfit = s.profit - s.expenses - s.wasteCost - s.lossCost;
     areaTotals(from, to, &s);
     s.averageTicket = s.salesCount > 0 ? (s.total + s.salesCount / 2) / s.salesCount : 0;
     s.marginPercent = s.total > 0 ? int((s.profit * 100 + s.total / 2) / s.total) : 0;
@@ -269,6 +297,15 @@ QVector<PeriodRow> ReportService::byPeriod(const QDate &from, const QDate &to, R
     q.prepare(QStringLiteral("SELECT date(created_at), SUM(total_cents) FROM waste "
                              "WHERE created_at >= :from AND created_at < :to GROUP BY date(created_at)"));
     bindRange(q, from, to);
+    if (q.exec()) {
+        while (q.next()) {
+            const QDate day = QDate::fromString(q.value(0).toString(), QStringLiteral("yyyy-MM-dd"));
+            if (day.isValid())
+                rows[periodStart(day, group)].waste += q.value(1).toLongLong();
+        }
+    }
+    q.prepare(QString::fromLatin1(kLosses));
+    bindLosses(q, from, to);
     if (q.exec()) {
         while (q.next()) {
             const QDate day = QDate::fromString(q.value(0).toString(), QStringLiteral("yyyy-MM-dd"));

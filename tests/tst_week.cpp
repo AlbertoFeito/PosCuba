@@ -45,6 +45,7 @@ class TstWeek : public QObject
     qint64 m_cafe = 0;
     qint64 m_cost = 0;
     qint64 m_waste = 0;
+    qint64 m_loss = 0;
     struct Sold { int id; bool open; };
     QVector<Sold> m_sales;
 
@@ -320,7 +321,7 @@ class TstWeek : public QObject
         }
         if (d.lines.isEmpty())
             return;
-        d.paidCents = pick(2) ? total / 2 : 0;
+        d.paidCents = pick(2) ? qBound<qint64>(0, m_owed + total, total / 2) : 0;   // con saldo a favor se paga menos
         QVERIFY2(service.save(d, m_admin, nullptr, &error), qPrintable(error));
         m_owed += total - d.paidCents;
         for (const PurchaseLine &l : d.lines)
@@ -346,7 +347,13 @@ class TstWeek : public QObject
         const Product p = load(m_sale.at(pick(m_sale.size())).id);
         const qint64 counted = qMax<qint64>(0, p.stockMilli - 1000 * pick(3));
         if (counted != p.stockMilli) {
-            QVERIFY(InventoryService(db()).adjustToCounted(p.id, counted, QStringLiteral("Conteo"), QString(), m_admin, &error));
+            const QString reason = InventoryService::adjustReasons().at(pick(InventoryService::adjustReasons().size()));
+            QVERIFY(InventoryService(db()).adjustToCounted(p.id, counted, reason, pick(2) ? QStringLiteral("nota") : QString(),
+                                                           m_admin, &error));
+            if (InventoryService::lossReasons().contains(reason)) {
+                m_seen[9] = true;
+                m_loss += cost(p.stockMilli - counted, p.costCents);
+            }
             m_stock[p.id] = counted;
         }
     }
@@ -372,19 +379,23 @@ class TstWeek : public QObject
         QCOMPARE(s.cost, m_cost);
         QCOMPARE(s.profit, m_total - m_cost);
         QCOMPARE(s.wasteCost, m_waste);
-        QCOMPARE(s.netProfit, m_total - m_cost - m_waste);
+        QCOMPARE(s.netProfit, m_total - m_cost - m_waste - m_loss);
+        QCOMPARE(s.lossCost, m_loss);
         QCOMPARE(s.cafe.total, m_cafe);
         QCOMPARE(s.market.total + s.cafe.total, s.total);
         QCOMPARE(s.market.profit + s.cafe.profit, s.profit);
         QCOMPARE(s.cash + s.transfer + s.credit, s.total);
         qint64 periodTotal = 0;
         qint64 periodProfit = 0;
+        qint64 periodLoss = 0;
         for (const PeriodRow &r : ReportService(db()).byPeriod(today.addDays(-1), today, ReportGroup::Day)) {
             periodTotal += r.total;
             periodProfit += r.profit;
+            periodLoss += r.waste;
         }
         QCOMPARE(periodTotal, s.total);
         QCOMPARE(periodProfit, s.profit);
+        QCOMPARE(periodLoss, m_waste + m_loss);
 
         Customer c;
         QVERIFY(CustomerService(db()).customers().get(m_customer, &c));
@@ -413,7 +424,7 @@ private slots:
         m_supplies.clear();
         m_stock.clear();
         m_sales.clear();
-        m_debt = m_owed = m_total = m_cafe = m_cost = m_waste = 0;
+        m_debt = m_owed = m_total = m_cafe = m_cost = m_waste = m_loss = 0;
 
         Database::close();
         QString error;
@@ -478,7 +489,7 @@ private slots:
     // Entre todas las semanas se ha hecho cada operacion; si no, la prueba no estaria probando nada.
     void everythingHappened()
     {
-        for (int op = 0; op <= 8; ++op)
+        for (int op = 0; op <= 9; ++op)
             QVERIFY2(m_seen.value(op), qPrintable(QStringLiteral("operación %1 nunca se hizo").arg(op)));
     }
 

@@ -181,8 +181,8 @@ void ReportController::refresh()
         {QStringLiteral("creditPaymentsText"), Money::formatCents(s.creditPayments)},
         {QStringLiteral("hasCreditPayments"), s.creditPayments > 0},
         {QStringLiteral("expensesText"), Money::formatCents(s.expenses)},
-        {QStringLiteral("wasteText"), Money::formatCents(s.wasteCost)},
-        {QStringLiteral("hasWaste"), s.wasteCost > 0},
+        {QStringLiteral("wasteText"), Money::formatCents(s.wasteCost + s.lossCost)},
+        {QStringLiteral("hasWaste"), s.wasteCost + s.lossCost != 0},
         {QStringLiteral("netProfitText"), Money::formatCents(s.netProfit)},
         {QStringLiteral("netNegative"), s.netProfit < 0},
         {QStringLiteral("days"), int(days)},
@@ -281,7 +281,7 @@ QVariantMap ReportController::exportPeriods()
     const QString path = fileName(prefix);
     QString error;
     if (!csv.write(path, {tr("Inicio"), tr("Período"), tr("Ventas"), tr("Total"), tr("Descuentos"), tr("Devoluciones"),
-                          tr("Costo"), tr("Ganancia bruta"), tr("Gastos"), tr("Merma"), tr("Ganancia neta")}, rows, &error))
+                          tr("Costo"), tr("Ganancia bruta"), tr("Gastos"), tr("Pérdidas"), tr("Ganancia neta")}, rows, &error))
         return result(false, error);
     return result(true, QString(), QDir::toNativeSeparators(path));
 }

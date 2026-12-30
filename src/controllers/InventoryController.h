@@ -18,6 +18,7 @@ class InventoryController : public QObject
     Q_PROPERTY(QAbstractItemModel *products READ products CONSTANT)
     Q_PROPERTY(QAbstractItemModel *movements READ movements CONSTANT)
     Q_PROPERTY(QStringList adjustReasons READ adjustReasons CONSTANT)
+    Q_PROPERTY(QStringList lossReasons READ lossReasons CONSTANT)   // restan ganancia
     Q_PROPERTY(QString searchText READ searchText WRITE setSearchText NOTIFY filterChanged)
     Q_PROPERTY(bool lowStockOnly READ lowStockOnly WRITE setLowStockOnly NOTIFY filterChanged)
     Q_PROPERTY(bool showAllMovements READ showAllMovements WRITE setShowAllMovements NOTIFY filterChanged)
@@ -46,6 +47,7 @@ public:
     QAbstractItemModel *products() { return &m_products; }
     QAbstractItemModel *movements() { return &m_movements; }
     QStringList adjustReasons() const { return InventoryService::adjustReasons(); }
+    QStringList lossReasons() const { return InventoryService::lossReasons(); }
 
     QString searchText() const { return m_filter.text; }
     void setSearchText(const QString &text);

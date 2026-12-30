@@ -20,6 +20,8 @@ AppDialog {
     readonly property real countedValue: fmt.parseQty(countedField.text)
     readonly property real diff: countedValue - (product.stockMilli || 0)
 
+    readonly property bool loss: inventoryCtrl.lossReasons.indexOf(reasonCombo.currentText) >= 0
+
     function openFor(p) {
         product = p
         countedField.text = ""
@@ -109,7 +111,7 @@ AppDialog {
                 id: reasonCombo
                 Layout.preferredWidth: 260
                 model: inventoryCtrl.adjustReasons
-                HelpTip { text: qsTr("Por qué cambia el stock. Queda en el historial.") }
+                HelpTip { text: qsTr("Por qué cambia el stock. Queda en el historial. Merma y Rotura o vencido se restan de la ganancia.") }
             }
 
             Label { text: qsTr("Nota") }
@@ -133,6 +135,16 @@ AppDialog {
                                                              .arg(dlg.product.unit || "")
             color: dlg.diff < 0 ? Theme.danger : (dlg.diff > 0 ? Theme.success : Theme.textMuted)
             font.bold: true
+        }
+
+        Label {
+            Layout.fillWidth: true
+            visible: countedField.text !== "" && dlg.countedValue >= 0 && dlg.diff !== 0 && (dlg.loss || dlg.diff < 0)
+            text: !dlg.loss ? qsTr("No cambia la ganancia. Si se rompió o se venció, elige ese motivo.")
+                            : dlg.diff < 0 ? qsTr("Es una pérdida: su costo se resta de la ganancia en Reportes.")
+                                           : qsTr("Corrige una pérdida anotada antes: su costo vuelve a la ganancia.")
+            color: dlg.loss && dlg.diff < 0 ? Theme.warning : Theme.textMuted
+            wrapMode: Text.Wrap
         }
 
         Label {
