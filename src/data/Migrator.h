@@ -10,7 +10,8 @@
 class Migrator
 {
 public:
-    static bool run(QSqlDatabase db, QString *error);
+    // keepOriginal: guardar antes una copia al lado (no hace falta si db ya es una copia).
+    static bool run(QSqlDatabase db, QString *error, bool keepOriginal = true);
     static int currentVersion(QSqlDatabase db);
     static int latestVersion();
 

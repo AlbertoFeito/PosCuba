@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(PosCuba VERSION 1.8.2 LANGUAGES C CXX)
+project(PosCuba VERSION 1.8.3 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -314,6 +314,14 @@ if(POS_BUILD_TESTS)
     endif()
     add_test(NAME tst_scanguard COMMAND tst_scanguard)
     set_tests_properties(tst_scanguard PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    # Una semana de operaciones al azar: existencias, caja, deudas y ganancias contra cuentas aparte.
+    add_executable(tst_week tests/tst_week.cpp)
+    target_link_libraries(tst_week PRIVATE poscore Qt${QT_VERSION_MAJOR}::Test)
+    if(MSVC)
+        target_compile_options(tst_week PRIVATE /utf-8)
+    endif()
+    add_test(NAME tst_week COMMAND tst_week)
 
     # Impresion: necesita GUI (fuentes), se ejecuta con la plataforma offscreen.
     add_executable(tst_ticketprinter tests/tst_ticketprinter.cpp src/printing/TicketPrinter.cpp)

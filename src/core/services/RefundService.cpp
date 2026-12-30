@@ -134,6 +134,16 @@ RefundResult RefundService::refund(const RefundRequest &req)
     if (!calculate(st, req.qtyByItem, req.all, &calc, &error))
         return fail(error);
 
+    // El costo solo se recupera con lo que vuelve al inventario; lo roto o ya comido es perdida.
+    calc.cost = 0;
+    for (const RefundableItem &it : st.items) {
+        if (!calc.costByItem.contains(it.saleItemId))
+            continue;
+        if (!req.restock || (it.prepared && st.foodDelivered))
+            calc.costByItem[it.saleItemId] = 0;
+        calc.cost += calc.costByItem.value(it.saleItemId);
+    }
+
     if (req.method == PaymentMethod::credit() && st.customerId <= 0)
         return fail(tr("Esta venta no fue a crédito: no hay cuenta de cliente a la que devolver."));
 

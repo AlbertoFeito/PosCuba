@@ -236,10 +236,16 @@ private slots:
         }
         QSqlDatabase::removeDatabase(QStringLiteral("old"));
 
+        // Migrar la copia temporal no deja otra copia suelta en la carpeta temporal.
+        const QDir temp(QStandardPaths::writableLocation(QStandardPaths::TempLocation));
+        const QStringList filter{QStringLiteral("*antes_de_v*")};
+        const int leftovers = temp.entryList(filter, QDir::Files).size();
+
         BackupService svc(Database::connection());
         QString error, safety;
         QVERIFY2(svc.restore(old, folder(QStringLiteral("seg")), &safety, &error), qPrintable(error));
         QCOMPARE(scalar(QStringLiteral("SELECT COUNT(*) FROM products WHERE name = 'Viejo'")), qint64(1));
+        QCOMPARE(int(temp.entryList(filter, QDir::Files).size()), leftovers);
         // Las migraciones posteriores crearon el administrador inicial en el respaldo.
         QCOMPARE(scalar(QStringLiteral("SELECT COUNT(*) FROM users WHERE role = 'admin'")), qint64(1));
         QCOMPARE(scalar(QStringLiteral("PRAGMA user_version")), qint64(Migrator::latestVersion()));

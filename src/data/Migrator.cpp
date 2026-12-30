@@ -115,7 +115,7 @@ QStringList Migrator::splitStatements(const QString &script)
     return out;
 }
 
-bool Migrator::run(QSqlDatabase db, QString *error)
+bool Migrator::run(QSqlDatabase db, QString *error, bool keepOriginal)
 {
     const int current = currentVersion(db);
     if (current < 0) {
@@ -130,7 +130,7 @@ bool Migrator::run(QSqlDatabase db, QString *error)
         return false;
     }
 
-    if (current > 0 && current < latestVersion() && !keepCopy(db, error))
+    if (keepOriginal && current > 0 && current < latestVersion() && !keepCopy(db, error))
         return false;
 
     for (const Migration &m : kMigrations) {

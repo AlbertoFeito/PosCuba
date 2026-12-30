@@ -354,6 +354,8 @@ private slots:
         QCOMPARE(orderStatus(r.orderId), OrderStatus::delivered());
         QCOMPARE(stockOf(m_pizza), qint64(18000));   // la comida ya salio
         QCOMPARE(stockOf(m_cola), qint64(10000));    // lo cerrado vuelve
+        // Solo se recupera el costo de lo que volvio; las dos pizzas son perdida.
+        QCOMPARE(scalar(QStringLiteral("SELECT cost_cents FROM refunds")), qint64(8000));
         QVERIFY(!orders.undeliver(r.orderId, m_cashier.userId, &error));
     }
 

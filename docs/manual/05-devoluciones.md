@@ -39,7 +39,7 @@ Abajo se ve **A devolver** antes de confirmar. Se calcula así:
 |---|---|
 | Caja | En efectivo: el importe sale del efectivo esperado de la caja abierta. Aparece en el recuadro **Devoluciones** y se resta del total vendido |
 | Stock | Si se reintegra, el stock sube y queda un movimiento **Devolución** con el número de venta |
-| Reportes | Lo devuelto se resta en la fecha de la devolución. Una venta anulada no cuenta como venta | <!-- solo-admin -->
+| Reportes | Lo devuelto se resta en la fecha de la devolución. Lo que no vuelve al inventario (roto, vencido o comida ya entregada) cuenta como pérdida, a costo. Una venta anulada no cuenta como venta | <!-- solo-admin -->
 | Ticket | El ticket de la venta muestra cada devolución y el **NETO**. Con salida PDF, el PDF del día de esa venta se actualiza solo |
 | Ventas recientes | La venta muestra *devuelto …* en amarillo, o *ANULADA* en rojo |
 
